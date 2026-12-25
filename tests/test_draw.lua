@@ -152,13 +152,13 @@ T.test("the list under the page, the page behind the list: drawn once, as they c
 	drawn("nothing waits", {})
 end)
 -- what nobody sees drawn all the same
-T.catches("now[p] and not whole and away(p)", "false", "drawn once, as they come into view")
+T.catches("now[p] and not whole and away(p, now[p])", "false", "drawn once, as they come into view")
 -- a part that comes into view with its marks still waiting: the last quest's page for as long as nothing else is drawn
 T.catches("\tns.DrawUnseen()\n", "", "drawn once, as they come into view")
 -- the waiting marks dropped
 T.catches("add(unseen, p, now[p])", "", "drawn once, as they come into view")
 -- each turn of the view draws both again
-T.catches("buttons = true, list = all, page = all }", "buttons = true, list = true, page = true }", "drawn once, as they come into view")
+T.catches("buttons = true, list = all and \"after\", page = all }", "buttons = true, list = true, page = true }", "drawn once, as they come into view")
 
 T.test("a quest opened from the list: its page in the click, the map and the chain in the frame after, once", function()
 	local ns = open({ selected = 3509 })

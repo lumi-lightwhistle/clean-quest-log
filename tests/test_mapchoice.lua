@@ -259,7 +259,7 @@ end
 
 -- Settings > Map's three, and the one lit.
 local function settingsMapRow(ns)
-	return T.Setting(ns, "Quest icons")
+	return T.Setting(ns, "Show quest icons from")
 end
 
 local function lit(r)
@@ -343,26 +343,26 @@ T.test("Settings > Map: the pick is on the docked map at once, the settings wind
 	openDocked(ns)
 	local r = settingsMapRow(ns)
 	T.eq(lit(r), "Questie")
-	WOW.RunScript(T.Choice(r, "Blizzard"), "OnEnter")
+	WOW.RunScript(T.Choice(r, "The game"), "OnEnter")
 	WOW.Advance(0.1)
 	T.eq(#poiWrites(), 0, "pointing at it changes nothing: only a click")
-	T.Choice(r, "Blizzard"):Click()
+	T.Choice(r, "The game"):Click()
 	T.same(poiWrites(), { "questPOI=1" }, "written at once, the map shut")
 	T.same(toggles, { false }, "Questie's own switch")
 	T.eq(ns.MapAreas(), "bz", "the areas go with the icons")
 	wmap.deliver()
 	T.ok(ns.MapDock.Docked() and wmap:IsShown(), "docked again")
 	T.ok(ns.F.options:IsShown(), "the settings window still open")
-	T.eq(lit(r), "Blizzard", "and showing the pick")
+	T.eq(lit(r), "The game", "and showing the pick")
 end)
 
 T.test("Settings > Map without Questie: greyed with what it needs, the game's lit; a click does nothing", function()
 	local ns = load(nil, nil, { map = true, poi = "1", noQuestie = true })
 	openDocked(ns)
 	local r = settingsMapRow(ns)
-	T.eq(lit(r), "Blizzard")
-	T.ok(r.cover:IsShown() and r:GetAlpha() < 1, "greyed, its clicks taken")
-	T.eq(r:GetParent().note:GetText(), "Needs Questie. Blizzard's icons show without it", "says what it needs")
+	T.eq(lit(r), "The game")
+	T.ok(r.cover:IsShown(), "greyed, its clicks taken")
+	r.cover:Click()
 	T.eq(ns.MapChoice(), nil)
 end)
 

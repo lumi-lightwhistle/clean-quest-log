@@ -127,8 +127,8 @@ T.test("saved keys nothing reads are cleared, the ideas with them (round 66)", f
 	end
 	-- what is no setting and kept beside them
 	local index = { made = "1", text = "a" }
-	local kept = { schema = 3, point = { "CENTER", "CENTER", 1, 2 }, tipRightBack = true, mapChoice = "both", mapChoiceN = 2, mapAsked = true,
-		listHidden = true, look = "slate", lookTweaks = { slate = { names = "soft" } }, lookDraft = { btn = "forest" }, checks = { {} },
+	local kept = { schema = 4, point = { "CENTER", "CENTER", 1, 2 }, tipRightBack = true, mapChoice = "both", mapChoiceN = 2, mapAsked = true,
+		listHidden = true, look = "slate", lookTweaks = { slate = { btn = "forest" } }, questNames = "soft", questOwn = { hardNo = "6aa9ee" }, checks = { {} },
 		questItems = index, questLinks = index }
 	local want = {}
 	for k, v in pairs(kept) do
@@ -144,7 +144,7 @@ T.catches("\tmigrate(db)", "")
 -- what isn't a setting lost at each login
 T.catches("(KEPT[key] or ns.SETTINGS[key])", "ns.SETTINGS[key]")
 
--- Round 66 (docs/decisions/settings.md): a save from before the settings were redone, carried over once.
+-- Rounds 66 and 82 (docs/decisions/settings.md): a save from before the settings were redone, carried over once.
 T.test("the settings redone: an old save's picks said the new way, once; what is the same for everyone now is dropped", function()
 	local old = { schema = 2, texListDark = 40, texOpen = "plain", swapSound = false, soundFocus = true, mapChoice = "both",
 		footList = "fine", texHeads = "map", footListFinish = "flat", chainXP = true, xpDividers = "gold", showSections = false,
@@ -152,11 +152,9 @@ T.test("the settings redone: an old save's picks said the new way, once; what is
 		lookMix = { from = "iron", panel = "wine", names = "soft", green = "lime", btn = "now" } }
 	local ns = T.Load({ db = old })
 	local db = ns.db
-	T.eq(db.schema, 3)
-	T.eq(ns.Setting("texListDark"), 65, "the list's darkness starts again: the opened zones' has its own now")
-	T.eq(ns.Setting("texOpenDark"), 20)
-	T.eq(tostring(ns.Setting("openMaps")) .. tostring(ns.Setting("openPics")), "falsefalse", "Plain: nothing behind the quests")
-	T.eq(ns.Setting("texOpenStrong"), 100, "as strong as it comes once one is on")
+	T.eq(db.schema, 4)
+	T.eq(ns.Setting("listLight"), 35, "the list's brightness starts again")
+	T.eq(ns.Setting("openMapStrong") .. " " .. ns.Setting("openPicStrong"), "0 0", "Plain: nothing behind the quests")
 	T.eq(ns.Setting("soundFocus"), false, "one switch for the clicks and the page: off when either was")
 	T.eq(ns.MapAreas(), "bz", "without Questie the game's areas")
 	Questie = { API = { isReady = true } }
@@ -164,24 +162,42 @@ T.test("the settings redone: an old save's picks said the new way, once; what is
 	Questie = nil
 	T.eq(ns.Setting("listGap"), 3, "kept")
 	T.eq(ns.Look(), "iron", "My mix: the look it began as")
-	T.same(db.lookTweaks, { iron = { names = "soft", btn = "now", own = { readyNo = "a8f07a", readyName = "a8f07a", stepDone = "6d9c43" } } },
-		"with what of it can be changed")
+	T.same(db.lookTweaks, { iron = { btn = "now" } }, "with what of it can be changed")
+	T.eq(db.questNames, "soft", "its quests' colours: every theme's")
+	T.eq(db.questOwn, nil)
 	for _, k in ipairs({ "texOpen", "swapSound", "footList", "footListFinish", "chainXP", "xpDividers", "showSections", "texTitle", "footChain",
-		"lookMix" }) do
+		"lookMix", "texListDark", "texOpenStrong" }) do
 		T.eq(db[k], nil, k .. " dropped")
 	end
-	ns.KeepSettings({ texListDark = 40 })
+	ns.KeepSettings({ listLight = 60, openMapStrong = 20 })
 	ns = T.Load({ db = db })
-	T.eq(ns.Setting("texListDark"), 40, "loaded again: nothing carried over twice")
+	T.eq(ns.Setting("listLight") .. " " .. ns.Setting("openMapStrong"), "60 20", "loaded again: nothing carried over twice")
 end)
 
--- Round 74 (docs/decisions/simple-headings.md): none is said by the switches now, not by a strength of 0.
-T.test("a save with the zones' maps at 0%: both switches off, the strength as it comes; any other strength kept, both on", function()
-	for was, want in pairs({ [0] = "false false 100", [45] = "true true 45", [10] = "true true 10" }) do
-		local ns = T.Load({ db = { schema = 3, texOpenStrong = was } })
-		T.eq(tostring(ns.Setting("openMaps")) .. " " .. tostring(ns.Setting("openPics")) .. " " .. ns.Setting("texOpenStrong"), want)
-		ns.KeepSettings({ openMaps = true })
-		ns = T.Load({ db = ns.db })
-		T.eq(ns.Setting("openMaps"), true, "turned on: it stays on")
+T.test("a save from before the ten pages looks as it did: each strength out of 100 now, a switch that was off is 0", function()
+	for _, c in ipairs({ { {}, "50 50 35 40" }, { { texOpenStrong = 40, openPics = false }, "20 0 35 40" }, { { openMaps = false }, "0 50 35 40" },
+		{ { texListDark = 10, chooseStrong = 150 }, "50 50 90 50" }, { { texOpenStrong = 0, chooseStrong = 0 }, "0 0 35 0" },
+		{ { texOpenStrong = "x", texListDark = {}, chooseStrong = false }, "50 50 35 40" } }) do
+		c[1].schema = 3
+		local ns = T.Load({ db = c[1] })
+		T.eq(table.concat({ ns.Setting("openMapStrong"), ns.Setting("openPicStrong"), ns.Setting("listLight"), ns.Setting("chooseStrong") }, " "), c[2])
+		T.eq(#ns.errors, 0)
 	end
 end)
+-- the pictures behind the quests come back though they were turned off
+T.catches("db.openPics == false and 0 or strong", "strong")
+
+T.test("the quests' colours from before, each theme's own: those of the theme worn, what waited to be saved with them; the step colours are gone", function()
+	local ns = T.Load({ db = { schema = 3, look = "wine", lookTweaks = { wine = { btn = "steel", own = { zones = "93d3ea" } },
+		ember = { names = "gold", own = { hardNo = "6aa9ee", zones = "f4b04e" } } },
+		lookDraft = { btn = "now", names = "soft", own = { readyName = "58e3a6", stepDone = "9ad0ff", zones = "f4e8cb" } } } })
+	T.eq(ns.db.questNames, "soft")
+	T.same(ns.db.questOwn, { readyName = "58e3a6" })
+	T.same(ns.db.lookTweaks, { wine = { btn = "now", own = { zones = "f4e8cb" } }, ember = { own = { zones = "f4b04e" } } }, "the themes' own stay theirs")
+	T.eq(ns.db.lookDraft, nil)
+	local again = T.Load({ db = ns.db })
+	T.eq(again.db.questNames .. " " .. again.LookWorn().quests.readyName, "soft 58e3a6", "loaded again: the same")
+	T.eq(#again.errors, 0)
+end)
+-- colours that waited to be saved are lost
+T.catches("\t\tall[key] = db.lookDraft\n", "")

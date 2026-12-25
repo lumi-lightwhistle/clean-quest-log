@@ -129,7 +129,7 @@ end
 
 -- One session with a row's settings; returns /cql check's FAIL lines (none: "").
 local function session(row)
-	local db = { schema = 3 }
+	local db = { schema = 4 }
 	for k, v in pairs(row) do
 		if k ~= "noQuestie" then
 			db[k] = v
@@ -269,7 +269,7 @@ T.test("the rows hold every setting", function()
 	ns.ResetSettings()
 	ns.db = db
 	for i = #fields, 1, -1 do
-		if fields[i] == "look" or fields[i] == "lookTweaks" or fields[i] == "lookDraft" or fields[i] == "sortMine" then
+		if fields[i] == "look" or fields[i] == "lookTweaks" or fields[i] == "questNames" or fields[i] == "questOwn" or fields[i] == "sortMine" then
 			table.remove(fields, i)
 		end
 	end
@@ -288,4 +288,4 @@ T.test("the rows hold every setting", function()
 	T.eq(table.concat(missing, ", "), "", "in no row")
 end)
 -- a setting that is reset with the others and in none of Settings/'s lists
-T.catches("wipe(trial)\n\t\tns.ResetLook()", "wipe(trial)\n\t\tns.db.listBold = nil\n\t\tns.ResetLook()")
+T.catches("ns.ResetLook(page and page.look)", "ns.db.listBold = nil\n\t\t\tns.ResetLook(page and page.look)")

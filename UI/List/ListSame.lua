@@ -45,9 +45,10 @@ local function sameInk(a, b)
 	return r == r2 and g == g2 and bl == b2 and k == k2
 end
 
--- Where the row is, and as big.
+-- Where the row is, and as big. (simple: a heading's; a quest's row may have been one's before.)
 local function samePlace(a, b)
-	return a.at == b.at and a.h == b.h and a.sized == b.sized and (a.simple or false) == (b.simple or false) and (a.hereMine or false) == (b.hereMine or false)
+	return a.at == b.at and a.h == b.h and a.sized == b.sized
+		and (a.kind ~= "zone" or (a.simple or false) == (b.simple or false)) and (a.hereMine or false) == (b.hereMine or false)
 end
 
 function S.Row(a, b)

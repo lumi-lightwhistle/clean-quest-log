@@ -221,9 +221,6 @@ T.test("the chain's rows are drawn again on a show when anything they read chang
 	redraws("the party", function()
 		ns.Party.fake = 2
 	end)
-	redraws("the step line setting", function()
-		ns.KeepSettings({ chainLine = ns.Setting("chainLine") == "where" and "todo" or "where" })
-	end)
 	redraws("the rows setting", function()
 		ns.KeepSettings({ chainRows = "all" })
 	end)

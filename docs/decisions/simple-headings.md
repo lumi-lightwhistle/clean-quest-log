@@ -38,7 +38,7 @@ the right" (`UI/List/HeadMark.lua`).
 - "You are here" stands left of a mark at the right; where a long name leaves no room, its pin alone.
 - The sort panel's groups and the settings' pictures keep the icon at the right.
 
-## Inside a zone: two switches
+## Inside a zone: two switches (since round 82 two sliders, 0% is off: `settings.md`)
 "The zone maps toggle should be ... in the section where it's titled inside a zone ... not just relying on them putting the strength down to 0. I
 think we need to be intentional behind what we provide on the UI."
 - **Zone maps** and **Dungeons, raids and PvP**, for every heading, both on to begin with; under them Darkness and Strength (10 to 200%; 0 is gone).
@@ -46,7 +46,6 @@ think we need to be intentional behind what we provide on the UI."
 - A control with nothing to do is faint and says why: Zone headings' Strength and Darkness with Simple, Strength with both switches off.
 - One's own switch counts on your zone's card too: the picture behind its quests goes, its heading's stays.
 - A battleground has no big painting in the journal, so its small one lies behind its quests, in the drawings' brown (new with the other headings).
-- Edit mode's two boxes have the same choices.
 
 Built 24 Dec 2026, compared pixel by pixel with the approved pictures. In game, 24 Dec: "Looks good". Suite simple. A second reader's eight finds are mended and
 tested; the one to remember: the arrow's strength goes with its colour (`K.PaintArrow`), as SetAlpha is undone by the next theme.

@@ -1,8 +1,8 @@
--- Clean Quest Log: the settings' example lists (the user's asks, 24 Dec 2026, docs/decisions/settings.md): made-up quests in real
--- places, shown in the quest list while Settings > Quest list > Background or Zone headings is open, so every choice there changes
--- something whatever the player's own quests are. Drawn as any list is; their rows take no click, menu or tick, the player's folds,
--- search and place in the list are left as they are, and the head keeps the player's own counts. Their ids are under 1, which nothing
--- asks the game or Questie about.
+-- Clean Quest Log: the settings' example lists (24 Dec 2026; round 82, 25 Dec 2026, docs/decisions/settings.md): made-up quests in real
+-- places, named for what they are ("A hard quest"), shown in the quest list while the settings are open, so every choice changes something
+-- whatever the player's own quests are. Drawn as any list is; their rows take no click, menu or tick, the player's folds, search and
+-- place in the list are left as they are, and the head keeps the player's own counts, faint. Their ids are under 1, which nothing asks
+-- the game or Questie about; their levels go by the player's.
 local _, ns = ...
 local K = ns.ListKit
 local Logic = ns.Logic
@@ -10,45 +10,53 @@ local Logic = ns.Logic
 ----------------------------------------
 -- What they are made of
 ----------------------------------------
--- By name (`sample` of OptionsShow.lua's views), each place: its area (its name in the client's language), its English name, whether it is
--- open, its quests: { level, title, tag, more }. grounds: a zone and a dungeon open, one quest each, the bare list under them;
--- heads: a zone, a dungeon, a raid and a battleground. For the settings' pictures (ListPiece.lua): pair, mark: folded headings; sizes:
--- an open zone, two folded ones.
+local WINTERSPRING, MOONGLADE, TANARIS, PLAGUELANDS = { 618, "Winterspring" }, { 493, "Moonglade" }, { 440, "Tanaris" }, { 28, "Western Plaguelands" }
+local STRATHOLME, CORE, GULCH = { 2017, "Stratholme" }, { 2717, "Molten Core" }, { 3277, "Warsong Gulch" }
+
+-- By name (`sample` of OptionsShow.lua's views), each place: its area (its name in the client's language) and its English name, whether it
+-- is open, its quests: { a kind (Logic.QUEST_KINDS) or how far over the player's level it is, title, tag, more }. kinds: one of each
+-- kind; grounds: a zone and a dungeon open; heads: your own zone at the top, a dungeon, a raid, a battleground. For the settings' own
+-- pictures (ListPiece.lua): bar, a folded heading; sizes, an open zone.
+local STEP = { 0, "Your step now", nil, { linked = true } }
 local LISTS = {
+	kinds = {
+		{ WINTERSPRING, true, { "deadly", "A very hard quest" }, { "hard", "A hard quest" }, { "normal", "A quest at your level" },
+			{ "easy", "An easy quest" }, { "grey", "A very easy quest" }, { "ready", "A quest you did" } },
+		{ MOONGLADE, false, { -5, "A quest" }, { -3, "A quest" } },
+		{ PLAGUELANDS, false, STEP },
+		{ STRATHOLME, true, { 0, "A dungeon quest", "Dungeon" } },
+	},
 	grounds = {
-		{ 618, "Winterspring", true, { 56, "Winterfall Runners", nil, { linked = true } } },
-		{ 2017, "Stratholme", true, { 60, "The Flesh Does Not Lie", "Dungeon" } },
+		{ WINTERSPRING, true, { 0, "A quest in this zone" }, { 1, "Another one" }, { -2, "One more" }, { -1, "The last one" } },
+		{ PLAGUELANDS, false, STEP },
+		{ STRATHOLME, true, { 0, "A quest in a dungeon", "Dungeon" }, { 1, "Another one", "Dungeon" }, { -2, "One more", "Dungeon" } },
 	},
-	heads = {
-		{ 493, "Moonglade", true, { 55, "Rabine Saturna" }, { 57, "Wasteland", nil, { linked = true } } },
-		{ 2017, "Stratholme", true, { 60, "The Flesh Does Not Lie", "Dungeon" }, { 60, "The Active Agent", "Dungeon", { linked = true } } },
-		{ 2717, "Molten Core", false, { 60, "Attunement to the Core", "Raid" } },
-		{ 3277, "Warsong Gulch", false, { 60, "Battle of Warsong Gulch", "PvP" } },
+	heads = { here = "Tanaris",
+		{ TANARIS, true, { 0, "A quest in this zone" }, { -2, "Another quest" } },
+		{ WINTERSPRING, false, { 0, "A quest" } },
+		{ PLAGUELANDS, false, STEP },
+		{ STRATHOLME, true, { 0, "A quest in a dungeon", "Dungeon" } },
+		{ CORE, false, { 0, "A raid quest", "Raid" } },
+		{ GULCH, false, { 0, "A battle", "PvP" } },
 	},
-	pair = {
-		{ 493, "Moonglade", false, { 55, "Rabine Saturna" }, { 57, "Wasteland" } },
-		{ 2017, "Stratholme", false, { 60, "The Flesh Does Not Lie", "Dungeon" }, { 60, "The Active Agent", "Dungeon" } },
-	},
-	mark = { { 2017, "Stratholme", false, { 60, "The Flesh Does Not Lie", "Dungeon" }, { 60, "The Active Agent", "Dungeon" } } },
-	sizes = {
-		{ 28, "Western Plaguelands", true, { 58, "Unfinished Business", nil, { elite = true } }, { 51, "Auntie Marlene" },
-			{ 57, "Skeletal Fragments" } },
-		{ 618, "Winterspring", false, { 56, "Winterfall Runners" }, { 60, "Ursius of the Shardtooth" }, { 57, "High Chief Winterfall" } },
-		{ 1584, "Blackrock Depths", false, { 59, "Kharan Mighthammer", "Dungeon" }, { 54, "The Love Potion", "Dungeon" } },
-	},
+	bar = { { MOONGLADE, false, { 0, "A quest" } } },
+	sizes = { { MOONGLADE, true, { 0, "Wolf" }, { 0, "Bear" }, { 0, "Fish" } } },
 }
 
--- As a model (Logic.Rows's M), and its shut zones.
-local made = {}
-local function make(name)
-	local M, shut, id = { zones = {}, byZone = {}, byId = {}, quests = {} }, {}, 0
-	for _, p in ipairs(LISTS[name]) do
-		local zone = ns.Questie.ZoneName(p[1]) or p[2]
-		M.zones[#M.zones + 1], M.byZone[zone], shut[zone] = zone, {}, not p[3] or nil
-		for i = 4, #p do
+-- As a model (Logic.Rows's M), its shut zones, and the zone that is yours (nil: none).
+local made, at = {}, nil
+local function make(list, level)
+	local M, shut, here, id = { zones = {}, byZone = {}, byId = {}, quests = {} }, {}, nil, 0
+	for _, p in ipairs(list) do
+		local zone = ns.Questie.ZoneName(p[1][1]) or p[1][2]
+		here = here or list.here == p[1][2] and { names = { zone } } or nil
+		M.zones[#M.zones + 1], M.byZone[zone], shut[zone] = zone, {}, not p[2] or nil
+		for i = 3, #p do
 			local s = p[i]
+			local kind = Logic.QuestKind(s[1])
 			id = id - 1
-			local q = { id = id, level = s[1], title = s[2], tag = s[3], zone = zone, goals = {} }
+			local q = { id = id, level = kind and Logic.KindLevel(kind, level) or math.max(1, level + s[1]), title = s[2], tag = s[3], zone = zone,
+				goals = {}, kind = kind and kind.key or "normal", ready = s[1] == "ready" }
 			for key, v in pairs(s[4] or {}) do
 				q[key] = v
 			end
@@ -56,25 +64,32 @@ local function make(name)
 			table.insert(M.byZone[zone], q)
 		end
 	end
-	return { M, shut }
+	return { M, shut, here }
 end
 
 ----------------------------------------
 -- Which is shown
 ----------------------------------------
 -- Whether the rows are an example's (ns.Lent): not while a search is on, which is of the player's own quests.
-function K.Sampled()
+function ns.ListSampled()
 	return ns.Lent("sample") ~= nil and (ns.S.q or "") == ""
 end
 
--- List `name`'s rows; and the shown one's, or nil.
+-- List `name`'s rows, how many of them are your zone's block; and the shown one's, or nil.
 function K.SampleList(name)
-	made[name] = made[name] or make(name)
-	return (Logic.Rows(made[name][1], {}, made[name][2]))
+	local level = ns.M and ns.M.player and ns.M.player.level or 1
+	if at ~= level then
+		made, at = {}, level
+	end
+	made[name] = made[name] or make(LISTS[name], level)
+	local rows, _, held = Logic.Rows(made[name][1], {}, made[name][2], made[name][3])
+	return rows, held
 end
 
 function K.SampleRows()
-	return K.Sampled() and K.SampleList(ns.Lent("sample")) or nil
+	if ns.ListSampled() then
+		return K.SampleList(ns.Lent("sample"))
+	end
 end
 
 -- Another one, or none, with the list on show already: one goes over into the other.

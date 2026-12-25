@@ -26,7 +26,7 @@ local function open(zones, opts)
 	end
 	WOW.place = opts.place and { sub = "", real = opts.place }
 	local db = opts.db or {}
-	db.texHeads = db.texHeads or "line"
+	db.schema, db.texHeads = 4, db.texHeads or "line"
 	local ns = T.Load({ db = db, cdb = {} })
 	ns.KeepSettings({ sortGroups = "game" }) -- the headings in the order given
 	ns.Show()
@@ -323,7 +323,7 @@ T.catches("row.simple and -L.simple.drop or 0", "up - (row.simple and L.simple.d
 ----------------------------------------
 -- Behind the quests
 ----------------------------------------
-T.test("Simple: a dungeon's picture from line to line, folded too, a zone's map with its name on it; each by its own switch", function()
+T.test("Simple: a dungeon's picture from line to line, folded too, a zone's map with its name on it; each by its own strength", function()
 	local ns = open(ALL)
 	local L, K = ns.Layout, ns.ListKit
 	fold(ns, "Molten Core")
@@ -344,7 +344,7 @@ T.test("Simple: a dungeon's picture from line to line, folded too, a zone's map 
 	end
 	local _, a, light = drawn(ns, BRD, ART[BRD])
 	T.near(a, L.simple.pic.a, 1e-6, "as faint as picked")
-	ns.KeepSettings({ texOpenStrong = 50 })
+	ns.KeepSettings({ openPicStrong = 25 })
 	T.near(select(2, drawn(ns, BRD, ART[BRD])), a / 2, 1e-6, "Strength")
 	WOW.RunScript(find(ns, BRD), "OnEnter")
 	WOW.Advance(0.05)
@@ -359,19 +359,19 @@ T.test("Simple: a dungeon's picture from line to line, folded too, a zone's map 
 	T.near(select(3, drawn(ns, "Molten Core", ART[BRD])), lit, 1e-6, "opened under the pointer: as bright as it was")
 	WOW.RunScript(find(ns, "Molten Core"), "OnLeave")
 	fold(ns, "Molten Core")
-	ns.KeepSettings({ openPics = false })
+	ns.KeepSettings({ openPicStrong = 0 })
 	T.eq(drawn(ns, BRD, ART[BRD]) + drawn(ns, WG, ART[WG]) + drawn(ns, "Molten Core", ART[BRD]), 0, "off: no dungeon has one")
 	T.ok(drawn(ns, "Winterspring", "1452") > 0 and not K.ArtThroughout(), "the zones keep theirs")
-	ns.KeepSettings({ openPics = true })
-	ns.KeepSettings({ openMaps = false })
+	ns.KeepSettings({ openPicStrong = 50 })
+	ns.KeepSettings({ openMapStrong = 0 })
 	T.eq(drawn(ns, "Winterspring", "1452"), 0, "and the other way round")
 	T.ok(drawn(ns, BRD, ART[BRD]) > 0)
 	T.ok(K.ArtThroughout() and drawn(ns, BRD, "TileCollections") > 0, "the list's own picture everywhere, plain stone under a dungeon's")
 	ns.KeepSettings({ texList = "coll" })
 	T.eq(drawn(ns, BRD, "TileCollections"), 0, "none under it where the list is plain")
 end)
--- dungeons' pictures follow the zone maps' switch
-T.catches("\t\ton = pics\n", "")
+-- dungeons' pictures as strong as the zones' maps
+T.catches("ns.HeadKind(zone) and pic or 0", "ns.HeadKind(zone) and map or 0")
 -- a painting stays lit
 T.catches("\tif was and was ~= b and was.by == row then\n\t\theat(was, 0)\n\tend\n", "")
 
@@ -485,7 +485,7 @@ T.test("any other heading: the switches too; a battleground's small picture behi
 			T.ok(not t:IsShown() or t.grey == 1, look .. ": none of its own colour")
 		end
 		T.ok(g.r > g.b * 1.2, look .. ": brown")
-		ns.KeepSettings({ openPics = false })
+		ns.KeepSettings({ openPicStrong = 0 })
 		T.eq(drawn(ns, BRD, "LOREBG") + drawn(ns, WG, "PlaceArt"), 0, look .. ": off")
 		T.ok(drawn(ns, "Winterspring", "1452") > 0 and bed(ns, WG).base:IsShown(), look .. ": the ground stays, and the zones' maps")
 	end
@@ -496,7 +496,7 @@ T.catches("elseif p and p.pic then", "elseif bare then")
 T.catches(", nil, not L.zone.simple and 1 or nil", "")
 
 T.test("your zone's card: the picture behind its quests goes with its switch, its heading's stays", function()
-	for zone, what in pairs({ Winterspring = "openMaps", [BRD] = "openPics" }) do
+	for zone, what in pairs({ Winterspring = "openMapStrong", [BRD] = "openPicStrong" }) do
 		local ns = open(ALL, { place = zone, db = { texHeads = "map", zoneFirst = true } })
 		local row, on = find(ns, zone), ns.F.listHeld
 		local function down()
@@ -509,12 +509,12 @@ T.test("your zone's card: the picture behind its quests goes with its switch, it
 			return n
 		end
 		T.ok(down() > 0, zone .. ": behind its quests")
-		ns.KeepSettings({ [what == "openMaps" and "openPics" or "openMaps"] = false })
-		T.ok(down() > 0, zone .. ": the other switch leaves it")
-		ns.KeepSettings({ [what] = false })
-		T.eq(down(), 0, zone .. ": off: gone at once")
+		ns.KeepSettings({ [what == "openMapStrong" and "openPicStrong" or "openMapStrong"] = 0 })
+		T.ok(down() > 0, zone .. ": the other one leaves it")
+		ns.KeepSettings({ [what] = 0 })
+		T.eq(down(), 0, zone .. ": at 0: gone at once")
 		T.ok(row.map.cut, zone .. ": its heading's own stays")
-		ns.KeepSettings({ [what] = true })
+		ns.KeepSettings({ [what] = 50 })
 		T.ok(down() > 0, zone .. ": back")
 	end
 end)
@@ -524,30 +524,24 @@ T.catches("OpenStrong(r.zone) > 0 and ns.", "")
 ----------------------------------------
 -- The settings
 ----------------------------------------
-T.test("Settings and Edit mode: what a pick leaves with nothing to do is faint and says why; Simple keeps what is set", function()
-	local ns = open(ALL, { db = { texHeads = "map", headMark = "word", texHeadsStrong = 40, texOpenDark = 70, headText = 16 } })
+T.test("Settings: Picture strength is faint with Simple bars, which have none, and says so; what is set is kept", function()
+	local ns = open(ALL, { db = { texHeads = "map", headMark = "word", texHeadsStrong = 40, headText = 16 } })
 	ns.F.cog:Click()
-	T.SettingsPage(ns, "Quest list", "Background")
-	local function faint(field)
-		local r = T.SettingRow(ns, field)
-		return r.cover:IsShown() and r:GetAlpha() < 1 and r:GetParent().off
+	T.SettingsPage(ns, "Zone bars")
+	local function state()
+		local r, says = T.SettingRow(ns, "texHeadsStrong"), {}
+		for i, t in ipairs(r:GetParent().note) do
+			says[i] = (t:GetText() or "") ~= "" and t:GetText() or nil
+		end
+		return tostring(r.cover:IsShown()) .. ": " .. table.concat(says, " ")
 	end
-	local function says(field)
-		return T.SettingRow(ns, field):GetParent().note:GetText()
-	end
-	local HEAD, DARK, STRONG = "texHeadsStrong", "texOpenDark", "texOpenStrong"
-	T.eq(tostring(faint(HEAD)) .. tostring(faint(DARK)) .. tostring(faint(STRONG)), "falsefalsefalse", "Zone map: all of them")
+	T.eq(state(), "false: How bright the picture is")
 	ns.KeepSettings({ texHeads = "line" })
 	ns.Opt.Refresh()
-	T.eq(tostring(faint(HEAD)) .. tostring(faint(DARK)) .. tostring(faint(STRONG)), "truetruefalse", "Simple")
-	T.eq(says(HEAD) .. " / " .. says(DARK), "Simple has nothing to make stronger / Not with Simple headings", "it says why")
-	T.eq(table.concat({ ns.Setting("headMark"), ns.Setting("texHeadsStrong"), ns.Setting("texOpenDark") }, " "), "word 40 70", "kept")
-	T.SettingRow(ns, "openMaps"):Click()
-	T.ok(not faint(STRONG), "one of the two is enough")
-	T.SettingRow(ns, "openPics"):Click()
-	T.ok(faint(STRONG) and says(STRONG) == "Turn one on first", "both off: nothing to be strong")
-	T.eq(tostring(ns.db.openMaps) .. tostring(ns.db.openPics), "falsefalse", "saved")
+	WOW.Advance(1)
+	T.eq(state(), "true: Simple has no picture")
+	T.eq(table.concat({ ns.Setting("headMark"), ns.Setting("texHeadsStrong"), ns.Setting("headText") }, " "), "word 40 16", "kept")
 	T.eq(#ns.errors, 0)
 end)
 -- a strength with nothing to do looks as if it did
-T.catches('gate = pictured, needs = "Simple has nothing', 'gate = ns.Look, needs = "Simple has nothing')
+T.catches('gate = pictured, needs = "Simple has no picture"', 'gate = ns.Look, needs = "Simple has no picture"')

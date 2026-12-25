@@ -118,11 +118,11 @@ T.test("no game map: the slot says so, our crumbs; the turn-in line turns the pl
 	T.eq(CleanQuestLogCharDB.drawerWant, false, "the chain's drawer shut (the user, 14 Dec)")
 end)
 
-T.test("the settings window: List side, right by default; Left mirrors the window at once", function()
+T.test("the settings: Quest list side, right by default; Left mirrors the window at once", function()
 	local ns = open()
 	local side = T.Setting(ns, "Quest list side")
 	T.eq(#side.segs, 2, "two sides, no mode (Lumi's went 14 Dec 2026)")
-	local left, right = T.Choice(side, "Left"), T.Choice(side, "Right")
+	local left, right = T.Choice(side, "Left side"), T.Choice(side, "Right side")
 	T.ok(right.on, "right by default")
 	WOW.Advance(0.6)
 	left:Click()

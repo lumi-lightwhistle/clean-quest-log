@@ -30,7 +30,9 @@ local function open(zones, opts)
 		return { { textureWidth = 1004, textureHeight = 669, offsetX = 0, offsetY = 0, fileDataIDs = { ui + 9000 } } }
 	end } or {}
 	WOW.place = opts.place
-	local ns = T.Load({ db = opts.db or {}, cdb = opts.cdb or {} })
+	local db = opts.db or {}
+	db.schema = 4
+	local ns = T.Load({ db = db, cdb = opts.cdb or {} })
 	ns.Show()
 	WOW.Advance(1)
 	return ns
@@ -239,12 +241,12 @@ end)
 -- your zone's card with a second ground behind it
 T.catches("(K.flow and K.mine or 0) + ", "")
 
-T.test("the settings: its map's strength and its ground's darkness at once; switched off no drawing, the names as they were", function()
+T.test("the settings: its map's strength and its ground's darkness at once; at 0 no drawing, the names as they were", function()
 	local ns = open({ { "Winterspring", 3 } })
 	local C, O, Logic = ns.C, ns.Layout.openZone, ns.Logic
 	local ink = ns.QuestInk
 	ns.QuestInk = function()
-		return 0.2, 0.6, 0.2, { 0.2, 0.6, 0.2, 1 }
+		return 0.2, 0.6, 0.2, { 0.2, 0.6, 0.2, 1 }, C.hereBright
 	end
 	ns.SetLook("wine")
 	WOW.Advance(1)
@@ -264,47 +266,52 @@ T.test("the settings: its map's strength and its ground's darkness at once; swit
 	local function dark()
 		return select(4, b.base:GetVertexColor())
 	end
-	ns.KeepSettings({ texListDark = 25 })
-	ns.KeepSettings({ texOpenDark = 50 })
-	local list = Logic.ListLight(25)
-	T.near(dark(), 1 - Logic.OpenLight(50) / list, TOL, "as dark as the approved picture")
-	ns.KeepSettings({ texOpenStrong = 50 })
+	local function want(at)
+		return 1 - Logic.OpenLight(Logic.ZoneDark(at)) / Logic.ListLight(at)
+	end
+	ns.KeepSettings({ listLight = 75 })
+	T.near(dark(), want(25), TOL, "darker than the list round it")
+	ns.KeepSettings({ openMapStrong = 25 })
 	T.near(most(), 1 - (1 - O.a / 2) ^ 2, TOL, "each half as strong")
-	ns.KeepSettings({ openMaps = false })
-	T.eq(#drawn(b), 0, "off: no drawing")
-	T.near(dark(), 1 - Logic.OpenLight(50) / list, TOL, "its ground stays")
+	ns.KeepSettings({ openMapStrong = 0 })
+	T.eq(#drawn(b), 0, "0: no drawing")
+	T.near(dark(), want(25), TOL, "its ground stays")
 	T.near(name(), 0.6, 0.005, "the names as they were")
-	ns.KeepSettings({ texOpenDark = 100 })
-	T.near(dark(), 1 - Logic.OpenLight(100) / list, TOL, "darker")
+	ns.KeepSettings({ listLight = 0 })
+	T.near(dark(), want(100), TOL, "both as dark as they go")
 	T.near(Logic.OpenDark(1, 100), 1, TOL)
-	ns.KeepSettings({ openPics = false })
-	ns.KeepSettings({ openMaps = true })
+	ns.KeepSettings({ openPicStrong = 0 })
+	ns.KeepSettings({ openMapStrong = 25 })
 	T.near(most(), 1 - (1 - O.a / 2) ^ 2, TOL, "back, whatever dungeons have")
 	ns.QuestInk = ink
 end)
 -- a dim quest's name dim on the drawing
 T.catches(" or K.OpenDrawn(q.zone)", "")
+-- the opened zone stays as it is however light the list is made
+T.catches("return Logic.ZoneDark(ns.ListDark())", "return 20")
 
--- Round 66: the list's darkness and the opened zones' are apart, whichever is the darker.
-T.test("the opened zone is as bright as picked, however dark the list round it", function()
-	local ns = open({ { "Winterspring", 3 } })
+-- One brightness for both since round 82: both light at its one end and dark at the other, whichever is the darker between.
+T.test("the opened zone as bright as it is to be, whichever is the darker: black over the list's stone, or its own", function()
+	local ns = open({ { "Winterspring", 3 } }, { db = { texList = "coll" } })
 	local Logic, b = ns.Logic, beds(ns)[1]
 	local function file()
 		return tostring(b.base:GetTexture())
 	end
-	ns.KeepSettings({ texList = "coll" })
-	ns.KeepSettings({ texListDark = 25 })
-	ns.KeepSettings({ texOpenDark = 50 })
-	T.ok(file():find("WHITE8X8", 1, true), "darker than the list: black over it")
-	ns.KeepSettings({ texOpenDark = 0 })
-	ns.KeepSettings({ texListDark = 100 })
-	T.ok(Logic.OpenLight(0) > Logic.ListLight(100), "fixture: the list the darker")
+	T.ok(Logic.OpenLight(ns.ZoneDark()) > Logic.ListLight(ns.ListDark()), "fixture: as it comes the list is the darker")
 	T.ok(file():find("TileCollections", 1, true), "its own stone over the dark list: " .. file())
 	T.eq(select(4, b.base:GetVertexColor()), 1, "whole")
+	ns.KeepSettings({ listLight = 100 })
+	T.ok(file():find("WHITE8X8", 1, true), "darker than the list: black over it")
+	ns.KeepSettings({ listLight = 35 })
 	ns.KeepSettings({ texList = "smooth" })
 	T.ok(file():find("WHITE8X8", 1, true) and select(4, b.base:GetVertexColor()) == 1, "a plain ground where the list has no stone")
+	local was = { Logic.OpenLight(Logic.ZoneDark(0)), Logic.ListLight(0) }
+	for d = 5, 100, 5 do
+		local now = { Logic.OpenLight(Logic.ZoneDark(d)), Logic.ListLight(d) }
+		T.ok(now[1] < was[1] and now[2] < was[2], d .. ": each step darker, both")
+		was = now
+	end
 end)
-
 -- Round 67 (docs/decisions/panel-texture.md): the picture worked into the list's stone is one size in one place; the rows cover it.
 -- Where a texture showing it lies on the panel, and the part of the picture it shows: the same share of each.
 local function placed(ns, t, from, note)
@@ -347,11 +354,11 @@ end)
 -- the list's picture behind the quests and headings
 T.catches("K.ArtThroughout() and 0 or min(rowsEnd(from), L.list.h)", "0")
 
-T.test("both switches off: the picture behind the quests too, where the panel has it, however the list scrolls; not behind headings", function()
+T.test("both at 0: the picture behind the quests too, where the panel has it, however the list scrolls; not behind headings", function()
 	local ns = open({ { "Searing Gorge", 14 }, { "Winterspring", 14 } }, { db = { texList = "book" } })
 	local Logic, K = ns.Logic, ns.ListKit
-	ns.KeepSettings({ openMaps = false })
-	ns.KeepSettings({ openPics = false })
+	ns.KeepSettings({ openMapStrong = 0 })
+	ns.KeepSettings({ openPicStrong = 0 })
 	local function check(note)
 		for i, b in ipairs(beds(ns)) do
 			T.ok(b.art:IsShown() and tostring(b.art:GetTexture()):find("ListBook", 1, true), note)
@@ -366,9 +373,9 @@ T.test("both switches off: the picture behind the quests too, where the panel ha
 	T.ok(not ns.F.listSurf.art:IsShown(), "the panel itself, behind the headings: plain stone")
 	local lit = beds(ns)[1].art
 	T.near((lit:GetVertexColor()), ns.SurfaceArt.Tones().light[1] * Logic.OpenLight(20), TOL, "as dark as the ground there")
-	ns.KeepSettings({ openMaps = true })
+	ns.KeepSettings({ openMapStrong = 50 })
 	T.ok(not beds(ns)[1].art:IsShown(), "the maps back: plain stone")
-	ns.KeepSettings({ openMaps = false })
+	ns.KeepSettings({ openMapStrong = 0 })
 	ns.KeepSettings({ texList = "coll" })
 	T.ok(not beds(ns)[1].art:IsShown(), "Collections: no picture")
 end)
@@ -376,12 +383,11 @@ end)
 T.catches("\t\t\tplacePicture(blocks[i].on, y)\n", "")
 
 T.test("with headings of stone and nothing behind the quests the picture is whole, on the panel; on a zone's own ground only where that hides it", function()
-	local ns = open({ { "Winterspring", 3 } }, { db = { texList = "signSide", texListDark = 25, texHeads = "carve", openMaps = false, openPics = false, texOpenDark = 50 } })
+	local ns = open({ { "Winterspring", 3 } }, { db = { texList = "signSide", listLight = 75, texHeads = "carve", openMapStrong = 0, openPicStrong = 0 } })
 	local b, art = beds(ns)[1], ns.F.listSurf.art
 	placed(ns, art, 0, "whole")
 	T.ok(not (b.art and b.art:IsShown()), "seen through the zone's shade")
-	ns.KeepSettings({ texListDark = 100 })
-	ns.KeepSettings({ texOpenDark = 0 })
+	ns.KeepSettings({ listLight = 35 })
 	T.ok(b.art:IsShown(), "its own stone over a darker list: the picture on it")
 	ns.KeepSettings({ texHeads = "map" })
 	placed(ns, art, foot(ns, 1), "headings with maps")

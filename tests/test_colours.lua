@@ -23,11 +23,13 @@ local function fresh(state, db)
 end
 
 -- A look with everything a player can change in it changed (round 66).
-local CHANGED = { wine = { names = "gold", btn = "steel", own = { readyName = "58e3a6", stepDone = "4f9f80" } },
+local CHANGED = { wine = { btn = "steel" },
 	-- every kind's own colour (round 68: Core/OwnColors.lua)
-	pine = { own = { deadlyNo = "ff9ad0", hardName = "ff8040", normalNo = "ffffff", normalName = "ff9ad0", easyNo = "6aa9ee",
-		greyName = "b795ea", readyNo = "9ad0ff", readyName = "9ad0ff", stepDone = "6f9fc4", stepNow = "ff9ad0", stepNext = "f4e8cb", zones = "bfe0b4", words = "ffffff", page = "4b2560", mark = "93d3ea",
+	pine = { own = { zones = "bfe0b4", words = "ffffff", page = "4b2560", mark = "93d3ea",
 		path = "5e3f76", btnw = "dde1e6", line = "a9acb2", panel = "151d30" } } }
+-- The quests' colours picked with it: they are no look's (round 82).
+local QUESTS = { wine = { names = "gold" }, pine = { own = { deadlyNo = "ff9ad0", hardName = "ff8040", normalNo = "ffffff", normalName = "ff9ad0",
+	easyNo = "6aa9ee", greyName = "b795ea", readyNo = "9ad0ff", readyName = "9ad0ff" } } }
 
 ----------------------------------------
 -- Put on live = a fresh session in it
@@ -100,7 +102,8 @@ local AFTER = {
 
 -- The state in the look `key`, put on live and as a fresh session has it, alike.
 local function check(state, key, db)
-	local live, want = { lookTweaks = CHANGED }, { look = key, lookTweaks = CHANGED }
+	local quests = QUESTS[key] or {}
+	local live, want = { schema = 4, lookTweaks = CHANGED }, { schema = 4, look = key, lookTweaks = CHANGED, questNames = quests.names, questOwn = quests.own }
 	for k, v in pairs(db or {}) do
 		live[k], want[k] = v, v
 	end
@@ -113,6 +116,12 @@ local function check(state, key, db)
 	end
 	local ns = fresh(state, live)
 	ns.SetLook(key)
+	if quests.names then
+		ns.SetColor("names", quests.names)
+	end
+	for part, v in pairs(quests.own or {}) do
+		ns.SetColor(part, v)
+	end
 	local a = read(ns)
 	same(state, key, a, read(fresh(state, want)))
 end
@@ -141,7 +150,7 @@ end)
 -- the chain's places keep the last look's lines
 T.catches("ns.Paint(function()\n\tlooks = looks + 1\nend)\n", "")
 -- a look turns the chain panel's kept words to the colour they were made in
-T.catches("local c = m and m.c or ", "local c = ")
+T.catches("	inked[fs] = c\n", "	inked[fs] = inked[fs] or c\n")
 -- the chain header's bar keeps the last look's colours
 T.catches("\tns.Paint(function()\n\t\tb.key = nil -- another look: drawn again\n\tend)\n", "")
 
@@ -183,13 +192,15 @@ T.catches("ahead placeName.done", "ahead placeName.done chainInk")
 T.test("a colour of the player's own is held to what can be read; anything else saved is dropped", function()
 	local Logic = T.Load().Logic
 	T.eq(Logic.OwnHex("hardName", "93d3ea"), "93d3ea", "as it is")
-	for _, key in ipairs({ "zones", "hardNo", "readyName", "stepNext" }) do
+	for _, key in ipairs({ "zones", "hardNo", "readyName" }) do
 		T.ok(Logic.ToLCH(Logic.HexRGB(Logic.OwnHex(key, "000000"))) > 0.58, key .. ": black words are lifted")
 	end
 	T.ok(Logic.ToLCH(Logic.HexRGB(Logic.OwnHex("page", "ffffff"))) < 0.48, "white ink on the parchment is darkened")
 	T.ok(Logic.ToLCH(Logic.HexRGB(Logic.OwnHex("panel", "ffffff"))) < 0.32, "a white ground too")
 	T.ok(Logic.OwnColors({ hardNo = 5, zones = "red", none = "ffffff", quests = "ffffff" }) == nil)
 	T.ok(Logic.OwnColors("x") == nil)
+	T.same(Logic.OwnColors({ hardNo = "93d3ea", zones = "93d3ea" }), { zones = "93d3ea" }, "a theme has no quest's")
+	T.same(Logic.QuestOwn({ hardNo = "93d3ea", zones = "93d3ea" }), { hardNo = "93d3ea" }, "nor the quests anything else")
 	T.ok(Logic.OwnColors({ btn = "ffffff" }) == nil, "the buttons have the theme's choices only")
 end)
 
@@ -326,11 +337,20 @@ T.catches(', ahead = hex("cdc7b7', ', ahead = hex("eee9de')
 
 T.test("quest names: the game's colours, or softer ones that say the same", function()
 	local Logic = T.Load().Logic
+	local function apart(a, b)
+		local l, c, h = Logic.ToLCH(a)
+		local l2, c2, h2 = Logic.ToLCH(b)
+		return math.sqrt((l - l2) ^ 2 + c ^ 2 + c2 ^ 2 - 2 * c * c2 * math.cos(math.rad(h - h2)))
+	end
 	for _, t in ipairs({ { 1, 0.1, 0.1, "deadly" }, { 1, 0.5, 0.25, "hard" }, { 1, 0.82, 0, "normal" },
 		{ 0.25, 0.75, 0.25, "easy" }, { 0.5, 0.5, 0.5, "grey" } }) do
 		T.eq(Logic.DifficultyTone(t[1], t[2], t[3]), t[4])
-		T.same({ Logic.QuestTone("game", t[1], t[2], t[3]) }, { t[1], t[2], t[3] }, "the game's own")
-		T.same({ Logic.QuestTone("soft", t[1], t[2], t[3]) }, Logic.SOFT_TONES[t[4]], "softer")
+		for i = 1, 3 do
+			T.near(Logic.QuestTone("game", t[4], 1)[i], t[i], 0.004, "the game's own")
+		end
+		local soft = Logic.QuestTone("soft", t[4], 2)
+		T.ok(apart(soft, t) > 0.02 or t[4] == "grey", t[4] .. ": softer")
+		T.near(select(3, Logic.ToLCH(soft)), select(3, Logic.ToLCH(t)), 32, t[4] .. ": and still its colour")
 	end
 end)
 
@@ -349,40 +369,42 @@ T.test("white names and gold names: the name cream or gold, its [level] in the q
 		end
 	end
 	local row, q = rowOf(function(q)
-		return q.id ~= ns.S.sel and not q.ready
+		return q.id ~= ns.S.sel and not q.ready and ns.QuestKind(q) ~= "normal"
 	end)
 	T.ok(row, "fixture: a quest neither picked nor ready")
-	ns.KeepSettings({ openMaps = false }) -- on an opened zone's drawing a dim name is a little brighter (openzone)
-	for _, t in ipairs({ { "level", Logic.NAME_CREAM }, { "gold", ns.C.gold } }) do
-		ns.SetLookPick("names", t[1])
+	ns.KeepSettings({ openMapStrong = 0, openPicStrong = 0 }) -- on an opened zone's drawing a dim name is a little brighter (openzone)
+	for _, t in ipairs({ { "level", Logic.QuestTone("level", "easy", 2) }, { "gold", Logic.QuestTone("gold", "easy", 2) } }) do
+		ns.SetColor("names", t[1])
 		row = rowOf(function(p)
 			return p.id == q.id
 		end)
 		T.eq(rgb({ row.title:GetTextColor() }), rgb(t[2]), t[1] .. ": the name")
-		T.eq(rgb({ row.level:GetTextColor() }), rgb({ ns.KindRGB(ns.QuestKind(q), 1) }), t[1] .. ": the level's colour")
+		for i, v in ipairs(ns.KindsNow()[ns.QuestKind(q)][1]) do
+			T.near(select(i, row.level:GetTextColor()), v, 0.004, t[1] .. ": the level's colour")
+		end
 		T.eq(select(4, row.level:GetTextColor()), 1, "at full strength: it alone says the quest's colour")
 		local ready = rowOf(function(p)
 			return p.ready and p.id ~= ns.S.sel
 		end)
 		if ready then
-			T.eq(rgb({ ready.title:GetTextColor() }), rgb(ns.C.done), "ready: green")
-			T.eq(rgb({ ready.level:GetTextColor() }), rgb(ns.C.done), "its level too")
+			T.eq(rgb({ ready.title:GetTextColor() }), rgb(Logic.QuestTone("game", "ready", 2)), "ready: green")
+			T.eq(rgb({ ready.level:GetTextColor() }), rgb(Logic.QuestTone("game", "ready", 1)), "its level too")
 		end
 	end
-	ns.ClearLook()
+	ns.SetColor("names", nil)
 	row = rowOf(function(p)
 		return p.id == q.id
 	end)
 	T.eq(rgb({ row.level:GetTextColor() }), rgb({ row.title:GetTextColor() }), "the game's colours: the row is all one")
 	T.eq(select(4, row.level:GetTextColor()), ns.Layout.quest.level.a, "its level a little fainter")
 end)
--- a look's part picked is never kept
-T.catches("not tried and Logic.SameLook(ns.LookWorn(), Logic.LookPicks(key, new)) then\n\t\treturn -- as it is", "true then\n\t\treturn")
+-- a set picked is never kept
+T.catches('db.questNames, db.questOwn = q.names ~= Logic.QuestSet() and q.names or nil,', 'db.questNames, db.questOwn = nil,')
 
 ----------------------------------------
 -- What is saved
 ----------------------------------------
-T.test("a look saved, the default unsaved; what is changed in a look and saved is kept with it, and goes when it is the look's again", function()
+T.test("a look saved, the default unsaved; what is changed in a look is kept with it, and goes when it is the look's again; the quests' colours no look's", function()
 	local ns = T.Load()
 	local db = CleanQuestLogDB
 	T.eq(ns.Look(), "classic", "everyone starts on Game classic")
@@ -391,66 +413,50 @@ T.test("a look saved, the default unsaved; what is changed in a look and saved i
 	T.eq(db.look, "slate")
 	ns.SetLook("nonsense")
 	T.eq(db.look, "slate", "an unknown look changes nothing")
-	ns.SetLookPick("btn", "forest")
+	ns.SetColor("btn", "forest")
 	T.eq(ns.Look(), "slate", "still Slate")
-	T.ok(db.lookTweaks == nil and ns.LookUnsaved(), "worn, not saved")
-	ns.SaveLook()
-	T.ok(db.lookDraft == nil and not ns.LookUnsaved(), "saved")
-	T.same(db.lookTweaks, { slate = { btn = "forest" } })
-	T.ok(ns.LookChanged("slate") and not ns.LookChanged("wine"))
-	T.eq(ns.LookWorn().btn .. " " .. ns.LookWorn().names, "forest level", "the rest is the look's")
+	T.same(db.lookTweaks, { slate = { btn = "forest" } }, "kept at once")
+	T.eq(ns.LookWorn().btn .. " " .. ns.LookWorn().names, "forest game", "the rest is the look's; quest names in full colour whatever it is")
+	ns.SetColor("names", "gold")
+	ns.SetColor("hardNo", "6aa9ee")
 	ns.SetLook("wine")
 	T.eq(ns.LookWorn().btn, "wine", "Wine's own")
-	ns.SetLookPick("names", "gold")
-	ns.SaveLook()
+	T.eq(ns.LookWorn().names, "gold", "the quests' the same in any look")
+	T.same(db.questOwn, { hardNo = "6aa9ee" })
+	T.same(db.lookTweaks, { slate = { btn = "forest" } }, "no look's")
+	ns.SetColor("names", "soft")
+	T.ok(db.questNames == "soft" and db.questOwn == nil, "another set lets the player's own go")
+	ns.SetColor("names", "game")
+	T.eq(db.questNames, nil, "the default unsaved")
 	ns.SetLook("slate")
 	T.eq(ns.LookWorn().btn, "forest", "each look keeps its own changes")
-	T.eq(db.lookTweaks.wine.names, "gold")
-	ns.SetLookPick("panel", "pine")
-	T.eq(ns.LookWorn().panel, "slate", "a part that is always the look's own")
-	local n, wear = 0, ns.WearLook
-	ns.WearLook = function(o)
+	ns.SetColor("panel", "nope")
+	T.same(db.lookTweaks, { slate = { btn = "forest" } }, "no colour: no change")
+	local n, soften = 0, ns.SoftenLook
+	ns.SoftenLook = function(o)
 		n = n + 1
-		wear(o)
+		soften(o)
 	end
-	ns.SetLookPick("btn", "forest")
+	ns.SetColor("btn", "forest")
 	T.eq(n, 0, "what is picked already: nothing drawn again")
-	ns.SetLookPick("btn", "wine")
+	ns.SetColor("btn", "wine")
 	T.eq(n, 1)
-	ns.WearLook = wear
-	T.ok(db.lookTweaks.slate.btn == "forest" and not ns.LookChanged("slate"), "Slate's own again, not saved yet")
-	ns.SetLookPick("btn", "forest")
-	T.eq(db.lookDraft, nil, "back to what is saved: nothing to save")
-	ns.SetLookPick("btn", "wine")
-	ns.SaveLook()
-	T.eq(db.lookTweaks.slate, nil, "nothing kept")
-	ns.SetLook("wine")
-	ns.ClearLook()
-	T.eq(db.lookTweaks, nil, "Back to defaults")
-	ns.SetLookPick("btn", "steel")
+	ns.SoftenLook = soften
+	T.eq(db.lookTweaks, nil, "Slate's own again: nothing kept")
+	ns.SetColor("btn", "steel")
 	ns.SetLook("classic")
-	T.ok(db.lookDraft == nil and not ns.LookChanged("wine"), "another look: what wasn't saved is gone")
 	T.eq(db.look, nil, "the default unsaved")
-	ns.SetLookPick("btn", "steel")
-	ns.SetLook("classic")
-	T.ok(ns.LookUnsaved(), "the same look again keeps it")
+	ns.SetColor("btn", "steel")
+	ns.SetColor("names", "gold")
+	ns.ResetLook("colours")
+	T.same(db.lookTweaks, { slate = { btn = "steel" } }, "Theme colours reset: this look's alone")
+	T.eq(db.questNames, "gold")
 	ns.ResetSettings()
-	T.ok(db.lookTweaks == nil and db.lookDraft == nil, "Reset to defaults: every look as it comes")
+	T.ok(db.lookTweaks == nil and db.questNames == nil, "Reset, Everything: every look as it comes")
 	T.eq(ns.C.names, "game")
 end)
--- colours that weren't saved follow the player into another theme
-T.catches("if key ~= ns.Look() then", "if false then")
-
-T.test("colours that aren't saved are still worn after a reload, and still wait to be saved; odd ones are held to what there is", function()
-	local kept = { slate = { btn = "forest" } }
-	for i, case in ipairs({ { { btn = "steel", own = { line = "86b9d2" } }, "steel", { btn = "steel", own = { line = "86b9d2" } } },
-		{ {}, "wine", {} }, { { btn = "forest" }, "forest" }, { "x", "forest" }, { { btn = "nope", own = { nope = "ffffff" } }, "wine", {} } }) do
-		local ns = T.Load({ db = { schema = 3, look = "slate", lookTweaks = kept, lookDraft = case[1] } })
-		T.eq(ns.LookWorn().btn, case[2], "case " .. i)
-		T.same(ns.db.lookDraft, case[3], "case " .. i .. ": waiting")
-		T.eq(ns.db.lookTweaks.slate.btn, "forest", "case " .. i .. ": what is saved stays")
-	end
-end)
+-- a look's change is the next one's too
+T.catches("return all and all[key] or nil", "return all and select(2, next(all)) or nil")
 
 T.test("each of the eight kinds is a colour of the player's own, tried and picked, whatever a look's part is called", function()
 	local ns = T.Load()
@@ -464,12 +470,12 @@ T.test("each of the eight kinds is a colour of the player's own, tried and picke
 			T.ok(rgb(c) ~= was, p.key .. ": pointed at")
 			ns.TryLook()
 			T.eq(rgb(c), was, p.key .. ": and left")
-			ns.SetOwnColor(p.key, "93d3ea")
+			ns.SetColor(p.key, "93d3ea")
 			T.ok(rgb(c) ~= was, p.key .. ": picked")
-			T.ok(ns.db.lookDraft.own[p.key], p.key .. ": waiting to be saved")
-			ns.SetOwnColor(p.key, nil)
+			T.ok(ns.db.lookTweaks.classic.own[p.key], p.key .. ": kept")
+			ns.SetColor(p.key, nil)
 			T.eq(rgb(c), was, p.key .. ": the theme's own")
-			T.eq(ns.db.lookDraft, nil, p.key)
+			T.eq(ns.db.lookTweaks, nil, p.key)
 		end
 	end
 end)
@@ -477,7 +483,7 @@ end)
 T.catches("\tif TWEAK[part] then\n", "\tif PART[part] then\n")
 
 T.test("pointing at a look, or at one part of the one worn: on the log at once, never saved, gone as the pointer leaves", function()
-	local ns = T.Load({ db = { schema = 3, look = "slate", lookTweaks = { slate = { btn = "forest" }, wine = { names = "soft" } } } })
+	local ns = T.Load({ db = { schema = 4, look = "slate", lookTweaks = { slate = { btn = "forest" }, wine = { btn = "steel" } } } })
 	local worn, wear, n = nil, ns.WearLook, 0
 	ns.WearLook = function(o)
 		worn, n = o, n + 1
@@ -485,16 +491,16 @@ T.test("pointing at a look, or at one part of the one worn: on the log at once, 
 	end
 	local panel = rgb(ns.C.surfMid)
 	ns.TryLook("wine")
-	T.eq(worn.panel .. " " .. worn.names, "wine soft", "with what was changed in it")
+	T.eq(worn.panel .. " " .. worn.btn, "wine steel", "with what was changed in it")
 	T.ok(rgb(ns.C.surfMid) ~= panel, "its colours worn")
 	T.eq(ns.Look(), "slate", "not saved")
 	ns.TryLook("wine")
 	T.eq(n, 1, "the same again: nothing drawn")
 	ns.TryLook(nil, "names", "gold")
 	T.eq(worn.panel .. " " .. worn.btn .. " " .. worn.names, "slate forest gold", "one part of the look worn")
-	T.eq(ns.LookWorn().names, "level", "not saved")
+	T.eq(ns.LookWorn().names, "game", "not saved")
 	ns.TryLook()
-	T.eq(worn.names, "level", "as it was")
+	T.eq(worn.names, "game", "as it was")
 	T.eq(rgb(ns.C.surfMid), panel)
 	n = 0
 	ns.TryLook()
@@ -508,7 +514,7 @@ T.test("pointing at a look, or at one part of the one worn: on the log at once, 
 	ns.WearLook = wear
 end)
 -- pointing at a look or a part shows nothing on the log
-T.catches("\t\ttried = { key, Logic.LookWith(tweaks(key), part, v) }\n", "\t\ttried = nil\n")
+T.catches("\t\ttried = { key, q and tweaks(key)", "\t\ttried = nil and { key, q and tweaks(key)")
 
 T.test("an error in a colour never stops the login: Game classic instead, the pick still saved", function()
 	T.ExpectErrors()
@@ -530,9 +536,9 @@ end)
 T.test("odd saved looks are held to what there is", function()
 	for i, case in ipairs({ { { look = "nope" }, "classic" }, { { look = 5 }, "classic" }, { { look = "classic" }, "classic" },
 		{ { look = "slate", lookTweaks = "x" }, "slate" },
-		{ { look = "slate", lookTweaks = { slate = { btn = "own", names = "gold", panel = "pine", green = "nope" }, nope = {},
-			wine = 3, dusk = { names = "soft" } } }, "slate", { slate = { names = "gold" } } } }) do
-		case[1].schema = 3
+		{ { look = "slate", lookTweaks = { slate = { btn = "own", names = "gold", panel = "pine", own = { hardNo = "6aa9ee", line = "86b9d2", zones = "x" } },
+			nope = {}, wine = 3, dusk = { btn = "steel" } } }, "slate", { slate = { own = { line = "86b9d2" } }, dusk = { btn = "steel" } } } }) do
+		case[1].schema = 4
 		local ns = T.Load({ db = case[1] })
 		T.eq(ns.Look(), case[2], "case " .. i)
 		T.same(ns.db.lookTweaks or {}, case[3] or {}, "case " .. i .. ": what holds, and is not the look's own")
@@ -542,12 +548,12 @@ end)
 T.test("My mix gone (round 66): an old save has the look it began as, with what of the mix can still be changed", function()
 	for i, case in ipairs({ { nil, "classic" }, { "x", "classic" }, { { from = "pine" }, "pine" },
 		{ { from = "pine", gold = "ice", panel = "own", own = { panel = "1b2420" }, btn = "own", names = "level", strong = 120 },
-			"pine", { pine = { names = "level" } } },
-		{ { from = "classic", green = "lime" }, "classic",
-			{ classic = { own = { readyNo = "a8f07a", readyName = "a8f07a", stepDone = "6d9c43" } } } } }) do
+			"pine", nil, "level" },
+		{ { from = "classic", btn = "steel" }, "classic", { classic = { btn = "steel" } } } }) do
 		local ns = T.Load({ db = { schema = 2, look = "mix", lookMix = case[1] } })
 		T.eq(ns.Look(), case[2], "case " .. i)
 		T.same(ns.db.lookTweaks or {}, case[3] or {}, "case " .. i)
+		T.eq(ns.db.questNames, case[4], "case " .. i .. ": its quest names, everywhere now")
 		T.eq(ns.db.lookMix, nil)
 	end
 	local ns = T.Load({ db = { schema = 2, look = "wine", lookMix = { from = "pine", names = "level" } } })
@@ -584,4 +590,4 @@ T.test("the look on the log already is left alone: pointed at, then clicked, one
 	T.eq(n, 2, "another")
 end)
 -- gone over into itself at each click
-T.catches("if anew or not (worn and Logic.SameLook(worn, new)) then", "if true then")
+T.catches("if not (worn and Logic.SameLook(worn, new)) then", "if true then")

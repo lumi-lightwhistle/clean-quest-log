@@ -71,7 +71,7 @@ function K.PlaceText(fs, anchor, text, size, c, top, left, right, room)
 	end
 	fs.textMemo = nil
 	ns.SetFontSize(fs, size)
-	fs:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(fs, c)
 	fs:ClearAllPoints()
 	local w = K.Fit(fs, text, room or 9999)
 	local point, x = right and "TOPRIGHT" or "TOPLEFT", U(right or left)

@@ -2,18 +2,15 @@
 -- small picture the caller draws; held, it sinks a little; the picked one's line glides from picture to picture.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
-local O, OC, A = L.opt, C.opt, C.optA
+local O, OC = L.opt, C.opt
 local K = ns.Opt
 local P = K.P
-local mix = ns.Mix
-local WHITE = C.white
 
 ----------------------------------------
 -- One: its picture is the caller's (b.pic, cut to it); its line says the pointer is on it
 ----------------------------------------
--- edge: how strong its line is at rest. spec: as a choice's (waits(v): picking v asks first, so it is not done till the release);
--- v: the one it stands for; tip: its name. b.Name(on, hot): how its name looks, the caller's.
-function K.Tile(parent, spec, v, tip, x, y, w, h, edge)
+-- spec: as a choice's; v: the one it stands for; dark: its picture is dimmed. b.Name(on, hot): how its name looks, the caller's.
+function K.Tile(parent, spec, v, x, y, w, h, dark)
 	local T, D = O.tile, O.press.tile
 	local b = K.Frame("Button", parent, x, y, w, h)
 	b.value, b.box = v, { x, y, w, h }
@@ -26,18 +23,21 @@ function K.Tile(parent, spec, v, tip, x, y, w, h, edge)
 	over:SetAllPoints()
 	over.raise = 20 -- over its picture
 	over:SetFrameLevel(b:GetFrameLevel() + 20)
-	local dark = K.Fill(over, K.BLACK, 1, "ARTWORK")
-	b.edges = K.Edge(over, WHITE, edge or A.tile, T.edge, T.edge, "OVERLAY")
+	b.over = over
+	if dark then
+		K.Fill(over, K.BLACK, T.dim, "BACKGROUND")
+	end
+	local press = K.Fill(over, K.BLACK, 1, "ARTWORK")
+	b.edges = K.Edge(over, OC.tile, 1, T.edge, T.edge, "OVERLAY")
 	local hot, dn, on
 	local function draw()
 		local d = dn.x
 		local i = d * (math.min(w, h) * D[1] + D[2])
 		under:SetShown(d > 0)
-		dark:SetShown(d > 0)
-		dark:SetAlpha(D[3] * d)
+		press:SetShown(d > 0)
+		press:SetAlpha(D[3] * d)
 		b.pic:SetScale((w - 2 * i) / w)
-		local r, g, bl = ns.MixRGB(WHITE, OC.accent, hot.x)
-		K.Recolor(b.edges, { r, g, bl }, mix(edge or A.tile, A.tileHot, hot.x))
+		K.Recolor(b.edges, { ns.MixRGB(OC.tile, OC.page, hot.x) }, 1)
 		if b.Name then
 			b.Name(on.x, hot.x)
 		end
@@ -51,27 +51,11 @@ function K.Tile(parent, spec, v, tip, x, y, w, h, edge)
 	end
 	b:HookScript("OnEnter", function(self)
 		K.Point("try", K.TryOf(spec, self.value)) -- as things are now
-		if tip then
-			K.Tip(self, tip)
-		end
 	end)
 	b:HookScript("OnLeave", function()
 		K.Point("try", nil)
-		K.Untip()
 	end)
-	local function pick()
-		K.Pick(spec, v)
-	end
 	K.Presses(b, function(self)
-		if spec.waits and spec.waits(v) then
-			dn:Go(1)
-			return { move = function()
-				dn:Go(K.Over(self) and 1 or 0)
-			end, up = function(h)
-				dn:Go(0)
-				h.done = K.Over(self) and pick or nil
-			end }
-		end
 		return K.HoldPick(spec, function()
 			local over = K.Over(self)
 			dn:Go(over and 1 or 0)
@@ -79,7 +63,9 @@ function K.Tile(parent, spec, v, tip, x, y, w, h, edge)
 		end, function()
 			dn:Go(0)
 		end)
-	end, pick)
+	end, function()
+		K.Pick(spec, v)
+	end)
 	return b
 end
 
@@ -96,7 +82,7 @@ function K.Tiles(r, spec, list, line)
 	local mark = CreateFrame("Frame", nil, r)
 	mark.raise = 30 -- over them all
 	mark:SetFrameLevel(r:GetFrameLevel() + 30)
-	g.mark, mark.edges = mark, K.Edge(mark, OC.accent, 1, T.on, T.on, "OVERLAY")
+	g.mark, mark.edges = mark, K.Edge(mark, OC.gold, 1, T.on, T.on, "OVERLAY")
 	for _, t in ipairs(mark.edges) do
 		K.Free(t)
 	end
@@ -139,4 +125,18 @@ function K.Tiles(r, spec, list, line)
 		end
 	end
 	return K.Add(g, spec)
+end
+
+----------------------------------------
+-- A picture's name under it, gold with it
+----------------------------------------
+-- `down` from b's foot to its middle.
+function K.Named(b, name, size, down)
+	b.says = K.Text(b, size, name)
+	b.says:ClearAllPoints()
+	b.says:SetPoint("CENTER", b, "BOTTOM", 0, -P(down) - ns.U(O.ink * size))
+	function b.Name(on, hot)
+		K.InkBetween(b.says, { ns.MixRGB(OC.page, C.white, hot) }, OC.gold, on)
+	end
+	return b
 end

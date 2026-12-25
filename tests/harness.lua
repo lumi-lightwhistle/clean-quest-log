@@ -322,19 +322,18 @@ function T.Setting(ns, label)
 	return T.SettingRow(ns, label) or T.fail("no setting " .. label)
 end
 
--- The settings' page of that name (the window must be open), and its part of that name; returns what is on show.
+-- The settings' page of that name (the window must be open), and its part of that name (List size's tabs); returns what is on show.
 function T.SettingsPage(ns, name, part)
-	local box = ns.Opt.Win.body.box
-	for i, P in ipairs(ns.OPTION_PAGES) do
-		if P.name == name then
+	for i, d in ipairs(ns.OPTION_PAGES) do
+		if d.name == name then
 			ns.F.options.nav[i]:Click()
 			WOW.Advance(0.6)
-			local page = box.leaves[i]
-			for n, d in ipairs(part and page.box.defs or {}) do
-				if d.name == part then
-					page.parts[n]:Click()
+			local page = ns.Opt.Win.page
+			for _, b in ipairs(part and page.tabs or {}) do
+				if b.leaf.name == part then
+					b:Click()
 					WOW.Advance(0.6)
-					return page.box.leaves[n]
+					return b.leaf
 				end
 			end
 			return part == nil and page or T.fail("no part " .. tostring(part))
@@ -343,9 +342,8 @@ function T.SettingsPage(ns, name, part)
 	T.fail("no page " .. name)
 end
 
--- The built control with that label (spec.label) or that field (spec.field: two parts have a "Darkness"); a page is built on its first
--- visit, a part of one too, so one not yet shown is reached as the user does: their names clicked (the window must be open). nil when
--- no page has it.
+-- The built control with that label (spec.label) or that field (spec.field); a page is built on its first visit, so one not yet shown is
+-- reached as the user does: its name clicked (the window must be open). nil when no page has it.
 function T.SettingRow(ns, label)
 	local function built()
 		for _, r in ipairs(ns.Opt.controls) do
@@ -360,16 +358,16 @@ function T.SettingRow(ns, label)
 			T.ok(ns.F.options and ns.F.options:IsShown(), "the settings window open to reach " .. label)
 			ns.F.options.nav[i]:Click()
 			r = built()
-			local page = ns.Opt.Win.body.box.leaves[i]
-			for _, b in ipairs(page.parts or {}) do
-				if not r then
-					b:Click()
-					r = built()
-				end
-			end
 		end
 	end
 	return r
+end
+
+-- The settings open, the quest list beside them with the player's own quests in it.
+function T.OwnList(ns)
+	ns.OpenOptions("Window")
+	ns.F.options.show.pick.segs[2]:Click()
+	WOW.Advance(1)
 end
 
 function T.Choice(r, text)

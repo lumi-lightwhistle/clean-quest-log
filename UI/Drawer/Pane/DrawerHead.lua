@@ -34,7 +34,7 @@ local TABS = { { "steps", "Quest chain" }, { "rewards", "Rewards" } }
 
 local function look(b)
 	local c = (b.on or b.band.hot) and C.chainTabOn or C.chainTab
-	b.label:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(b.label, c)
 end
 
 local function makeTab(row, view, text)

@@ -71,7 +71,7 @@ local function newPiece(on)
 	return t
 end
 
--- The same on `on`, from x to the window's end, in a picture `f` of the window (UI/Options/ThemeCorner.lua).
+-- The same on `on`, from x to the window's end, in a picture `f` of the window (UI/Options/ThemeTile.lua).
 function ns.TitlePicture(on, f, x)
 	local t = newPiece(on)
 	ns.Paint(function()

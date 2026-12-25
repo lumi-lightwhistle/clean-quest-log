@@ -3,7 +3,7 @@ F.abandon Button parent=F.pageStrip level=14 disabled size=110x19 points=TOPLEFT
 F.abandon/Texture1 layer=BACKGROUND:0 size=7.231x- points=BOTTOMLEFT@^.BOTTOMLEFT(-2.314,-2.099);TOPLEFT@^.TOPLEFT(-2.314,0.994) atlas="128-RedButton-Left-Disabled"
 F.abandon/Texture2 layer=BACKGROUND:0 points=BOTTOMRIGHT@^.BOTTOMRIGHT(0,-2.099);TOPLEFT@F.abandon/Texture1.TOPRIGHT(0,0) atlas="_128-RedButton-Center-Disabled"
 F.abandon/Texture3 hidden layer=BACKGROUND:0 size=7.231x- points=BOTTOMRIGHT@^.BOTTOMRIGHT(2.314,-2.099);TOPRIGHT@^.TOPRIGHT(2.314,0.994) atlas="128-RedButton-Right-Disabled"
-F.abandon/FontString2 layer=OVERLAY:0 points=CENTER@^.CENTER(0,0) text="Abandon" font="Fonts\\FRIZQT__.TTF",12,"" color=0.502,0.502,0.502 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.abandon/FontString2 layer=OVERLAY:0 points=CENTER@^.CENTER(0,0) text="Abandon" font="Fonts\\FRIZQT__.TTF",12,"" color=0.502,0.502,0.502,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.abandon/Texture5 layer=BACKGROUND:1 size=-x3.314 points=TOPLEFT@F.abandon/Texture1.TOPLEFT(0,0);TOPRIGHT@F.abandon/Texture1.TOPRIGHT(0,0) texture=1 SetTexCoord(0,1,0,0.15)
 F.abandon/Texture6 layer=BACKGROUND:1 size=-x2.651 points=BOTTOMLEFT@F.abandon/Texture1.BOTTOMLEFT(0,0);BOTTOMRIGHT@F.abandon/Texture1.BOTTOMRIGHT(0,0) texture=1 SetTexCoord(0,1,0.88,1)
 F.abandon/Texture7 layer=BACKGROUND:1 size=-x3.314 points=TOPLEFT@F.abandon/Texture2.TOPLEFT(0,0);TOPRIGHT@F.abandon/Texture2.TOPRIGHT(0,0) texture=1 SetTexCoord(0,1,0,0.15)

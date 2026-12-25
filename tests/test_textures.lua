@@ -32,6 +32,7 @@ local function open(db, opts)
 		local q = WOW.quests[opts.sel]
 		q.desc = (q.desc .. "\n\n"):rep(12)
 	end
+	db.schema = db.schema or 4
 	local ns = T.Load({ db = db, cdb = { selected = opts.sel or 6184, drawerWant = true } })
 	ns.Show()
 	if opts.page then
@@ -95,18 +96,18 @@ end
 -- The picks
 ----------------------------------------
 T.test("everyone starts with the user's own picks of 24 Dec 2026, an odd save too; round 45's textures are dropped from a save", function()
-	for _, db in ipairs({ {}, { schema = 3, texList = "torn", texTitle = 3, texListDark = "much",
+	for _, db in ipairs({ {}, { schema = 4, texList = "torn", texTitle = 3, listLight = "much",
 		panelArt = "horde", panelArtLevel = "clear", panelArtBlur = "lot", rewardArt = "web" } }) do
 		local ns = open(db)
 		local got = {}
 		for field in pairs(ns.SETTINGS) do
-			if field:find("^tex") or field:find("^headMark") or field:find("^open") or field == "chooseStrong" then
+			if field:find("^tex") or field:find("^headMark") or field:find("^open%u%l+Strong") or field == "listLight" or field == "chooseStrong" then
 				got[#got + 1] = field .. " " .. tostring(ns.Setting(field))
 			end
 		end
 		table.sort(got)
-		T.same(got, { "chooseStrong 120", "headMark icon", "headMarkAt right", "openMaps true", "openPics true", "texHeads map",
-			"texHeadsStrong 90", "texList book", "texListDark 65", "texOpenDark 20", "texOpenStrong 100" })
+		T.same(got, { "chooseStrong 40", "headMark icon", "headMarkAt right", "listLight 35", "openMapStrong 50", "openPicStrong 50",
+			"texHeads map", "texHeadsStrong 90", "texList book" })
 		for _, key in ipairs({ "panelArt", "panelArtLevel", "panelArtBlur", "rewardArt", "texTitle" }) do
 			T.eq(ns.db[key], nil, key .. " cleared")
 		end
@@ -142,7 +143,7 @@ T.test("every choice a setting offers is one it saves, and only those; every sli
 end)
 
 T.test("the list's footer went (the user, 24 Dec 2026): a save with one drops it, and nothing is drawn under the quests", function()
-	local ns = open({ schema = 3, footList = "web", footListStrong = 80 })
+	local ns = open({ schema = 4, footList = "web", footListStrong = 80 })
 	T.same({ ns.db.footList, ns.db.footListStrong }, {})
 	for _, key in ipairs(ns.F.listSurf.keys) do
 		T.ok(not key:find("^foot_"), key)
@@ -187,10 +188,10 @@ end)
 -- The panels
 ----------------------------------------
 -- Bare headings and no zone maps: the list's picture is whole on the panel (test_openzone.lua has the rest of the rule).
-local BARE = { texHeads = "line", openMaps = false }
+local BARE = { texHeads = "line", openMapStrong = 0 }
 
 T.test("Collections, a picture worked into it and Smooth on the list; the chain and the rewards as they were; every picture shipped", function()
-	local ns = open({ texList = "coll", texHeads = "line", openMaps = false }, { page = true, rewards = true, sel = 92069 })
+	local ns = open({ texList = "coll", texHeads = "line", openMapStrong = 0 }, { page = true, rewards = true, sel = 92069 })
 	local all = surfaces(ns)
 	T.eq(file(all.list.tile), "TileCollections")
 	T.eq(file(all.list.shadeTop), "CornerShade")
@@ -213,7 +214,7 @@ T.test("Collections, a picture worked into it and Smooth on the list; the chain 
 	end
 	ns.KeepSettings({ texList = "smooth" })
 	T.ok(not (shown(all.list.tile) or shown(all.list.art) or shown(all.list.shadeTop)), "Smooth")
-	ns.KeepSettings({ texListDark = 60 })
+	ns.KeepSettings({ listLight = 40 })
 	T.ok(shown(all.list.over), "Darkness darkens a smooth list too")
 	T.eq(drawn(all.chain) .. drawn(all.plate), rest)
 	local T9 = ns.Layout.tex.tile
@@ -236,7 +237,7 @@ T.test("anything picked while the window is open draws as a fresh session in it 
 	for i, s in ipairs(SETS) do
 		ns.SetLook(i % 2 == 0 and "midnight" or "classic")
 		ns.KeepSettings({ texList = s[1] })
-		ns.KeepSettings({ texListDark = s[2] })
+		ns.KeepSettings({ listLight = 100 - s[2] })
 		live[i] = {}
 		for name, surf in pairs(surfaces(ns)) do
 			live[i][name] = drawn(surf)
@@ -244,8 +245,8 @@ T.test("anything picked while the window is open draws as a fresh session in it 
 	end
 	for i, s in ipairs(SETS) do
 		local n = 0
-		for name, surf in pairs(surfaces(open({ schema = 3, look = i % 2 == 0 and "midnight" or "classic", texList = s[1],
-			texListDark = s[2] }, how))) do
+		for name, surf in pairs(surfaces(open({ schema = 4, look = i % 2 == 0 and "midnight" or "classic", texList = s[1],
+			listLight = 100 - s[2] }, how))) do
 			n = n + 1
 			T.eq(live[i][name], drawn(surf), "set " .. i .. ", " .. name)
 		end
@@ -303,7 +304,7 @@ end)
 T.catches(" + (left - x) * du, u0 + (right - x", ", u0 + (right - left")
 
 T.test("a surface hidden stays hidden when another texture is picked, and has it when it is back", function()
-	local ns = open({ texHeads = "line", openMaps = false, texList = "coll" })
+	local ns = open({ texHeads = "line", openMapStrong = 0, texList = "coll" })
 	local f = CreateFrame("Frame", nil, UIParent)
 	local s = ns.Surface(f, "BORDER", -8, "list")
 	ns.PlaceSurface(s, 330, 160)
@@ -562,7 +563,7 @@ end)
 ----------------------------------------
 -- The box round the rewards you choose from
 ----------------------------------------
-T.test("the reward choice box: 100% is exactly as it was, 0% nothing, more is stronger and never past whole", function()
+T.test("the reward choice box: 0% nothing, more is stronger and never past whole; as it comes, a fifth more than it was drawn", function()
 	local ns = open({}, { page = true, rewards = true, sel = 92069 })
 	T.ok(ns.F.rwPin.B.groups[1].back[1]:IsVisible(), "a box on this quest")
 	local C = ns.C
@@ -582,15 +583,15 @@ T.test("the reward choice box: 100% is exactly as it was, 0% nothing, more is st
 		return got
 	end
 	local on = C.rwGroupInk -- (its painter runs as it is made, before it knows it is on the dark plate)
-	T.near(shades(100)[1], on.top[4], TOL, "today's own strength")
-	T.near(shades(50)[1], on.top[4] / 2, TOL)
+	T.near(shades(40)[1], on.top[4] * 1.2, TOL, "as it comes")
+	T.near(shades(20)[1], on.top[4] * 0.6, TOL)
 	T.eq(shades(0)[1], 0)
 	T.eq(shades(0)[2], 0)
-	T.near(shades(300)[1], math.min(1, on.top[4] * 3), TOL)
+	T.near(shades(100)[1], math.min(1, on.top[4] * 3), TOL)
 	T.ok(on.edge[4] * ns.Layout.rw.group.lit * 3 > 1, "three times its edge's light is past whole")
-	T.eq(shades(300)[2], 1, "its edge's light, whole and no more")
-	ns.KeepSettings({ chooseStrong = 170 })
-	T.eq(ns.Setting("chooseStrong"), 170, "in tens")
+	T.eq(shades(100)[2], 1, "its edge's light, whole and no more")
+	ns.KeepSettings({ chooseStrong = 45 })
+	T.eq(ns.Setting("chooseStrong"), 45, "in fives")
 end)
 -- the reward choice box stronger than whole
-T.catches('min(1, a * ns.Setting("chooseStrong") / 100)', 'a * ns.Setting("chooseStrong") / 100')
+T.catches('min(1, a * ns.Setting("chooseStrong") * 3 / 100)', 'a * ns.Setting("chooseStrong") * 3 / 100')

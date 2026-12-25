@@ -137,7 +137,7 @@ local function draw(b, passing)
 	A.Light(s, 1)
 	mark(b, kind, w, P.mid, b.state)
 	local c = own and C.zone or C.placeName[b.state]
-	b.name:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(b.name, c)
 	b.key = key
 end
 

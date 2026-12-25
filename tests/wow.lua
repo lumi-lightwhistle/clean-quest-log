@@ -641,7 +641,7 @@ local function plain(t)
 end
 function methods:GetStringWidth()
 	local size = self._font and self._font[2] or 12
-	return #plain(self._text) * size * 0.5
+	return #plain(self._text) * size * (WOW.letter or 0.5) -- letter: how wide one is, of its height
 end
 function methods:GetUnboundedStringWidth()
 	return self:GetStringWidth()

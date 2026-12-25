@@ -38,7 +38,6 @@ function ns.BuildTitleBar(f, face)
 	f:SetTitle(MAP_AND_QUEST_LOG)
 	local title = f.TitleContainer and f.TitleContainer.TitleText
 	if title then
-		title:SetTextColor(C.titleText[1], C.titleText[2], C.titleText[3])
 		ns.PaintText(title, C.titleText)
 		title:ClearAllPoints()
 		title:SetPoint("TOP", f, "TOP", 0, -U(L.title.y))

@@ -3,25 +3,23 @@
 local _, ns = ...
 
 -- 2: the map-icons question (17 Dec 2026); a save at 1 is a player from before it. 3: the settings redone (round 66, 23 Dec
--- 2026, docs/decisions/settings.md): what an older save picked is carried over once (simplify).
-ns.SCHEMA = 3
+-- 2026, docs/decisions/settings.md): what an older save picked is carried over once (simplify). 4: ten pages, one
+-- choice of quest colours, no Edit mode (round 82, 25 Dec 2026), as well (gather).
+ns.SCHEMA = 4
 
 ----------------------------------------
 -- Loading (at ADDON_LOADED, Core/Core.lua)
 ----------------------------------------
 -- What is saved beside the settings (Rows.lua).
 local KEPT = {}
-for _, key in ipairs({ "schema", "point", "tipRightBack", "mapChoice", "mapChoiceN", "mapAsked", "listHidden", "look", "lookTweaks", "lookDraft",
+for _, key in ipairs({ "schema", "point", "tipRightBack", "mapChoice", "mapChoiceN", "mapAsked", "listHidden", "look", "lookTweaks", "questNames",
+	"questOwn",
 	"checks", "questItems", "questLinks" }) do
 	KEPT[key] = true
 end
 
 -- What an older save says that no code reads any more, said the new way or dropped: a setting that goes needs nothing here.
 local function migrate(db)
-	-- The maps behind the quests at 0% were none; they have switches now (round 74, 24 Dec 2026)
-	if db.texOpenStrong == 0 then
-		db.texOpenStrong, db.openMaps, db.openPics = nil, false, false
-	end
 	for key in pairs(db) do
 		if not (KEPT[key] or ns.SETTINGS[key]) then
 			db[key] = nil
@@ -34,12 +32,25 @@ local function simplify(db)
 	-- one darkness became two: the list's own starts light again, the opened zones' stays as it was
 	db.texListDark = nil
 	if db.texOpen == "plain" then
-		db.texOpenStrong = 0 -- "Plain" is no map (migrate, after this)
+		db.texOpenStrong = 0 -- "Plain" is no map (gather, after this)
 	end
 	if db.swapSound == false then
 		db.soundFocus = false -- one switch for clicks and page turns: off when either was
 	end
 	ns.SimplifyLook(db) -- Settings/Looks.lua: "My mix"
+end
+
+-- A save from before round 82, once: strengths out of 100, the pictures behind the quests one each (0: off), one brightness for all of the
+-- list's pictures, the quests' colours no theme's own.
+local function gather(db)
+	local function number(key, default)
+		return tonumber(db[key]) or default
+	end
+	local strong = number("texOpenStrong", 100) / 2
+	db.openMapStrong, db.openPicStrong = db.openMaps == false and 0 or strong, db.openPics == false and 0 or strong
+	db.listLight = 100 - number("texListDark", 65)
+	db.chooseStrong = number("chooseStrong", 120) / 3
+	ns.GatherLook(db) -- Settings/Looks.lua
 end
 
 -- Every kept key held to its values; unset (nil) where the default is meant.
@@ -91,6 +102,9 @@ function ns.LoadSettings()
 	end
 	if type(db.schema) ~= "number" or db.schema < 3 then
 		simplify(db)
+	end
+	if type(db.schema) ~= "number" or db.schema < 4 then
+		gather(db)
 	end
 	migrate(db)
 	validate(db)

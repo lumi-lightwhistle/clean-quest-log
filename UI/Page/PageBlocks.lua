@@ -124,7 +124,7 @@ local function levelLine(ctx, top, l)
 		x = say(B.levelKind, content, l.kind, x + I.w + V.iconGap, stop, mid)
 	end
 	if state then
-		B.levelState:SetTextColor(l.color[1], l.color[2], l.color[3])
+		ns.Ink(B.levelState, l.color)
 		x = say(B.levelState, content, state, x, right, mid)
 	end
 	K.PlaceRun(ctx, B.rule.line, x, mid, right)

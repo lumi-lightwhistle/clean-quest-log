@@ -136,15 +136,9 @@ function ns.ShowMapChain()
 	F.mmEdge:SetShown(open)
 end
 
--- The settings' low strip lies over the map's foot (UI/Options/): `n` px of it the drawer leaves clear, from its next draw.
-local room = 0
-function ns.MapChainRoom(n)
-	room = ns.Px(n)
-end
-
 -- The drawer as high as its content needs, never past the map; true when that changed it.
 function ns.PlaceMapChain(need)
-	local h = math.min(need, L.mmBox.map.h - room)
+	local h = math.min(need, L.mmBox.map.h)
 	if math.abs(h - L.wing.h) < 0.001 then
 		return false
 	end

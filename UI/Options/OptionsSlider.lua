@@ -1,6 +1,6 @@
 -- Clean Quest Log: the settings' slider (round 66, docs/decisions/settings.md; round 75, 24 Dec 2026: how it feels): a track that takes
--- a click, a drag, the wheel or a key, its value in a box beside it. The knob follows the hand with no steps and the log follows the
--- knob; let go, it settles on the nearest step. Under the track a small mark says what it comes with: the hand is held a little there,
+-- a click, a drag, the wheel or a key, its value beside it. The knob follows the hand with no steps and the log follows the
+-- knob; let go, it settles on the nearest step. A small mark across the track says what it comes with: the hand is held a little there,
 -- and two quick clicks set it. Window size changes only when it is let go: until then an outline shows the next size.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
@@ -9,7 +9,6 @@ local K = ns.Opt
 local P = K.P
 local max, abs = math.max, math.abs
 local mix, clamp = ns.Mix, ns.Clamp
-local WHITE = C.white
 
 ----------------------------------------
 -- The outline of the window's next size (Window size)
@@ -21,7 +20,7 @@ local function outlined(v)
 	if not outline and v then
 		local f = CreateFrame("Frame", nil, UIParent)
 		f:SetFrameStrata("DIALOG")
-		f.edges = K.Edge(f, OC.accent, 1, O.outline.w)
+		f.edges = K.Edge(f, OC.gold, 1, O.outline.w)
 		f.see = ns.Spring(0, function()
 			f:SetShown(f.see.x > 0)
 			f:SetAlpha(O.outline.a * f.see.x)
@@ -47,24 +46,27 @@ end
 ----------------------------------------
 -- The slider
 ----------------------------------------
--- track: how wide it is; box: how wide its value's; gap between.
-function K.Slider(r, spec, right, mid, track, box, gap)
-	local S, U = O.slider, O.usual
-	local range = spec.max - spec.min
-	local val = K.Frame("Frame", r, right - box, mid - S.boxH / 2, box, S.boxH)
-	K.Fill(val, OC.value, 1)
-	local rim = K.Edge(val, WHITE, 1)
-	local words = K.Text(val, O.font.value, "", nil, nil, WHITE, A.text)
-	local b = K.Frame("Button", r, right - box - gap - track, mid - S.h / 2, track, S.h)
-	local y = math.floor(S.h / 2 - S.line / 2)
-	K.Put(K.Solid(b, "BACKGROUND", WHITE, A.track), b, 0, y, track, S.line)
+function K.Slider(r, spec, right, mid)
+	local S, U, D = O.slider, O.usual, OC.slider
+	local range, track = spec.max - spec.min, S.w
+	local words = K.Text(r, O.font.value, "", 0, mid, OC.name)
+	words:ClearAllPoints()
+	words:SetPoint("RIGHT", r, "TOPLEFT", P(right), -P(mid) - ns.U(O.ink * O.font.value))
+	local b = K.Frame("Button", r, right - S.value - track, mid - S.h / 2, track, S.h)
+	local y = S.h / 2 - S.line / 2
+	local cap = S.line / 2 -- its two ends are round
+	K.Put(K.Solid(b, "BACKGROUND", D.track), b, cap, y, track - S.line, S.line)
+	K.Round(K.Put(K.Solid(b, "BACKGROUND", D.fill), b, 0, y, S.line, S.line), b)
+	K.Round(K.Put(K.Solid(b, "BACKGROUND", D.track), b, track - S.line, y, S.line, S.line), b)
 	local usual = track * (spec.default - spec.min) / range
-	K.Put(K.Solid(b, "BACKGROUND", WHITE, A.usual), b, math.floor(usual + 0.5) - U.w / 2, y + S.line + U.gap, U.w, U.h)
-	local full = K.Free(K.Put(K.Solid(b, "BORDER", OC.fill), b, 0, y, 1, S.line))
-	local ring, knob = K.Free(K.Solid(b, "OVERLAY", OC.ring, 1, 1)), K.Free(K.Solid(b, "OVERLAY", WHITE, 1, 2))
+	local full = K.Free(K.Put(K.Solid(b, "BORDER", D.fill), b, cap, y, 1, S.line))
+	K.Put(K.Solid(b, "ARTWORK", D.tick), b, math.floor(usual + 0.5) - S.tick[1] / 2, (S.h - S.tick[2]) / 2, S.tick[1], S.tick[2])
+	local shade, ring, knob = K.Free(K.Solid(b, "OVERLAY", K.BLACK, A.knob, 0)), K.Free(K.Solid(b, "OVERLAY", D.fill, 1, 1)), K.Free(K.Solid(b, "OVERLAY", D.knob, 1, 2))
 	knob:SetPoint("CENTER", ring)
-	K.Round(ring, b, true)
-	K.Round(knob, b, true)
+	shade:SetPoint("CENTER", ring, "CENTER", 0, -P(S.shade))
+	for _, t in ipairs({ shade, ring, knob }) do
+		K.Round(t, b, true)
+	end
 
 	local x, hold, hot, fall -- where the knob is; how held; how lit; what is left of the way from a click beside it to the hand
 	local free, settling -- it stands between two steps: in the hand, or on its way from there to its step
@@ -82,14 +84,14 @@ function K.Slider(r, spec, right, mid, track, box, gap)
 
 	local function draw()
 		local at, h = clamp(x.x, 0, track), hold.x
-		full:SetShown(at > 0)
-		full:SetWidth(P(max(at, 1)))
+		full:SetShown(at > cap)
+		full:SetWidth(P(max(at - cap, 1)))
 		ring:SetPoint("CENTER", b, "TOPLEFT", P(at), -P(S.h / 2))
 		local size = S.knob + 2 * O.press.ring * h
 		ring:SetSize(P(size), P(size))
+		shade:SetSize(P(size), P(size))
 		knob:SetSize(P(size - 2 * S.ring), P(size - 2 * S.ring))
-		K.Tint(ring, OC.ring, OC.accent, max(hot.x * 0.6, h))
-		K.Recolor(rim, WHITE, A.value + A.held.value * h)
+		K.Tint(ring, D.fill, OC.gold, max(hot.x * 0.6, h))
 		local v = free and ns.SnapNumber(spec.field, value(at)) or K.Value(spec)
 		b.value, b.words = v, words
 		words:SetText(spec.show and spec.show(v) or tostring(v))
@@ -183,8 +185,7 @@ function K.Slider(r, spec, right, mid, track, box, gap)
 	function b.Next(way)
 		return ns.SnapNumber(spec.field, K.Value(spec) + way * spec.step)
 	end
-	K.ReachOver(b, r, 0, mid - S.h / 2, track, S.h)
-	K.Reach(b, S.side, S.side, b.reach[1] / P(1), -b.reach[2] / P(1))
+	K.Reach(b, S.side, S.side, O.reach, O.reach)
 	K.Takes(r, b, b)
 	function b:Refresh(snap)
 		local to = place(K.Value(spec))

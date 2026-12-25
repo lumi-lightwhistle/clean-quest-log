@@ -8,13 +8,12 @@ local function open(db, shut)
 	T.MockLog()
 	T.FakeQuestie()
 	db = db or {}
-	db.schema = 3
+	db.schema = 4
 	local ns = T.Load({ db = db, cdb = { selected = 6184 } })
 	ns.Show()
 	WOW.Advance(0.3)
 	if not shut then
-		ns.F.cog:Click()
-		WOW.Advance(1)
+		T.OwnList(ns)
 	end
 	return ns
 end
@@ -104,6 +103,8 @@ T.test("the headings' look changes: quests hold still at full strength, only the
 end)
 -- every row fades when the headings change
 T.catches("elseif same.Row(old, row)", "elseif false")
+-- a quest whose row was a "Simple" heading's before fades with them
+T.catches('(a.kind ~= "zone" or (a.simple or false) == (b.simple or false))', "(a.simple or false) == (b.simple or false)")
 
 T.test("no jump from one frame to the next: a row that goes over is never much stronger or fainter a hundredth of a second later", function()
 	local ns = open()
@@ -226,41 +227,8 @@ end)
 -- a theme that has come draws the whole window in one frame
 T.catches("at = 1\n\t\tafter:Go()", "at = 1\n\t\tlast()")
 
-T.test("another theme's small pictures are painted a few a frame, all of them soon, each in the theme picked last", function()
-	local ns = open()
-	for i, p in ipairs(ns.OPTION_PAGES) do
-		if p.name == "Theme" then
-			ns.F.options.nav[i]:Click()
-		end
-	end
-	WOW.Advance(SOON)
-	local most, all, painted = 0, 0, 0
-	local fn = ns.InLook
-	ns.InLook = function(...)
-		painted = painted + 1
-		return fn(...)
-	end
-	ns.SetLook("midnight")
-	ns.Opt.Refresh()
-	T.eq(painted, 0, "none in the click's own frame")
-	WOW.NextFrame()
-	ns.SetLook("wine")
-	ns.Opt.Refresh()
-	for _ = 1, 12 do
-		most, all, painted = math.max(most, painted), all + painted, 0
-		WOW.NextFrame()
-	end
-	T.ok(most > 0 and most <= ns.Layout.opt.pics, "at most " .. most .. " a frame")
-	T.ok(all >= 8, "every one: " .. all) -- the eight buttons; a corner is its own theme's
-	T.eq(painted, 0, "and no more")
-	WOW.Advance(SOON)
-	T.ok(ns.Resting())
-end)
--- another theme paints fourteen pictures in the click's frame
-T.catches("if first or now then", "if true then")
-
 T.test("a strength goes from value to value; the list's ground from one picture to another; both as saved in the end", function()
-	local ns = open({ texList = "book", texHeads = "line", openMaps = false }) -- its picture whole behind the list
+	local ns = open({ texList = "book", texHeads = "line", openMapStrong = 0 }) -- its picture whole behind the list
 	ns.KeepSettings({ texHeadsStrong = 20 })
 	WOW.Advance(0.03)
 	local v = ns.Setting("texHeadsStrong")
@@ -304,7 +272,7 @@ T.catches("ns.LandBlend()\n\tif cover", "if cover")
 
 T.test("the list's side: behind the settings, which cover both sides first and draw back after", function()
 	local ns = open()
-	local p = ns.F.options
+	local p = ns.F.options.box
 	local function box()
 		local l, _, r = WOW.AbsRect(p)
 		return l, r

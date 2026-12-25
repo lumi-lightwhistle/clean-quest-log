@@ -1,11 +1,11 @@
 -- chainblend: a choice about the chain's second lines tried in the settings (UI/Drawer/Chain/ChainBlend.lua; the user, 24 Dec 2026: "only
--- the thing that changes", docs/decisions/settings-feel.md): what stays the same never fades; a line's words go over into the other
--- ones, new lines open between the steps, those under them move along and the panel's foot with them; sent elsewhere on the way it goes
--- on from what is on the screen; and in the end it is the chain drawn afresh.
+-- the thing that changes", docs/decisions/settings-feel.md): what stays the same never fades; new lines open between the steps, those
+-- under them move along and the panel's foot with them; sent elsewhere on the way it goes on from what is on the screen; and in the end
+-- it is the chain drawn afresh.
 local SOON = 0.6
 local ZONES = { ui = { [28] = 1422, [139] = 1423 }, dungeons = { [2017] = { "Stratholme", { { 139, 31, 16 } } } } }
 
--- The log open; on Settings > Quest chain (the example), or with `own` in Edit mode on quest 3509's (19 steps, folded).
+-- The log open; on Settings > Quest chain (the example), or with `own` ("My quests") quest 3509's (19 steps, folded).
 local function open(db, own)
 	T.MockLog()
 	T.FakeQuestie({ zones = ZONES })
@@ -14,21 +14,13 @@ local function open(db, own)
 	end
 	WOW.mapInfo = { [1422] = { name = "Western Plaguelands" }, [1423] = { name = "Eastern Plaguelands" } }
 	db = db or {}
-	db.schema = 3
+	db.schema = 4
 	local ns = T.Load({ db = db, cdb = { selected = own and 3509 or 6184 } })
 	ns.Show()
 	WOW.Advance(1)
+	ns.OpenOptions("Quest chain")
 	if own then
-		ns.F.editSwitch:Click()
-		WOW.Advance(0.1)
-		ns.Edit.Show("steps")
-	else
-		ns.F.cog:Click()
-		for i, P in ipairs(ns.OPTION_PAGES) do
-			if P.name == "Quest chain" then
-				ns.F.options.nav[i]:Click()
-			end
-		end
+		ns.F.options.show.pick.segs[2]:Click()
 	end
 	WOW.Advance(1)
 	T.ok(ns.DrawerIsOpen() and (own ~= nil) == (ns.ExampleChain() == nil), "a chain is there")
@@ -145,52 +137,6 @@ local function try(ns, values)
 	ns.TrySettings(values)
 end
 
-T.test("Step details tried: that one line goes over into the other words; nothing else moves or fades", function()
-	local ns = open()
-	local before = screen(ns)
-	local mine = ns.ExampleChain().current
-	local todo = next(before.rows[mine].lines)
-	try(ns, { chainLine = "where" })
-	local both, zone = false, 0
-	local function same(was, now, n)
-		whole(ns, now, n)
-		T.near(now.high, before.high, 1e-6, "the panel as high")
-		for k, r in pairs(now.rows) do
-			T.near(r.y, before.rows[k].y, 1e-6, "step " .. k .. " where it was")
-			T.eq(next(r.lines) ~= nil, k == mine, "step " .. k .. "'s second line")
-		end
-		for i, h in ipairs(now.heads) do
-			T.near(h.y, before.heads[i].y, 1e-6)
-		end
-		return now.rows[mine].lines
-	end
-	local after = watch(ns, function(was, now, n)
-		local l = same(was, now, n)
-		local a, b = l[todo] or 0, l["Eastern Plaguelands"] or 0
-		T.near(a + b, 1, 0.02, "frame " .. n .. ": never a gap, never twice as strong")
-		T.ok(b >= zone - 1e-6, "coming only")
-		both, zone = both or a > 0.05 and b > 0.05, b
-	end)
-	T.ok(both, "the one goes over into the other")
-	T.same(after.rows[mine].lines, { ["Eastern Plaguelands"] = 1 })
-	settled(ns, "Zone tried")
-	-- off it, and back half way: on from what shows
-	try(ns, {})
-	WOW.Advance(0.02)
-	local half = screen(ns).rows[mine].lines["Eastern Plaguelands"]
-	T.ok(half and half < 1, "going again")
-	try(ns, { chainLine = "where" })
-	T.near(screen(ns).rows[mine].lines["Eastern Plaguelands"], half, 0.2, "from what shows")
-	watch(ns, function(was, now, n)
-		same(was, now, n)
-	end)
-	settled(ns, "back on Zone")
-end)
--- a choice about the second lines takes the whole chain away and back
-T.catches("\t\tns.BlendSteps(redraw)\n", '\t\tthrough("chain", redraw)\n')
--- the old words go at once
-T.catches("old and row:IsShown() and row.data", "false")
-
 -- Every step goes to where it is to be with no way back and no jump; the panel's foot with them.
 local function glides(ns, from, to, was, now, n)
 	whole(ns, now, n)
@@ -211,6 +157,7 @@ local function glides(ns, from, to, was, now, n)
 			for _, v in pairs(r.lines) do
 				line = line + v
 			end
+			T.ok(line >= math.max(0, (room - 0.4) / 0.65) - 0.1, ("frame %d: step %d's line %.2f there already, %.2f of its room"):format(n, k, line, room))
 			T.ok(line <= math.max(0, (room - 0.3) / 0.7) + 0.05, ("frame %d: step %d's line %.2f there, %.2f of its room"):format(n, k, line, room))
 		end
 		for words in pairs(to.rows[k].lines) do
@@ -257,14 +204,16 @@ T.catches("mix(a.rows[i].y, r.y, k)", "r.y")
 -- the panel's foot jumps
 T.catches("mix(a.need, b.need, k)", "b.need")
 -- a new line comes in over the next step's name
-T.catches("\t\tif q.alone then\n", "\t\tif false then\n")
+T.catches("q.to == 1 and (k - ROOM) / (1 - ROOM) or k / (1 - ROOM)", "k")
+-- a line that goes is gone at once
+T.catches("old and row:IsShown() and row.data", "false")
 
 T.test("sent elsewhere on the way: on from where it is, no jump; a fast pointer over all the choices ends on the last", function()
 	local ns = open()
 	try(ns, { chainRows = "all" })
 	WOW.Advance(0.04)
 	local seen = screen(ns)
-	for _, v in ipairs({ { chainRows = "open" }, { chainLine = "where" }, { chainRows = "all", chainLine = "where" }, {}, { chainRows = "all" } }) do
+	for _, v in ipairs({ { chainRows = "open" }, { chainRows = "mine" }, { chainRows = "all" }, {}, { chainRows = "all" } }) do
 		try(ns, v)
 		local sent = screen(ns)
 		for k, r in pairs(sent.rows) do
@@ -284,7 +233,7 @@ T.test("sent elsewhere on the way: on from where it is, no jump; a fast pointer 
 	end
 	WOW.Advance(SOON)
 	settled(ns, "the last one")
-	T.eq(ns.Setting("chainRows") .. ns.Setting("chainLine"), "alltodo")
+	T.eq(ns.Setting("chainRows"), "all")
 end)
 -- another choice on the way starts from the end of the last
 T.catches("(run and run.now or F.chainPlan)", "F.chainPlan")
@@ -295,15 +244,15 @@ T.test("the chain on its way to the map's other side as the lines change: there,
 	try(ns, { mapChain = "far" })
 	WOW.Advance(0.02)
 	T.near((WOW.AbsRect(ns.F.drawer)), l, 0.01, "still going")
-	try(ns, { mapChain = "far", chainLine = "where" })
+	try(ns, { mapChain = "far", chainRows = "all" })
 	T.near((WOW.AbsRect(ns.F.drawer)), l, 0.01, "not moved in plain sight")
 	WOW.Advance(SOON)
 	T.ok((WOW.AbsRect(ns.F.drawer)) < l - 50, "on the other side")
-	T.same(screen(ns).rows[2].lines, { ["Eastern Plaguelands"] = 1 })
+	T.ok(next(screen(ns).rows[1].lines), "with the lines picked")
 	settled(ns, "both")
 end)
--- the chain stays on its side when the lines change too
-T.catches("\t\t\tchain()\n", "")
+-- the chain changes sides in plain sight
+T.catches("if changed.mapSide or changed.mapChain then", "if changed.mapSide then")
 
 T.test("anything else on the way: a draw, the chain shut, another page, the log shut: all of it there first", function()
 	for i, fn in ipairs({
@@ -328,7 +277,7 @@ T.test("anything else on the way: a draw, the chain shut, another page, the log 
 		end,
 	}) do
 		local ns = open()
-		try(ns, { chainRows = "all", chainLine = "where" })
+		try(ns, { chainRows = "all" })
 		WOW.Advance(0.03)
 		T.ok(not ns.Resting(), i .. ": on its way")
 		fn(ns)
@@ -351,7 +300,7 @@ T.catches("K.EndFold() -- drawn mid-slide: where it was going\n\tK.EndBlend()\n"
 -- the log moves with the steps still on their way
 T.catches("ns.LandSteps()\n\tfor part", "for part")
 
-T.test("a long chain of your own, its finished steps folded or not, scrolled: the same; its Rewards view stays as it is", function()
+T.test("a long chain of your own, its finished steps folded or not, scrolled: the same", function()
 	for _, how in ipairs({ "folded", "open", "scrolled" }) do
 		local ns = open(nil, true)
 		T.ok(ns.F.chainFold.row:IsVisible(), "folded")
@@ -361,21 +310,12 @@ T.test("a long chain of your own, its finished steps folded or not, scrolled: th
 		elseif how == "scrolled" then
 			ns.ScrollDrawer(60)
 		end
-		for _, v in ipairs({ { chainRows = "all" }, { chainRows = "open", chainLine = "where" }, {} }) do
+		for _, v in ipairs({ { chainRows = "all" }, { chainRows = "open" }, {} }) do
 			try(ns, v)
 			watch(ns, function(_, now, n)
 				whole(ns, now, n)
 			end)
 			settled(ns, how)
-		end
-		ns.SetChainView("rewards")
-		WOW.Advance(1)
-		ns.RenderDrawer() -- (its first draw lays an item's box a hair lower than the next ones)
-		local was = all(ns)
-		try(ns, { chainLine = "where" })
-		for _ = 1, 20 do
-			WOW.Advance(0.01)
-			T.ok(all(ns) == was, how .. ": Rewards holds still")
 		end
 	end
 end)

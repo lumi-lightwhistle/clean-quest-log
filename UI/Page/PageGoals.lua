@@ -123,7 +123,7 @@ end
 local function row(ctx, top, words, c, mark, where, fold)
 	local b = K.Next(ctx, "goals")
 	b.where, b.fold = where, fold
-	b.text:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(b.text, c)
 	local lead = (G.row - P.goal.lh) / 2 -- a line stands in the middle of its row; more lines make it higher
 	b.w = ctx.W + 2 * G.side
 	b.h = K.PlacePara(b.text, P.goal, ctx.x0 + G.text, top + lead, ctx.W - G.text, words) + 2 * lead

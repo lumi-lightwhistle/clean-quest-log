@@ -1,101 +1,63 @@
--- Clean Quest Log: the little pictures of the quest list (round 66, docs/decisions/settings.md) in Edit mode's boxes and, its background's,
--- on Settings > Quest list: each choice is a piece of the real list wearing it, in the look worn: all of its ground, small
--- (UI/Frame/Surface.lua), or a zone's heading (UI/List/HeadPlace.lua) on some of it. Drawn again with the page, so a theme or a
--- strength tried shows on them too.
+-- Clean Quest Log: the little pictures of the quest list on the settings' pages (rounds 66 and 82, docs/decisions/settings.md): each choice is a
+-- piece of the real list wearing it, in the look worn: all of its ground, small (UI/Frame/Surface.lua), or a zone's bar and its quests at
+-- their real size (UI/List/ListPiece.lua). Drawn again with the page.
 local _, ns = ...
-local L, C = ns.Layout, ns.C
+local L = ns.Layout
 local Logic = ns.Logic
 local px = ns.Px
 local K = ns.Opt
 local P = K.P
 local T = L.opt.list
 
--- What the headings' pictures lie on, and how light every picture here is: the same whatever the list comes with.
-local PLAIN = { look = "coll", strong = 100 }
-local LIGHT = Logic.ListLight(T.dark)
+local LIGHT = Logic.ListLight(T.dark) -- how light a ground's picture is, whatever the list's own is
 
 ----------------------------------------
--- A piece of the list's panel in tile b
+-- The three
 ----------------------------------------
-local function piece(b)
+-- The list's ground, all of it as wide as tile b, the middle of it on show. look(): which.
+function K.GroundTile(b, look)
 	local p = CreateFrame("Frame", nil, b.pic)
-	p:SetPoint("TOPLEFT")
-	local s = ns.Surface(p, "BACKGROUND", -8, "list")
-	s.still = true
-	function p.Draw(pick)
-		local w, h = b.pic:GetWidth() / L.k, b.pic:GetHeight() / L.k
-		p:SetSize(ns.U(w), ns.U(h))
-		s.pick, s.k = pick, nil -- drawn afresh, in these
-		ns.PlaceSurface(s, L.list.w, L.list.h, 0, w, 0, h)
-	end
-	b.surf = s
-	return p
-end
-
-----------------------------------------
--- Each kind: K.Paint.<kind>(b, v): b's picture of choice v
-----------------------------------------
-K.Paint = {}
-
--- The list's ground, all of it: as wide as the tile, `w` px. v: a look, or what says which.
-function K.Paint.back(b, v, w)
-	local p = CreateFrame("Frame", nil, b.pic)
-	p:SetPoint("TOPLEFT")
+	local k = px(T.w) / L.list.w
 	p:SetSize(1, 1)
-	p:SetScale(px(w) / L.list.w)
+	p:SetScale(k)
 	local s = ns.Surface(p, "BACKGROUND", -8, "list")
 	s.still = true
-	s.pick = { strong = 100, light = LIGHT * T.back.lift }
-	b.surf = s
+	s.pick = { strong = 100 }
 	function b.Draw()
-		local look = type(v) == "function" and v() or v
-		s.pick.look, s.pick.light = look, look == "smooth" and T.back.smooth or LIGHT * T.back.lift
+		local v = look()
+		local emblem = v:find("^lion") or v:find("^sign")
+		p:SetPoint("TOPLEFT", 0, P(emblem and T.sign or T.up) / k)
+		s.pick.look, s.pick.light = v, v == "smooth" and T.smooth or LIGHT * T.lift
 		s.k = nil -- drawn afresh, in the look worn
 		ns.PlaceSurface(s, L.list.w, L.list.h)
 	end
 end
 
--- The first of the player's zones that isn't a dungeon (else Moonglade): its heading's right end, without its words.
-local function sampleZone()
-	for _, zone in ipairs(ns.M and ns.M.zones or {}) do
-		local p = ns.HeadPlace(zone)
-		if p and not p.pic then
-			return zone
-		end
+-- A zone's bar with `name` on it, in place of a zone's, as look `v` has it.
+function K.BarTile(b, v, name)
+	local with = { texHeads = v }
+	for field, n in pairs(ns.LIST_SIZES.standard) do
+		with[field] = n
 	end
-	local info = ns.MapInfo(1450)
-	return info and info.name
+	b.Draw = ns.ListPiece(b.pic, "bar", function()
+		return with
+	end, 0, function(row)
+		row.name:ClearAllPoints()
+		row.name:SetPoint("LEFT", b.pic, "LEFT", P(T.bars.x), P(1))
+		row.name:SetText(name)
+		for _, part in ipairs({ row.count, row.fold, row.foldShade }) do
+			part:Hide()
+		end
+	end)
 end
 
--- "Simple": the line between two zones, under it a short bare name.
-local function bareHeading(b, p, w)
-	local B = T.bare
-	if not b.name then
-		b.over = K.Put(p:CreateTexture(nil, "ARTWORK"), p, B.x, B.line, w - 2 * B.x, B.thick)
-		ns.PaintSolid(b.over, C.boxLip, B.a)
-		b.name = ns.Text(p, B.font, C.zone)
-		b.name:SetText("Uldaman")
-		b.name:SetPoint("LEFT", p, "TOPLEFT", P(B.x), -P(B.mid))
-	end
-end
-
-function K.Paint.head(b, v, w, h)
-	local p, row = piece(b), nil
-	local pick = { look = PLAIN.look, strong = PLAIN.strong, light = LIGHT }
-	function b.Draw()
-		p.Draw(pick)
-		if v == "carve" then
-			return ns.CarvedPicture(p, b.pic:GetWidth() / L.k, b.pic:GetHeight() / L.k, px(T.step))
-		end
-		if v == "line" then
-			return bareHeading(b, p, w)
-		end
-		local zone = sampleZone()
-		if zone and b.zone ~= zone then
-			b.zone = zone
-			row = ns.HeadingPicture(p, v, zone, row)
-			row:ClearAllPoints()
-			row:SetPoint("RIGHT", p, "RIGHT", P(T.head - w / 2), 0) -- what the zone is known by in the middle
-		end
-	end
+-- An open zone with its quests, in the sizes named `size` (ns.LIST_SIZES).
+function K.SizeTile(b, size)
+	local with = ns.LIST_SIZES[size]
+	b.Draw = ns.ListPiece(b.pic, "sizes", function()
+		return with
+	end, T.sizes.from + with.questIndent / px(1), function(row)
+		row.name:SetText("Forest")
+		row.count:Hide()
+	end)
 end

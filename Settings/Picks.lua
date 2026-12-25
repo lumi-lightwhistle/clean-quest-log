@@ -233,7 +233,7 @@ function ns.SaveHeld(field, v)
 end
 
 ----------------------------------------
--- Undo (UI/Options/OptionsHand.lua, UI/Edit/EditBox.lua): what is saved now, what of it was changed since, and that put back
+-- Undo (UI/Options/OptionsHand.lua): what is saved now, what of it was changed since, and that put back
 ----------------------------------------
 -- spec: the control about to be used; one that saves more than our own (spec.outside) keeps what it said.
 function ns.SettingsNow(spec)
@@ -246,14 +246,14 @@ function ns.SettingsNow(spec)
 end
 
 -- { fields = { [field] = { its value then } }, look = the theme's part then, held = what the control said } of what doesn't say the
--- same as it did, or nil. only: of these fields alone, and of the theme if it has `look` (nil: of all).
-function ns.SettingsSince(was, only)
-	local since = { fields = {}, look = (not only or only.look) and not ns.SameSavedLook(was.look) and was.look or nil }
+-- same as it did, or nil.
+function ns.SettingsSince(was)
+	local since = { fields = {}, look = not ns.SameSavedLook(was.look) and was.look or nil }
 	if was.out and was.out.get() ~= was.held then
 		since.held = was.held
 	end
 	each(function(field)
-		if (not only or only[field]) and not same(meant(field, ns.db[field]), meant(field, was.fields[field])) then
+		if not same(meant(field, ns.db[field]), meant(field, was.fields[field])) then
 			since.fields[field] = { was.fields[field] }
 		end
 	end)
@@ -276,22 +276,45 @@ function ns.PutSettings(since)
 end
 
 ----------------------------------------
--- Reset to defaults (the settings window's foot): every row back to its default, as one change. The window's place, the
--- selection and the closed zones are kept.
+-- Reset (the settings' foot): back to how it comes, as one change. page: only what is on it, { fields = { name ... }, look = its part
+-- of the colours (ns.ResetLook) }; nil: every row. The window's place, the selection and the closed zones are kept.
 ----------------------------------------
-function ns.ResetSettings()
+local function eachOf(page, fn)
+	local only
+	for _, field in ipairs(page and page.fields or {}) do
+		only = only or {}
+		only[field] = true
+	end
+	each(function(field)
+		if not page or only and only[field] then
+			fn(field)
+		end
+	end)
+end
+
+-- Whether that would change anything.
+function ns.Differs(page)
+	local other = (not page or page.look) and ns.LookDiffers(page and page.look) or false
+	eachOf(page, function(field)
+		other = other or not same(meant(field, ns.db[field]), meant(field, nil))
+	end)
+	return other
+end
+
+function ns.ResetSettings(page)
 	if not ns.db then
 		return
 	end
 	local changed = {}
-	each(function(field)
+	eachOf(page, function(field)
 		changed[field] = another(field, nil)
 	end)
 	change(changed, function()
-		each(function(field)
-			ns.db[field] = nil
+		eachOf(page, function(field)
+			ns.db[field], trial[field] = nil, nil
 		end)
-		wipe(trial)
-		ns.ResetLook()
+		if not page or page.look then
+			ns.ResetLook(page and page.look)
+		end
 	end)
 end

@@ -55,7 +55,7 @@ function K.MAKE.medals(content)
 	m.seat:SetTexture(MEDIA .. "MedalSeat")
 	m.seat:SetSize(U(RW.medal.seat), U(RW.medal.seat))
 	m.seat:SetPoint("CENTER", m, "CENTER", 0, 0)
-	m.icon = m:CreateTexture(nil, "ARTWORK")
+	m.icon = m:CreateTexture(nil, "ARTWORK") -- (m.wide: with its figure, units)
 	m.icon:SetPoint("TOPLEFT", m, "TOPLEFT", U(RW.medal.inset), -U(RW.medal.inset))
 	m.icon:SetSize(U(RW.medal.d - 2 * RW.medal.inset), U(RW.medal.d - 2 * RW.medal.inset))
 	if m.CreateMaskTexture then
@@ -88,11 +88,11 @@ function K.MAKE.medals(content)
 	return m
 end
 
--- Reputation's, wherever they are: they come and go softly while the settings are open (UI/Frame/Blend.lua).
-function ns.RepMedals()
+-- Reputation's (all: every one there is), wherever they are: they come and go softly while the settings are open (UI/Frame/Blend.lua).
+function ns.RepMedals(all)
 	local list = {}
 	for _, m in ipairs(made) do
-		list[#list + 1] = m.rep and m or nil
+		list[#list + 1] = (all or m.rep) and m or nil
 	end
 	return list
 end
@@ -121,6 +121,7 @@ local function medalList(ctx, s)
 		m.count:SetPoint("CENTER", m.badge, "CENTER", U(RW.medal.nx[n] or 0), U(RW.medal.ny)) -- the digit's ink centred
 		m.count:SetShown(n > 1)
 		local w = RW.medal.d + RW.medal.gap + m.text:GetStringWidth() / L.k
+		m.wide = w
 		m:SetHitRectInsets(0, -U(w - RW.medal.d), 0, -U(n > 1 and RW.medal.badge / 2 - RW.medal.by or 0))
 		ns.Retip(m)
 		list[#list + 1] = { m = m, w = w }

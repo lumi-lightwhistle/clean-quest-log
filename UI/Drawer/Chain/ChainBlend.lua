@@ -1,7 +1,6 @@
 -- Clean Quest Log: the chain's second lines as a setting has them go over into how the next one does (the user, 24 Dec 2026: "only the
--- thing that changes", docs/decisions/settings-feel.md): a line that says something else melts into the new words where it stands; lines
--- that come open between the steps, those that go close up, the steps under them and the panel's foot moving along. All else holds still
--- at full strength. A new choice on the way goes on from what is on the screen. Who asks for it: ns.Soften (UI/Frame/Blend.lua).
+-- thing that changes", docs/decisions/settings-feel.md): lines that come open between the steps, those that go close up, the steps under
+-- them and the panel's foot moving along. All else holds still at full strength. A new choice on the way goes on from what is on the screen. Who asks for it: ns.Soften (UI/Frame/Blend.lua).
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -61,7 +60,7 @@ local function seen()
 	return out
 end
 
--- From `was` (seen) to the lines as they are drawn now: { fs, a (its strength), to, alone (no other words in its place) }.
+-- From `was` (seen) to the lines as they are drawn now: { fs, a (its strength), to }.
 local function lines(was)
 	local out = {}
 	for k, row in ipairs(F.chainRows) do
@@ -74,10 +73,10 @@ local function lines(was)
 			end
 		end
 		if words and from < 1 then
-			out[#out + 1] = { fs = row.sub, a = from, to = 1, alone = not old }
+			out[#out + 1] = { fs = row.sub, a = from, to = 1 }
 		end
 		if old and row:IsShown() and row.data then
-			out[#out + 1] = { fs = K.OldLine(row, old), a = old[2], to = 0, alone = not words }
+			out[#out + 1] = { fs = K.OldLine(row, old), a = old[2], to = 0 }
 		end
 	end
 	return out
@@ -85,10 +84,7 @@ end
 
 local function showLines(k)
 	for _, q in ipairs(run.lines) do
-		local go = k
-		if q.alone then
-			go = q.to == 1 and (k - ROOM) / (1 - ROOM) or k / (1 - ROOM)
-		end
+		local go = q.to == 1 and (k - ROOM) / (1 - ROOM) or k / (1 - ROOM)
 		q.fs:SetAlpha(ns.Mix(q.a, q.to, ns.Clamp(go, 0, 1)))
 	end
 end

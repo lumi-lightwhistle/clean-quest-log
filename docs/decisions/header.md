@@ -4,7 +4,7 @@ The title bar and the header bands, word for word: the list's header (search, Al
 over the docked map (breadcrumbs, filter button) and how the two line up.
 
 ## Open deviations (BUILD-NOTES: reported, not "fixed")
-- **From M1:** the cog uses CQT's gear (Kerzo's can't ship; its red button: `edit-mode.md`); the search
+- **From M1:** the cog uses CQT's gear (Kerzo's can't ship; its red button: "The title bar's four", below); the search
   box border is Blizzard's art; the elite tag mapping is unchecked in game (161 untagged); the Dash pattern
   is unchecked.
 
@@ -112,6 +112,33 @@ pictures; picked: "Build 3, 8 and 12". Built (`UI/Header/HeadBox.lua`, `Toolbar.
 The user: "for the expand all collapse all button ... making that in line with everything else on that row"; of four signs in the pin's dark
 square: "the plus and minus, which I think is number 1". As big as the sort button, its right edge still the close box's, never lit; its signs
 ours (`GlyphPlus`, `GlyphMinus`). Undoes "Fold all stays red" and its size of 14 Dec. Not in game yet.
+
+## The cog and the padlock light up while in use (24 Dec 2026)
+The user: "whenever we have like our icons there where we have it unlocked, or whenever options has been clicked and we are in
+options, we should do the same kind of glow styling or the active styling as we do with the sort, the list icon, things like that".
+- The cog is lit while the settings window is open, however it opened or shut; the padlock while the window is unlocked, so it is dim
+  after a reload and each time the log opens. The sort button's own lit look then; a gold rim since round 76 (below).
+- The maximise button and the close box stay as they were: a click on either shuts the log, so neither is ever in use while it can be seen.
+- `b.Light(on)` (`UI/Header/HeadBox.lua`), called from `Lock.lua` and `OptionsWindow.lua`.
+
+## The title bar's four in Blizzard's red again (round 76, 24 Dec 2026)
+The user: "it's possible to do the same style of Blizzard buttons that we have today ... where they're the red version ... the
+golden bit, the same as ... the back button and the abandoned text and untrack, but bring back the style that we had before. But
+just make them fit as good as we do right now ... but also make sure that the cog and the lock do the golden light up". Picked from
+four, each with two ways to light: "B, gold rim". Pictures: stills in the chat.
+- **The button is Back's and Abandon's**, cut to a square from its own two ends, 30 px: one picture up, one pressed (`Media/RedUp`,
+  `RedDown`: `tools/make_art.py`). All four from it, so all as big and as centred; before, the arrow and the X were Blizzard's whole
+  picture, whose rim is smaller than its square, and the cog and the padlock had no pressed look. Our own icons on all four.
+- Pointed at: Blizzard's own light. Pressed: pushed in, the icon 2 px right and down, dimmer.
+- **In use** (the cog, the padlock): the rim turns gold, red inside, a soft glow round it. Today's glow alone got lost on red.
+- A theme with its own button colour (Midnight, Pine ...) has them in that colour, as its Back and Abandon.
+- 1 px lower: they stood 1 px high between the bar's two gold lines.
+- Squares, 6 apart, at the bar's right end (round 68). While the map is docked ours are drawn over Blizzard's own two, the clicks theirs
+  (`ns.TitleCover`).
+- The row below keeps its dark wells: the window's own buttons red, the list's dark.
+- Replaces the raised look of the same day (the bar's stone, a shade lighter; "go with B"), which was never committed.
+- Not picked: as it was before round 68 (A); red with today's thin gold line (C); a darker red until pointed at (D); a dark ground
+  under the lit icon (B2); Blizzard's own arrow and X.
 
 ## The book in the ring and the path over the map
 Rounds 44 and 71: `path.md`.

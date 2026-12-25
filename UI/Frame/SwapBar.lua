@@ -30,7 +30,7 @@ local function look(a)
 	a.box.glow:SetShown(a.hot or false)
 	a.box.hot:SetShown(a.hot or false)
 	local c = a.hot and WHITE or (on and C.gold or C.headLabel)
-	a.label:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(a.label, c)
 	a.key = key
 end
 

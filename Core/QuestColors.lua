@@ -1,5 +1,5 @@
 -- Clean Quest Log: a quest's colours (24 Dec 2026, docs/decisions/colours.md): its level and its title, by its kind, how hard it is for
--- you or ready to hand in (Core/QuestKinds.lua): the look's (C.names) or the player's own for that kind (C.kinds). The list's rows,
+-- you or complete (Core/QuestKinds.lua): the set's (C.names) or the player's own for that kind (C.kinds). The list's rows, the chain's,
 -- the settings' samples.
 local _, ns = ...
 local C = ns.C
@@ -46,9 +46,10 @@ local function raw(q)
 	return byLevel(q.level)
 end
 
+-- (kind: an example says its own, whatever the player's level leaves room for: UI/List/ListSample.lua, Data/ExampleChain.lua.)
 local function kindOf(q)
-	if q.ready then
-		return "ready"
+	if q.ready or q.kind then
+		return q.ready and "ready" or q.kind
 	end
 	local r, g, b = raw(q)
 	return Logic.DifficultyTone(r, g, b), r, g, b
@@ -62,58 +63,64 @@ end
 ----------------------------------------
 -- What a kind wears; part: 1 its number, 2 its name
 ----------------------------------------
--- The look's: a ready one in CQT's finished colour (C.done); another's name cream, or one colour, where the look colours only the
--- number (names "level", "gold"); else the game's colour r, g, b, or its softer tone.
+-- The set's: where that leaves the game's colour alone, r, g, b, as the game gave it.
 local function plain(kind, part, r, g, b)
-	local c = kind == "ready" and ns.GoalColor("done")
-	if not c and part == 2 then
-		c = C.names == "level" and Logic.NAME_CREAM or C.names == "gold" and ns.GoalColor("questName")
+	local c = Logic.QuestTone(C.names, kind, part)
+	if r and c == Logic.QuestKind(kind).rgb then
+		return r, g, b
 	end
+	return c[1], c[2], c[3]
+end
+
+-- The player's own, or that.
+local function own(kind, part, r, g, b)
+	local c = C.kinds[kind]
+	c = c and c[part]
 	if c then
 		return c[1], c[2], c[3]
-	elseif not r then
-		r, g, b = unpack(Logic.QuestKind(kind).rgb)
 	end
-	return Logic.QuestTone(C.names, r, g, b)
+	return plain(kind, part, r, g, b)
 end
 
--- The player's own, or that. While one look goes over into the next (C.kindsWay: what each kind wore as it set off, how far on it is;
--- Core/Paint.lua), between the two.
-local function worn(kind, part, r, g, b)
-	local own, way = C.kinds[kind], C.kindsWay
-	own = own and own[part]
-	if own then
-		r, g, b = own[1], own[2], own[3]
-	else
-		r, g, b = plain(kind, part, r, g, b)
-	end
-	if way then
-		local a, k = way[1][kind][part], way[2]
-		return ns.Mix(a[1], r, k), ns.Mix(a[2], g, k), ns.Mix(a[3], b, k)
-	end
-	return r, g, b
+-- How strong a number of the first colour is beside a name of the second: a little fainter beside one of the same colour, whole where it is
+-- the one that says how hard the quest is.
+local function strength(r, g, b, r2, g2, b2)
+	local far = math.abs(r - r2) + math.abs(g - g2) + math.abs(b - b2)
+	return ns.Mix(ns.Layout.quest.level.a, 1, ns.Clamp(far / 0.04, 0, 1))
 end
 
--- Kind `kind`'s colour as it is worn; ns.KindPlain: as the look has it, whatever the player made of it.
-function ns.KindRGB(kind, part)
-	return worn(kind, part)
+-- A kind's name { r, g, b, how much brighter it is on your zone's card } (a dim one a little, C.hereBright: round 53) and number { r, g, b,
+-- how strong } into `name` and `no`. While one look goes over into the next, between the two: the last ones too, or a name between two bright
+-- colours, for a moment dim, would light up and go back (C.kindsWay: what each kind wore as it set off, ns.KindsNow, how far on it is; Core/Paint.lua).
+local function worn(name, no, kind, r, g, b)
+	name[1], name[2], name[3] = own(kind, 2, r, g, b)
+	no[1], no[2], no[3] = own(kind, 1, r, g, b)
+	no[4] = strength(no[1], no[2], no[3], name[1], name[2], name[3])
+	name[4] = math.max(1, math.min(C.hereBright, 1 / math.max(name[1], name[2], name[3], 0.01)))
+	local way = C.kindsWay
+	for i, c in ipairs(way and { no, name } or {}) do
+		for n, from in ipairs(way[1][kind][i]) do
+			c[n] = ns.Mix(from, c[n], way[2])
+		end
+	end
 end
 
-function ns.KindPlain(kind, part)
-	return plain(kind, part)
-end
+local title, number = {}, {} -- the last asked for
 
 -- A quest level's, whatever the quest.
 function ns.QuestRGB(level)
 	local r, g, b = byLevel(level)
-	return worn(Logic.DifficultyTone(r, g, b), 1, r, g, b)
+	worn(title, number, Logic.DifficultyTone(r, g, b), r, g, b)
+	return number[1], number[2], number[3]
 end
 
 -- Every kind's, as they are worn: where another look sets off from.
 function ns.KindsNow()
 	local out = {}
 	for _, k in ipairs(Logic.QUEST_KINDS) do
-		out[k.key] = { { worn(k.key, 1) }, { worn(k.key, 2) } }
+		local name, no = {}, {}
+		worn(name, no, k.key)
+		out[k.key] = { no, name }
 	end
 	return out
 end
@@ -122,23 +129,13 @@ end
 -- A quest's
 ----------------------------------------
 function ns.QuestTitleRGB(q)
-	local kind, r, g, b = kindOf(q)
-	return worn(kind, 2, r, g, b)
+	local r, g, b = ns.QuestInk(q)
+	return r, g, b
 end
 
--- Its title's colour, its level's and how strong that is (r, g, b, a table { r, g, b, a }): a little fainter beside a title of the same
--- colour, whole where it is the one that says how hard the quest is.
-local level = {}
+-- Its title's colour, its level's with how strong that is, and how much brighter both are on your zone's card: r, g, b, a table
+-- { r, g, b, a }, a number.
 function ns.QuestInk(q)
-	local kind, r, g, b = kindOf(q)
-	local r2, g2, b2 = worn(kind, 2, r, g, b)
-	level[1], level[2], level[3] = worn(kind, 1, r, g, b)
-	level[4] = ns.LevelAlpha(level[1], level[2], level[3], r2, g2, b2)
-	return r2, g2, b2, level
-end
-
--- How strong a number of the first colour is beside a name of the second.
-function ns.LevelAlpha(r, g, b, r2, g2, b2)
-	local far = math.abs(r - r2) + math.abs(g - g2) + math.abs(b - b2)
-	return ns.Mix(ns.Layout.quest.level.a, 1, ns.Clamp(far / 0.04, 0, 1))
+	worn(title, number, kindOf(q))
+	return title[1], title[2], title[3], number, title[4]
 end

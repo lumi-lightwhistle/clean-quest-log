@@ -115,7 +115,7 @@ function A.DimIcon(icon, k)
 end
 
 ----------------------------------------
--- The title bar's buttons (round 76, 24 Dec 2026, docs/decisions/edit-mode.md): Blizzard's red button cut square, as Back and
+-- The title bar's buttons (round 76, 24 Dec 2026, docs/decisions/header.md): Blizzard's red button cut square, as Back and
 -- Abandon are: the cog, the lock, the maximise button and the close box, whoever's button each is (UI/Header/TitleBar.lua,
 -- UI/Frame/Lock.lua, Mode.lua, MapDockPanel.lua)
 ----------------------------------------

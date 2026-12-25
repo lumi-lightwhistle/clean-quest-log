@@ -5,7 +5,8 @@ local _, ns = ...
 local L = ns.Layout
 local F = ns.F
 
--- None while the page shows one of the settings' examples: no button acts on the quest under it.
+-- None while the page shows one of the settings' examples: no button acts on the quest under it. Abandon and Track look as they do for a
+-- quest that can be both, so a theme's buttons are there to see (docs/decisions/settings.md).
 local function selectedId()
 	local S, M = ns.S, ns.M
 	return not ns.ExampleQuest() and S.sel and M and M.byId[S.sel] and S.sel or nil
@@ -126,7 +127,10 @@ function ns.BuildButtons()
 		ns.Abandon.Open(selectedId())
 	end)
 	F.track:SetScript("OnClick", function()
-		ns.ToggleTrack(selectedId())
+		local id = selectedId()
+		if id then
+			ns.ToggleTrack(id)
+		end
 	end)
 	F.share:SetScript("OnClick", function()
 		ns.ShareQuest(selectedId())
@@ -149,8 +153,9 @@ function ns.RenderButtons()
 	end
 	local combat = ns.InCombat()
 	local stock = ns.StockAbandonShown()
-	setActive(F.abandon, id and not combat and not stock and not A.id)
-	setActive(F.track, id ~= nil and (ns.CanUntrack() or not ns.IsTracked(id)))
+	local example = ns.ExampleQuest() ~= nil
+	setActive(F.abandon, example or id and not combat and not stock and not A.id)
+	setActive(F.track, example or id ~= nil and (ns.CanUntrack() or not ns.IsTracked(id)))
 	ns.SetLabel(F.track, ns.IsTracked(id) and "Untrack" or "Track")
 	setActive(F.share, id and not combat and ns.CanShare(id))
 	if A.id and F.popup:IsShown() then

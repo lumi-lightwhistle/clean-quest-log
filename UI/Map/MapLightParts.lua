@@ -168,7 +168,7 @@ local function words(b, key, size, c)
 		fs = ns.Text(b.on, size)
 		b[key] = fs
 	end
-	fs:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(fs, c)
 	return fs
 end
 

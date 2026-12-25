@@ -19,7 +19,7 @@ Three layers: the offline suites (a stand-in API) with the mistakes they must no
 | The chain's header, panel, a step (`UI/Drawer/`, `PageChain`, `PageStep`) | chain*, mapchain | a step, Rewards |
 | A place that names a quest | chatlink | shift-click it, chat open and shut |
 | The quest's places (`UI/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
-| A setting, Edit mode | rows, options*, page*, edit, cover, the area's suite | point at it, pick it, on the log |
+| A setting | rows, options*, page*, cover, the area's suite | point at it, pick it, on the log |
 | More work per frame or event | `profile.py --check` | no stutter |
 | A new file, a `.toc` change | check_toc, check_lua, every suite | `AGENTS.md` step 4 |
 | Tools or docs only | prereview | nothing |
@@ -67,8 +67,7 @@ many more: `python tools/walks.py dockwalk 300` (seven seconds). One gone wrong 
 cause is, and what it broke gets its own test. `--plant "OLD" "NEW"` finds the walk that notices a new mistake.
 
 **The golden files.** `golden` builds 9 states (`tests/test_golden.lua`) at a fixed clock and writes every object the stub
-holds, one line each (`tests/golden/*.txt`): the first state whole, each other as what differs from it; `parts` writes what
-each area says it is made of (`parts.txt`: Edit mode's lines and the settings' light go by it). A part goes by its
+holds, one line each (`tests/golden/*.txt`): the first state whole, each other as what differs from it. A part goes by its
 key in `ns.F` or by its parent's name, its kind and its place there (`F.cog/Texture2`), so a new part is one new line.
 `python tools/golden.py [name ...]` prints every difference; `--update` writes a deliberate new baseline (said in
 `docs/STATUS.md`; never to make a step pass), and `git diff tests/golden` then shows what the change did.

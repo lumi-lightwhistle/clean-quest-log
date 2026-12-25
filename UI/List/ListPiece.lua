@@ -10,15 +10,15 @@ local K = ns.ListKit
 ----------------------------------------
 -- One picture
 ----------------------------------------
--- On frame `pic` (cut to it): list `name`; values(): the fields it is drawn with; from(): how much of its left and its top is
--- cut off, in the settings' pixels. Returns what draws it again as things are now.
-function ns.ListPiece(pic, name, values, from)
+-- On frame `pic` (cut to it): list `name`; values(): the fields it is drawn with; x: how much of its left is cut off, in the settings'
+-- pixels; after(row): what a heading in it says instead. Returns what draws it again as things are now.
+function ns.ListPiece(pic, name, values, x, after)
 	local on = CreateFrame("Frame", nil, pic)
 	local ground = ns.Surface(on, "BACKGROUND", -8, "list")
 	ground.still = true
 	local area = CreateFrame("Frame", nil, on)
 	area:SetSize(1, 1)
-	local rows, beds, list, made = {}, {}, K.SampleList(name), nil
+	local rows, beds, list, made = {}, {}, nil, nil
 	local function fillRows(tops)
 		K.NoteLook()
 		for i, r in ipairs(list) do
@@ -30,6 +30,9 @@ function ns.ListPiece(pic, name, values, from)
 			row.heads, row.data, row.h = ns.Setting("texHeads"), r, nil
 			row:SetPoint("TOPLEFT", area, "TOPLEFT", 0, -U(tops[i]))
 			K.FillRow(row, r, L.row.wScroll)
+			if r.kind == "zone" then
+				after(row)
+			end
 		end
 	end
 	-- What lies behind an open zone's quests.
@@ -54,9 +57,9 @@ function ns.ListPiece(pic, name, values, from)
 	return function()
 		ns.WithSettings(values(), function()
 			L.SetListSize(ns.ListSize())
-			local x, y = from()
-			local w, h = L.list.w, pic:GetHeight() / L.k + px(y)
-			ns.Place(on, pic, -px(x), -px(y), w, h)
+			list = K.SampleList(name)
+			local w, h = L.list.w, pic:GetHeight() / L.k
+			ns.Place(on, pic, -px(x), 0, w, h)
 			ground.k = nil -- drawn afresh
 			ns.PlaceSurface(ground, w, L.list.h, 0, w, 0, h)
 			ns.Place(area, on, L.ls.x - L.list.x, L.ls.y - L.list.y, nil, nil)

@@ -331,9 +331,9 @@ T.test("the card and its drawing take the look's colours; a dim quest's name is 
 		return select(2, row.title:GetTextColor())
 	end
 	T.near(now(), g * k, 0.005, "as bright as it may be")
-	local real = ns.QuestInk
-	ns.QuestInk = function()
-		return 0.2, 0.6, 0.2, { 0.2, 0.6, 0.2, 1 }
+	local dim = { 0.2, 0.6, 0.2 }
+	for _, kind in ipairs(Logic.QUEST_KINDS) do
+		ns.C.kinds[kind.key] = { dim, dim }
 	end
 	ns.ListKit.TitleRGB(row, q)
 	T.near(now(), 0.6 * ns.C.hereBright, 0.005, "a dim one brighter")
@@ -345,14 +345,13 @@ T.test("the card and its drawing take the look's colours; a dim quest's name is 
 			T.near(select(2, other.title:GetTextColor()), 0.6 * ns.C.hereBright, 0.005, "on an opened zone's drawing too (openzone)")
 		end
 	end
-	ns.QuestInk = real
 end)
 -- the heading's map over the card's light
 T.catches("\ttop.raise = 2 ", "\ttop.raise = 0 ")
 -- the card keeps the last look's colours
 T.catches("\tns.Paint(function()\n\t\tcolour(c)\n\tend)\n", "")
 -- a dim quest's name as dim on the card
-T.catches("local k = row.mine and", "local k = false and")
+T.catches("k = row.mine and k or 1", "k = 1")
 
 -- The user, 23 Dec: the heading flush with "the top border of it", the card's round bubble kept.
 T.test("your card's first heading and its folded last fill it: their maps cut to its round corners, no lines of their own",

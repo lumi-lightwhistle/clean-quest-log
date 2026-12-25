@@ -30,7 +30,7 @@ import runtests  # noqa: E402
 from prereview import blank_comments  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-HEAD = re.compile(r"\bfunction\b[^()\n]*\([^()]*\)")
+HEAD = re.compile(r"\bfunction\b[^()\n\"]*\([^()]*\)")
 CONDITION = re.compile(r"^(\s*(?:else)?if )(.*)( then\b.*)$")
 
 

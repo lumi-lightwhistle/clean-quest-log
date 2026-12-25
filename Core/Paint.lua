@@ -11,6 +11,7 @@ local Logic = ns.Logic
 -- The painters
 ----------------------------------------
 local painters, texts = {}, {}
+local inked = setmetatable({}, { __mode = "k" }) -- each font string's colour now: the table it was last given (ns.Ink)
 
 -- Runs fn now, and again each time the colours change.
 function ns.Paint(fn)
@@ -40,9 +41,33 @@ function ns.PaintGradient(tex, c, d)
 	end)
 end
 
--- A font string whose first colour is one of ns.C's (ns.Text calls it): it takes that colour again on a change.
+-- Font string fs in colour c, one of ns.C's or worked out from them. Always this, never SetTextColor: on a change of colours each takes the
+-- colour it has now again, whatever it was built with, so none falls back to an older one on the way (round 82's flicker).
+local function ink(fs, c)
+	inked[fs] = c
+	fs:SetTextColor(c[1], c[2], c[3], c[4] or 1)
+end
+ns.Ink = ink
+
+-- On its way there from `was`, k of it.
+function ns.InkFrom(fs, was, k)
+	fs:SetTextColor(ns.MixRGB(was, inked[fs], k))
+end
+
+-- That for a colour with no table of its own.
+function ns.InkRGB(fs, r, g, b, a)
+	local c = inked[fs]
+	if not (c and c.own) then
+		c = { own = true }
+	end
+	c[1], c[2], c[3], c[4] = r, g, b, a
+	ink(fs, c)
+end
+
+-- A font string that takes its colour again on a change (ns.Text calls it), c the first.
 function ns.PaintText(fs, c)
-	texts[#texts + 1] = { fs, c }
+	texts[#texts + 1] = fs
+	ink(fs, c)
 end
 
 ----------------------------------------
@@ -76,7 +101,7 @@ local function made(o)
 		end
 		Logic.WearOwn(colors, art, own)
 	end
-	return { colors = colors, plain = plain, art = art, names = o.names, kinds = Logic.KindColors(own) }
+	return { colors = colors, plain = plain, art = art, names = o.names, kinds = Logic.KindColors(o.quests) }
 end
 
 -- C.worn: these colours' own number (the same again when they are worn again: ns.InLook); what a file worked out from the colours, or
@@ -104,11 +129,6 @@ end
 -- The worn look's own colour of name (a key of ns.C), whatever the player made of it.
 function ns.ThemeColor(name)
 	return worn.plain[name]
-end
-
--- The colour of name once the look on its way is there.
-function ns.GoalColor(name)
-	return (goal or worn).colors[name] or C[name]
 end
 
 -- The picks into ns.C.
@@ -188,10 +208,8 @@ end
 
 -- The kept colours again, in the ones worn now.
 function ns.PaintAll()
-	for _, t in ipairs(texts) do
-		local m = t[1].textMemo -- placed by K.PlaceText (UI/Drawer/Pane/DrawerFrame.lua): the colour it was given there
-		local c = m and m.c or t[2]
-		t[1]:SetTextColor(c[1], c[2], c[3], c[4] or 1)
+	for _, fs in ipairs(texts) do
+		ink(fs, inked[fs])
 	end
 	for _, fn in ipairs(painters) do
 		ns.Try("paint", fn)

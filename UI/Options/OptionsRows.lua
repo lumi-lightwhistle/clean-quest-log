@@ -1,159 +1,204 @@
--- Clean Quest Log: how a settings page is laid out (24 Dec 2026, docs/decisions/settings.md): one setting to a row, its name and what
--- it is on the left, its control at the far right, a thin line under it, lit from window edge to window edge while it is pointed
--- at; or two settings side by side. Groups have a name over them, a page's parts their names across its top. What a setting needs and
--- hasn't got is said in place of its note. Sizes: L.opt (Core/Layout/Settings.lua).
+-- Clean Quest Log: what a settings page is made of (round 82, 25 Dec 2026, docs/decisions/settings.md), one under the other from its top,
+-- each from where the last ended (p.y): the page's name and what it is; a setting, its name and what it is on the left and its control at
+-- the right, or under them; a group's name. What a setting changes stays bright on the log while it is pointed at (`light`:
+-- OptionsDark.lua). Sizes: L.opt (Core/Layout/Settings.lua).
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local O, OC, A = L.opt, C.opt, C.optA
 local K = ns.Opt
 local P = K.P
-local S = O.set
-local mix, clamp = ns.Mix, ns.Clamp
-local WHITE = C.white
+local S, WIDE = O.set, O.page.w
 
 ----------------------------------------
--- A group's name, a line across
+-- The page's name, a group's
 ----------------------------------------
--- Its middle at y; note: beside it. Returns the note.
-function K.Head(p, x, y, name, note)
-	local t = K.Text(p, O.font.head, name, x, y, WHITE, A.head)
-	return note and K.Text(p, O.font.say, note, x + K.WordsW(t) + O.head.gap, y + O.head.down, WHITE, A.headNote)
+-- Returns the words' lines.
+function K.Title(p, name, words)
+	local T = O.title
+	K.Text(p, O.font.title, name, 0, T.h / 2, OC.title)
+	local lines, foot = K.Lines(p, O.font.sub, words, 0, T.h + T.gap, T.line, WIDE + T.more, OC.soft)
+	p.y = foot + T.under
+	return lines
 end
 
--- Between two of a page's groups; bold: a thicker, brighter one.
-function K.Across(p, y, bold)
-	return K.Put(K.Solid(p, "BORDER", bold and OC.line or OC.sideLine), p, 0, y, O.wide, bold and O.edge or S.line)
+-- Words at p's right end, their middle at y.
+function K.RightWords(p, size, text, y, c)
+	local t = K.Text(p, size, text, 0, y, c)
+	t:ClearAllPoints()
+	t:SetPoint("RIGHT", p, "TOPLEFT", P(WIDE), -P(y) - ns.U(O.ink * size))
+	return t
 end
 
-----------------------------------------
--- A setting's row
-----------------------------------------
--- At x, y on page p, w wide, lit `out` past its sides. one: what K.Spec takes (its note may be a function: asked each time it is said).
--- last: no line under it.
-local function row(p, one, x, y, w, out, last)
-	local r, spec = K.Frame("Frame", p, x, y, w, S.h), K.Spec(one)
-	local mid, lights = S.h / 2, K.LightOf(spec.field)
-	r.spec, r.w, r.h, r.mid, r.area = spec, w, S.h, mid, { -out, 0, w + 2 * out, S.h }
-	K.Reach(r, out, out, 0, 0)
-	r.label = K.Text(r, O.font.name, spec.label, 0, mid - S.name, WHITE, A.name)
-	r.note = K.Text(r, O.font.say, "", 0, mid + S.say, WHITE, A.say)
-	local function ink()
-		K.Ink(r.label, WHITE, r.off and A.dim or mix(A.name, 1, r.hot.x))
+-- What the next lines are, and `more` at the right; `under` them.
+function K.Head(p, name, more, under)
+	local y = p.y + S.name / 2
+	K.Text(p, O.font.head, name, 0, y, OC.name)
+	if more then
+		K.RightWords(p, O.font.say, more, y, OC.soft)
 	end
-	-- What its note says: `words` (a choice pointed at), else its own; while it can't be used, what it needs.
-	function r.Say(words)
-		r.off = spec.gate and not spec.gate() or false
-		r.said = words
-		local note = spec.note
-		r.note:SetText(r.off and spec.needs or words or type(note) == "function" and note() or note)
-		K.Ink(r.note, WHITE, r.off and A.why or words and A.mid or A.say)
-		ink()
-	end
-	K.Lights(r, w, S.h, out, ink)
-	K.Peeks(r, spec.peek)
-	if lights then -- what it changes is outlined on the log meanwhile (OptionsLight.lua)
-		r:HookScript("OnEnter", function()
-			K.Glow(lights)
-		end)
-		r:HookScript("OnLeave", function()
-			if not K.Over(r) then
-				K.Glow(nil)
-			end
-		end)
-	end
-	if not last then
-		K.Put(K.Solid(r, "BORDER", OC.sideLine), r, 0, S.h - S.line, w, S.line)
-	end
-	r.Say()
-	return r
+	p.y = p.y + S.name + under
 end
 
--- The whole page's width, with no control yet.
-function K.Bare(p, y, one, last)
-	return row(p, one, 0, y, O.wide, S.out, last)
-end
-
--- A setting over the whole page's width; and over half of it, on the left (side 1) or the right (2): its control at its right end.
-function K.Setting(p, y, one, last)
-	local r = K.Bare(p, y, one, last)
-	return K.Control(r, r.spec, r.w, r.mid, S)
-end
-
-function K.Cell(p, side, y, one, last)
-	local r = row(p, one, side == 1 and 0 or S.column, y, S.cell.w, S.cell.out, last)
-	return K.Control(r, r.spec, r.w, r.mid, S.cell)
-end
-
-----------------------------------------
--- A picture's name under it, lit with it
-----------------------------------------
--- `down` from b's foot to its middle; b.Name(on, hot): K.Tile's.
-function K.Named(b, name, size, down)
-	b.says = K.Text(b, size, name)
-	b.says:ClearAllPoints()
-	b.says:SetPoint("CENTER", b, "BOTTOM", 0, -P(down))
-	function b.Name(on, hot)
-		K.InkBetween(b.says, WHITE, OC.accent, on, mix(mix(A.tileName, A.head, hot), 1, on))
+-- The same small, with a thin line over it.
+function K.Group(p, name, more)
+	local G = O.group
+	K.Put(K.Solid(p, "BORDER", OC.line), p, 0, p.y + G.over, WIDE, 1)
+	local y = p.y + G.over + 1 + G.down + G.name / 2
+	K.Text(p, O.font.say, name, 0, y, OC.dim)
+	if more then
+		K.RightWords(p, O.font.say, more, y, OC.soft)
 	end
+	p.y = y + G.name / 2 + G.under
+end
+
+-- Words `t` of a page lead to another page.
+function K.Leads(p, t, page)
+	local b = CreateFrame("Button", nil, p)
+	b:SetAllPoints(t)
+	local hot
+	hot = K.Hot(b, function()
+		K.InkBetween(t, OC.soft, OC.gold, hot.x)
+	end)
+	b:SetScript("OnClick", function()
+		ns.OpenOptions(page)
+	end)
 	return b
 end
 
-----------------------------------------
--- A page's parts: their names across its top, a line gliding under the one on show
-----------------------------------------
--- defs: as K.Stack's (OptionsTurn.lua), each with its name and, or its own says it, its note. leaf.Part(n, snap) shows one; the page
--- keeps the one it was left on. Returns the stack.
-function K.Parts(leaf, defs)
-	local T = O.parts
-	local box = K.Stack(leaf, defs)
-	local list, x = {}, 0
-	local at, wide
-	local mark = K.Free(K.Solid(leaf, "ARTWORK", OC.accent))
-	local function draw()
-		mark:SetPoint("TOPLEFT", P(at.x), -P(T.line))
-		mark:SetSize(P(wide.x), P(T.thick))
-		for _, b in ipairs(list) do
-			local k = clamp(1 - math.abs(at.x - b.x) / O.turn.mark, 0, 1)
-			K.InkBetween(b.label, WHITE, OC.accent, k, mix(A.part + A.hover * b.hot.x, 1, k))
-		end
-	end
-	at, wide = ns.Spring(0, draw, 0.15, 1, leaf), ns.Spring(1, draw, 0.15, 1, leaf)
-	function leaf.Part(n, snap)
-		local l = box.Open(n, snap)
-		if defs[n].note and not l.note then
-			l.note = K.PartNote(l, defs[n].note)
-		end
-		at:Go(list[n].x, snap)
-		wide:Go(list[n].w, snap)
-		draw()
-	end
-	for i, d in ipairs(defs) do
-		local b = K.Frame("Button", leaf, x, T.y - T.h / 2, 1, T.h)
-		b.label = K.Text(b, O.font.part, d.name, 0, T.h / 2, WHITE, A.part)
-		b.x, b.w = x, K.WordsW(b.label)
-		K.Put(b, leaf, x, T.y - T.h / 2, b.w, T.h)
-		K.Reach(b, T.gap / 2, T.gap / 2, 0, 0)
-		b.hot = K.Hot(b, draw)
-		local function go()
-			if box.now ~= i then
-				K.Rest()
-				K.Untip()
-				leaf.Part(i)
-				K.Win.Settle()
-			end
-		end
-		K.Presses(b, go, go)
-		list[i], x = b, x + b.w + T.gap
-	end
-	leaf.parts = list
-	leaf.Part(1, true)
-	return box
+-- A page whose settings all need something that isn't there: what, by a gold line; all that is put on it after that is faint.
+function K.Needs(p, words)
+	local N = O.needs
+	local top = p.y - N.up
+	local _, foot = K.Lines(p, O.font.sub, words, N.x, top + N.pad, N.line, WIDE - N.x, OC.need)
+	K.Put(K.Solid(p, "ARTWORK", OC.gold), p, 0, top, N.bar, foot + N.pad - top)
+	p.y, p.faint = foot + N.pad + N.under, N.dim
 end
 
--- A part's note, at the page's far right (a part with its own says it itself).
-function K.PartNote(p, text)
-	local t = K.Text(p, O.font.say, text, 0, 0, WHITE, A.headNote)
-	t:ClearAllPoints()
-	t:SetPoint("RIGHT", p, "TOPLEFT", P(O.wide), -P(O.parts.note))
-	return t
+-- draw(snap) whenever something changes while `parent` is on show (K.Refresh).
+function K.Live(parent, label, draw)
+	local r = CreateFrame("Frame", nil, parent)
+	r:SetSize(1, 1)
+	r:SetPoint("TOPLEFT")
+	function r:Refresh(snap)
+		draw(snap)
+	end
+	return K.Add(r, { label = label })
+end
+
+-- Two or more groups of rows in one place, their names over them to pick from: { { name, build(leaf) } ... }, number `now` on show.
+function K.Tabs(p, list, now)
+	local T, G = O.tabs, OC.tab
+	local w, tabs = WIDE / #list, {}
+	local line = K.Put(K.Solid(p, "BACKGROUND", G.line), p, 0, p.y + T.h - 1, WIDE, 1)
+	local function show(n, snap)
+		now = n
+		for i, t in ipairs(tabs) do
+			t.Dress(i == n)
+			t.Turn(i == n, snap)
+		end
+		K.Refresh()
+	end
+	for i, d in ipairs(list) do
+		local b = K.Frame("Button", p, (i - 1) * w, p.y, w, T.h)
+		local ground = K.Fill(b, G.off, 1, "BACKGROUND", 1)
+		ground:SetPoint("BOTTOMRIGHT", 0, P(1))
+		local lit = K.Fill(b, G.on, 1, "BACKGROUND", 2)
+		local rim = K.Edge(b, G.line, 1, 1, 0, "BORDER")
+		rim[2]:SetColorTexture(G.on[1], G.on[2], G.on[3], 1) -- open at its foot
+		local label, hot = K.Text(b, O.font.seg, d[1]), nil
+		local on
+		local function draw()
+			lit:SetShown(on)
+			for _, t in ipairs(rim) do
+				t:SetShown(on)
+			end
+			K.InkBetween(label, OC.dim, OC.title, on and 1 or hot.x)
+		end
+		hot = K.Hot(b, draw)
+		function b.Dress(is)
+			on = is
+			draw()
+		end
+		local function go()
+			show(i)
+		end
+		K.Presses(b, go, go)
+		local leaf = K.Frame("Frame", p, 0, p.y + T.h + T.under, WIDE, 1)
+		leaf.y, leaf.name = 0, d[1]
+		d[2](leaf)
+		b.leaf, b.Turn, tabs[i] = leaf, K.Turns(leaf, p, p.y + T.h + T.under), b
+	end
+	p.tabs, p.tabLine = tabs, line
+	show(now, true)
+end
+
+----------------------------------------
+-- A setting
+----------------------------------------
+-- A band `h` high at p.y, lit `out` past it: r, with r.x, r.y what is in it starts at.
+function K.Band(p, h, light)
+	local out = S.out
+	local r = K.Frame("Frame", p, -out[1], p.y - out[3], WIDE + out[1] + out[2], h + 2 * out[3])
+	r.w, r.h, r.x, r.y, r.right = WIDE + out[1] + out[2], h + 2 * out[3], out[1], out[3], out[1] + WIDE
+	r.faint, r.deep = p.faint, (O.page.y + p.y + h / 2) / O.h -- (deep: how far down the panel it is, a share of it)
+	K.Points(r, light)
+	return r
+end
+
+-- Its name (`size`: of its words) and its note, w wide, from y down r; returns where they end. r.Say(ok): in place of the note what it needs, while it can't be used.
+function K.Words(r, spec, y, w, size)
+	r.label = K.Text(r, size or O.font.name, spec.label, r.x, y + S.name / 2, OC.name, r.faint)
+	local foot = y + S.name
+	if spec.note then
+		r.note, foot = K.Lines(r, O.font.say, spec.note, r.x, foot + S.gap, S.say, w, OC.soft)
+		local said = {}
+		for i, t in ipairs(r.note) do
+			said[i] = t:GetText()
+			t:SetAlpha(r.faint or 1)
+		end
+		function r.Say(ok)
+			for i, t in ipairs(r.note) do
+				t:SetText(ok and said[i] or i == 1 and spec.needs or "")
+			end
+		end
+	end
+	return foot
+end
+
+local function noteLines(p, spec, w)
+	return spec.note and S.gap + S.say * #K.Wrap(p, O.font.say, spec.note, w) or 0
+end
+
+-- One of a faint page's: it can't be used, and shows what there is without what it needs.
+local function specOf(p, one)
+	local spec = K.Spec(one)
+	if p.faint then
+		spec.gate = function()
+			return false
+		end
+	end
+	return spec
+end
+
+-- one: what K.Spec takes. How wide its note may be, how high the row is at the least, what is under it: D (nil: as every setting).
+function K.Setting(p, one, light, D)
+	D = D or S
+	local spec, w = specOf(p, one), D.note or S.note
+	local tall = S.name + noteLines(p, spec, w)
+	local h = math.max(tall, D.least or S.least)
+	local r = K.Band(p, h, light)
+	K.Words(r, spec, r.y + (h - tall) / 2, w, D.font)
+	p.y = p.y + h + (D.under or S.under)
+	return K[spec.max and "Slider" or "Toggle"](r, spec, r.right, r.y + h / 2), r
+end
+
+-- A choice of words, under its name and note, as wide as the page; fit: each as wide as it needs.
+function K.Block(p, one, light, fit)
+	local spec = specOf(p, one)
+	local tall = S.name + noteLines(p, spec, WIDE)
+	local h = tall + S.below + O.seg.h
+	local r = K.Band(p, h, light)
+	K.Words(r, spec, r.y, WIDE)
+	p.y = p.y + h + S.after
+	return K.Choice(r, spec, r.x, r.y + tall + S.below, WIDE, nil, fit), r
 end

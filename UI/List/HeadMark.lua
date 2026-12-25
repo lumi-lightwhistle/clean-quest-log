@@ -27,7 +27,7 @@ local function ink(row)
 	if row.simple then
 		c, k = C.count, 1
 	end
-	row.placeWord:SetTextColor(c[1] * k, c[2] * k, c[3] * k)
+	ns.InkRGB(row.placeWord, c[1] * k, c[2] * k, c[3] * k)
 end
 
 local function wordOf(row)

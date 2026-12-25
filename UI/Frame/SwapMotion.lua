@@ -292,9 +292,9 @@ function ns.SwapAfterDraw()
 	end
 end
 
--- True while the chain's panel leaves with its page (UI/Drawer/Pane/MapChain.lua).
+-- True while the chain's panel leaves with its page (UI/Drawer/Pane/ChainState.lua): not one that stays, beside the list (the settings').
 function ns.SwapTakesChain()
-	return run ~= nil and run.glide == true and not run.fwd
+	return run ~= nil and run.glide == true and not run.fwd and not ns.MapChainOpen()
 end
 
 -- The view a motion under way goes to ("page" / "list"), else nil.

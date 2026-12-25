@@ -842,7 +842,7 @@ T.test("dim others' setting: on by default, its switch under Map; off restores e
 	walks()
 	T.eq(ns.Setting("dimOthers"), true, "on by default")
 	T.same(alphas(by).QF3, 0.35)
-	local r = T.Setting(ns, "Dim other quests")
+	local r = T.Setting(ns, "Fade other quests")
 	T.ok(not r.cover:IsShown(), "Questie 12: the switch usable")
 	r:Click()
 	T.eq(ns.Setting("dimOthers"), false, "off")
@@ -852,7 +852,8 @@ T.test("dim others' setting: on by default, its switch under Map; off restores e
 	T.same(alphas(by).QF3, 1, "off: none dimmed later")
 	r:Click()
 	T.eq(ns.Setting("dimOthers"), true, "on again")
-	T.same(alphas(by).QF3, 0.35, "on: dimmed at once")
+	ns.F.options.done:Click() -- (while they are open the page beside them is an example's)
+	T.same(alphas(by).QF3, 0.35, "on: dimmed as the settings shut")
 	ns.Hide()
 	-- a saved off loads off
 	local ns2, _, d2 = dockOpen({ dimOthers = false }, nil, nil, function()
@@ -864,9 +865,9 @@ T.test("dim others' setting: on by default, its switch under Map; off restores e
 	ns2.Hide()
 	-- another Questie major: greyed, with what it needs on hover
 	ns, by = dimOpen(DIM_ICONS, { version = "13.0.0" })
-	r = T.Setting(ns, "Dim other quests")
-	T.ok(r.cover:IsShown() and r:GetAlpha() < 1, "Questie 13: greyed")
-	T.eq(r:GetParent().note:GetText(), "Needs Questie 12", "under its name: what it needs")
+	r = T.Setting(ns, "Fade other quests")
+	T.ok(r.cover:IsShown(), "Questie 13: greyed")
+	T.eq(r:GetParent().note[1]:GetText(), "This needs a newer Questie", "under its name: what it needs")
 end)
 -- the setting off leaves other quests dimmed
 T.catches('or not ns.Setting("dimOthers") ', "")

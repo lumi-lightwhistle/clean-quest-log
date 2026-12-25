@@ -39,14 +39,20 @@ function Logic.TexDark(dark)
 	return dark / 100 * 0.7
 end
 
--- How bright the list's own ground is at `dark` percent (1: the game's stone as it is), and an opened zone's (round 66: two
--- darknesses, the user's ask; at 50 the zone's is what it was when the list's was all there was).
+-- How bright the list's own ground is at `dark` percent (1: the game's stone as it is), and an opened zone's (at 50
+-- the zone's is what it was when the list's was all there was).
 function Logic.ListLight(dark)
 	return 1.34 * (1 - 0.8 * dark / 100)
 end
 
 function Logic.OpenLight(dark)
 	return 0.66 ^ (dark / 50) * (1 - 0.7 * dark / 100)
+end
+
+-- How dark an opened zone's ground is with the list's `dark`: at their first strengths 65 and 20 (the user's own, 24 Dec 2026), both light
+-- at 0 and dark at 100.
+function Logic.ZoneDark(dark)
+	return dark <= 65 and dark * 20 / 65 or 20 + (dark - 65) * 80 / 35
 end
 
 -- How strong one of the shades of an opened zone's ground (L.openZone) is at `dark` percent: `a` at 50, as if laid twice at 100.

@@ -137,12 +137,6 @@ function K.PlaceViews()
 	end
 end
 
--- The frame the steps are cut to, how high its fade is now at the top and at the foot, and how far down they start (units).
-function ns.ChainPane()
-	local A = L.chainFade
-	return steps.area, steps.top:IsShown() and A.top or 0, steps.foot:IsShown() and A.foot or 0, 0
-end
-
 -- A view drawn: `total` high, the last `air` of it empty (nothing more to come: no fade over that), its scroll kept in
 -- range.
 function K.SetTotal(v, total, air)

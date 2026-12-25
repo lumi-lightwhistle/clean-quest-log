@@ -1,5 +1,4 @@
--- Clean Quest Log: the game's colour wheel, for a colour of the player's own (Edit mode, round 68; Settings > Theme, 24 Dec 2026;
--- docs/decisions/edit-mode.md, settings.md): the log follows it as it is turned; Cancel puts back what was there; all of it is one
+-- Clean Quest Log: the game's colour wheel, for a colour of the player's own (24 Dec 2026, docs/decisions/settings.md): the log follows it as it is turned; Cancel puts back what was there; all of it is one
 -- change for Undo.
 local _, ns = ...
 local Logic = ns.Logic
@@ -12,7 +11,7 @@ local wheel -- { p = whose colour (Logic.OwnColor), before = the settings as it 
 
 local function wear(v)
 	local w = wheel
-	ns.SetOwnColor(w.p.key, v)
+	ns.SetColor(w.p.key, v)
 	K.Changed({}, w.before, w)
 	K.Refresh()
 end
@@ -44,8 +43,7 @@ function K.OpenWheel(p, from)
 	end
 	K.ShutWheel()
 	K.Kept()
-	local was = ns.LookWorn().own
-	was = was and was[p.key]
+	local was = K.OwnHex(p)
 	local me = { p = p, before = ns.SettingsNow({}) }
 	function me.fn()
 		local r, g, b = frame:GetColorRGB()

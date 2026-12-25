@@ -319,7 +319,7 @@ T.test("the page: title, level line, objective, goals, description, rewards, XP 
 	T.near((r1 - l1) / k, (inside - G.gx) / 2, 0.01, "a column's width")
 	T.near((t1 - b1) / k, RW.slot.h, 0.01, "a slot's height")
 	local qi = ns.C.qualityInk[3]
-	T.same({ c1.name:GetTextColor() }, { qi[1], qi[2], qi[3] }, "the name in quality ink")
+	T.same({ c1.name:GetTextColor() }, { qi[1], qi[2], qi[3], 1 }, "the name in quality ink")
 	T.eq(c1.glow:IsShown(), false, "no glow on the parchment")
 	-- the fixed item under the box, alone, so the page's full width
 	local l3, _, r3 = WOW.AbsRect(c3)

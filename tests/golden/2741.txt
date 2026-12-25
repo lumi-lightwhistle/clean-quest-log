@@ -87,7 +87,7 @@ F.pageArea Frame parent=F.page level=14 size=328x402.9 points=TOPLEFT@F.window.T
 F.pageBlocks.title FontString parent=F.pageContent layer=OVERLAY:0 size=296x- points=TOPLEFT@^.TOPLEFT(16,-14.5) text="The Super Egg-O-Matic" font="Fonts\\MORPHEUS.TTF",18,"" color=0.078,0.043,0.012,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3) SetWordWrap(true)
 F.pageBlocks.level FontString parent=F.pageContent layer=OVERLAY:0 size=48x- points=LEFT@^.TOPLEFT(16,-42.889) text="Level 60" font="Fonts\\FRIZQT__.TTF",12,"" color=0.341,0.224,0.102,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(false)
 F.pageBlocks.levelKind FontString parent=F.pageContent hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",12,"" color=0.341,0.224,0.102,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(false)
-F.pageBlocks.levelState FontString parent=F.pageContent layer=OVERLAY:0 size=72x- points=LEFT@^.TOPLEFT(64,-42.889) text=" |cff57391a·|r Complete" font="Fonts\\FRIZQT__.TTF",12,"" color=0.051,0.42,0.051 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(false)
+F.pageBlocks.levelState FontString parent=F.pageContent layer=OVERLAY:0 size=72x- points=LEFT@^.TOPLEFT(64,-42.889) text=" |cff57391a·|r Complete" font="Fonts\\FRIZQT__.TTF",12,"" color=0.051,0.42,0.051,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(false)
 F.pageBlocks.levelIcon Texture parent=F.pageContent hidden layer=ARTWORK:0
 F.pageBlocks.metaBtn Button parent=F.pageContent hidden level=16 fontstring=F.pageBlocks.metaBtn/FontString1 scripts=OnClick,OnEnter,OnHide,OnLeave,OnMouseDown,OnMouseUp
 F.pageBlocks.metaLine Texture parent=F.pageContent hidden layer=OVERLAY:0
@@ -118,11 +118,10 @@ F.mmPath/Texture10 layer=BACKGROUND:1 size=7.222x26.25 points=TOPLEFT@^.TOPLEFT(
 F.mmPath/Texture11 layer=ARTWORK:0 size=11.111x26.25 points=TOPLEFT@^.TOPLEFT(186.306,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathCut" SetTexCoord(0,1,0,1)
 F.mmPath/Texture12 hidden layer=ARTWORK:1 size=8.333x8.333 points=TOPLEFT@^.TOPLEFT(173.021,-9.514) vertex=0,0,0,0.6 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0) SetTexCoord(0,1,0,1)
 F.mmPath/Texture13 hidden layer=ARTWORK:2 size=8.333x8.333 points=TOPLEFT@^.TOPLEFT(173.021,-8.958) vertex=0.878,0.71,0.38,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0) SetTexCoord(0,1,0,1)
-F.mmPath/FontString3 layer=OVERLAY:0 points=LEFT@^.TOPLEFT(125.125,-13.125) text="Tanaris" font="Fonts\\FRIZQT__.TTF",10.5,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.mmPath/FontString3 layer=OVERLAY:0 points=LEFT@^.TOPLEFT(125.125,-13.125) text="Tanaris" font="Fonts\\FRIZQT__.TTF",10.5,"" color=1,0.82,0,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.drawer Frame parent=F.mmOver hidden level=3 strata=MEDIUM mouse size=236x465 points=TOPLEFT@F.window.TOPLEFT(467.1,-56.57)
 F.chainTabs/Button1/FontString2 layer=OVERLAY:0 points=CENTER@^.TOP(0,-13.693) text="Quest chain" font="Fonts\\FRIZQT__.TTF",12,"" color=0.608,0.592,0.561,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainTabs/Button1/Texture1 layer=BACKGROUND:7 size=-x1.111 points=BOTTOMLEFT@^.BOTTOMLEFT(0,0);BOTTOMRIGHT@^.BOTTOMRIGHT(0,0)
-F.chainTabs/Button2/FontString2 layer=OVERLAY:0 points=CENTER@^.TOP(0,-13.693) text="Rewards" font="Fonts\\FRIZQT__.TTF",12,"" color=0.608,0.592,0.561,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainTabs/Button2/Texture1 layer=BACKGROUND:7 size=-x1.111 points=BOTTOMLEFT@^.BOTTOMLEFT(0,0);BOTTOMRIGHT@^.BOTTOMRIGHT(0,0)
 F.drawerArea Frame parent=F.drawerBody level=5 strata=MEDIUM size=236x436.111 points=TOPLEFT@^.TOPLEFT(0,-28.889) SetClipsChildren(true)
 F.drawerContent Frame parent=F.drawerArea level=6 strata=MEDIUM size=236x1 points=TOPLEFT@^.TOPLEFT(0,0)

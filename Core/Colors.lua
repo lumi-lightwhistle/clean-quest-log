@@ -206,17 +206,21 @@ ns.C = {
 	popupText = { 1, 1, 1 },
 
 ----------------------------------------
--- The settings window (UI/Options/; round 66, docs/decisions/settings.md): warm charcoal and bronze, in every look
+-- The settings (UI/Options/; round 82, 25 Dec 2026, docs/decisions/settings.md): dark, words and what is on in gold, in every look
 ----------------------------------------
-	opt = { window = hex("120f0c"), side = hex("0e0b09"), edge = hex("53402f"), sideLine = hex("33271e"), line = hex("47372a"),
-		teal = hex("3d8ba3"), footLine = hex("3a2c22"), accent = hex("dca77f"),
-		fill = hex("aa8162"), ring = hex("cb9a75"), btn = hex("171411"), btnHot = hex("221b16"), value = hex("0a0806"),
-		off = hex("333333"), knobOff = hex("9a9a9a") },
-	-- How strong each is drawn: words (`text` a setting's name, `mid` a small one, `cap` a group's),
-	-- lines (`edge` round a choice, `div` in it, `value`, `btn`, `done`, `tile`), what is picked and what
-	-- is under the pointer. A page's own: `name` a setting's name, `say` what it is, `why` what it needs, `head` a group's name and
-	-- `headNote` beside it, `part` one of a page's parts, `pic` a picture's line
-	optA = { name = 0.92, say = 0.55, why = 0.7, head = 0.95, headNote = 0.6, part = 0.6, pic = 0.14, text = 0.9, mid = 0.82, cap = 0.41, nav = 0.7, seg = 0.55, reset = 0.55, back = 0.75, tileName = 0.7,
-		edge = 0.16, div = 0.1, value = 0.12, btn = 0.28, done = 0.6, tile = 0.1, tileHot = 0.65,
-		on = 0.2, hot = 0.08, navOn = 0.17, track = 0.16, shadow = 0.55, dim = 0.45, row = 0.055, usual = 0.34, hover = 0.2, press = 0.06, held = { done = 0.25, btn = 0.1, value = 0.14 } },
+	-- ground: from its top to its foot; words: a setting's `name`, a page's `title`, a page in the menu `page`, `soft` what something is, a
+	-- group's name `dim`, a word that can't be used `off`, what a page needs `need`. gold: what is on, lit or can be clicked. The rest by control.
+	opt = { ground = { hex("1b1a18"), hex("141311"), hex("100f0e") }, edge = hex("8a6d35"), name = hex("ece9e3"), title = { 1, 1, 1 }, page = hex("cfc8bb"),
+		soft = hex("aaa294"), dim = hex("8f877a"), off = hex("6d665b"), need = hex("f3ead4"), gold = hex("ffd100"), line = hex("2b2620"),
+		seg = { ground = hex("0a0908"), edge = hex("4d4232"), word = hex("a79f91"), div = hex("2e281f"), on = { hex("3b3016"), hex("2a220f") } },
+		toggle = { ground = hex("0a0908"), edge = hex("5e5340"), knob = hex("6e6552"), on = hex("c39c37") },
+		slider = { track = hex("5f5747"), fill = hex("b98f2c"), knob = hex("f3ead4"), tick = hex("8d8168") },
+		tile = hex("453c2e"), chip = hex("8c8168"), sample = hex("0b0a09"), ask = { ground = hex("1d1a14"), edge = hex("6a5a3a") },
+		show = { ground = hex("0e0d0c"), edge = hex("5b4b2c") }, tab = { line = hex("6d5630"), off = hex("12110f"), on = hex("24211c") }, dark = hex("060504"),
+		-- a look's buttons (Logic.LOOK_PARTS), as light as they are seen
+		btn = { now = hex("8e160f"), wine = hex("651722"), rust = hex("7a3a12"), bronze = hex("6a5418"), forest = hex("2c5a2c"),
+			steel = hex("26457a"), dusk = hex("4c2f72"), plain = hex("3a3a3a") } },
+	-- How strong: the menu's shade, the light on the page on show at its two ends, on a setting pointed at and on a choice; the shadow; the
+	-- dark over what a setting doesn't change; a control that can't be used; a sample's level.
+	optA = { side = 0.28, navOn = { 0.15, 0.02 }, navHot = 0.05, row = 0.07, hot = 0.09, shadow = 0.55, dark = 0.62, dim = 0.45, show = 0.94, level = 0.85, knob = 0.5 },
 }

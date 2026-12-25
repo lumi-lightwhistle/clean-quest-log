@@ -179,17 +179,16 @@ T.test("scrolled, opened or read before all are drawn: never a place in sight th
 	end
 	ns = open()
 	local steps = 0
-	ns.ChainParts(function(_, key)
-		steps = steps + ((key or ""):find("^step") and 1 or 0)
-		return {}
+	ns.ChainParts("quests", function(row)
+		T.ok(row.data and row:IsVisible())
+		steps = steps + 1
 	end)
-	T.eq(#missing(ns), 0, "read by Edit mode: all drawn")
-	T.ok(steps > 5, "fixture")
+	T.ok(steps > 5, "its steps said to the settings' dark: the ones drawn")
 end)
 -- scrolled to a place not drawn yet: a hole in the panel
 T.catches("K.DrawRest(off, off + K.ChainAreaH())\n\t\tend", "\n\t\tend")
--- Edit mode misses the steps not drawn yet
-T.catches("\t\tK.DrawRest()\n\t\tfor _, row", "\t\tfor _, row")
+-- a step not there any more said to be there
+T.catches("if row:IsVisible() and row.data and (not what or ns.QuestKind(row.data) == what) then", "if not what or row.data and ns.QuestKind(row.data) == what then")
 
 T.test("the same quest opened again: its chain's rows are kept, but not once anything on them changed", function()
 	local ns = open()

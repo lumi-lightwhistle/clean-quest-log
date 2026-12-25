@@ -272,7 +272,6 @@ T.test("a button held down as its window shuts: up again when it opens, whicheve
 	T.eq(F.fold.dark:IsShown() or F.fold.lit:IsShown(), false, "drawn so")
 	held(F.cog, "the title bar's")
 	T.ok(F.cog.up:IsShown() and not F.cog.sunk:IsShown(), "drawn so")
-	held(F.editSwitch, "the edit switch")
 	ns.PickQuest(6184)
 	local _, _, _, _, y = F.abandon.label:GetPoint(1)
 	held(F.abandon, "a red button")

@@ -50,7 +50,7 @@ local function colour(s)
 	s.body:SetVertexColor(c[1], c[2], c[3], a)
 	s.point:SetVertexColor(c[1], c[2], c[3], a)
 	c = (s.hot or s.open) and C.white or s.here and C.pathHereName or C.pathName
-	s.name:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(s.name, c)
 	c = on and C.pathArrowHot or C.pathArrow
 	s.arrow:SetVertexColor(c[1], c[2], c[3], on and 1 or P.menu.a)
 	s.shade:SetVertexColor(0, 0, 0, P.menu.shadeA)
@@ -319,31 +319,6 @@ function ns.BuildPath(band)
 			end
 		end
 	end)
-end
-
--- Its parts, said to Edit mode (UI/Edit/EditParts.lua: `add`; docs/decisions/edit-mode.md): each step from its notch to its point.
-local start = { 0, 0, 0 } -- World starts under the book: its line where it comes out
-
-function ns.PathParts(add)
-	local from = -F.mmPath.from
-	start[1] = from
-	for i, s in ipairs(steps) do
-		if s.on then
-			local it = add("path", "step" .. i, nil, s.first and s.body or s.notch, s.point)
-			if s.first then
-				it.left, it.grow = from, start
-			end
-		end
-	end
-end
-
--- What of it is on show: from where (units) to which region, its last step's point; nil: nothing.
-function ns.PathEnds()
-	local last
-	for _, s in ipairs(F.mmPath:IsVisible() and steps or {}) do
-		last = s.on and s.point or last
-	end
-	return last and F.mmPath.from, last
 end
 
 -- Its box: the band's fill, w x h; the nav bar's start at x; ring: the book's ring is over its left end.

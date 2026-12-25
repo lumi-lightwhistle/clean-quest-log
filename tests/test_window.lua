@@ -153,16 +153,13 @@ T.test("the cog is lit while the settings are open, however they opened and shut
 	local opens = {
 		cog = function() F.cog:Click() end,
 		slash = function() SlashCmdList.CLEANQUESTLOG("options") end,
-		more = function() -- Edit mode's "More settings" (its button: test_edit.lua)
-			ns.ToggleEdit()
-			lit(F.cog, false, "dim in Edit mode")
-			ns.OpenOptions("Quest list")
+		page = function() -- at a page
+			ns.OpenOptions("Map")
 		end,
 	}
 	local shuts = {
 		cog = function() F.cog:Click() end,
 		done = function() F.options.done:Click() end,
-		edit = function() ns.ToggleEdit() end,
 		esc = function() WOW.PressEscape() end,
 		x = function() F.close:Click() end,
 		key = function() CleanQuestLog.Toggle() end,
@@ -188,7 +185,6 @@ T.test("the cog is lit while the settings are open, however they opened and shut
 			stop()
 			WOW.Advance(0.6)
 			T.ok(not F.options:IsShown(), msg .. ": shut")
-			ns.EndEdit()
 			ns.Show()
 			lit(F.cog, false, msg .. ": dim")
 		end
@@ -384,7 +380,7 @@ end
 T.test("warm-up: shut, Questie ready: the window drawn once, a part a frame; the first open makes nothing new", function()
 	T.MockLog()
 	T.FakeQuestie()
-	local ns = T.Load({ db = { schema = 3, sortGroups = "game" }, cdb = { selected = 6184, drawerWant = true } })
+	local ns = T.Load({ db = { schema = 4, sortGroups = "game" }, cdb = { selected = 6184, drawerWant = true } })
 	local draws = countDraws(ns)
 	WOW.Advance(0.9)
 	T.eq(draws(), "0 0 0", "not yet: it looks once a second")
@@ -448,7 +444,7 @@ T.test("warm-up: the window opened in the middle of it is drawn by its open alon
 	for n = 0, 9 do
 		T.MockLog()
 		T.FakeQuestie()
-		local ns = T.Load({ db = { schema = 3, sortGroups = "game" }, cdb = { selected = 6184, drawerWant = true } })
+		local ns = T.Load({ db = { schema = 4, sortGroups = "game" }, cdb = { selected = 6184, drawerWant = true } })
 		WOW.Advance(0.95)
 		while not ns.Input.warmed do
 			WOW.Advance(0.05)

@@ -1,7 +1,7 @@
 -- Clean Quest Log: the hand on the settings' controls (round 75, 24 Dec 2026, docs/decisions/settings-feel.md). A control acts as the
 -- button goes down; slid off before letting go, it goes back; one that can't be taken back (Done, Reset) waits for the release.
--- The wheel and the arrow keys change what is under the pointer (the keys rest in a fight). Undo, beside Done, takes back the
--- last change: all of a drag, or of a run of the wheel or a key on one control, is one.
+-- The wheel and the arrow keys change what is under the pointer (the keys rest in a fight). Undo, at the foot, takes back the
+-- changes one by one, the last first: all of a drag, or of a run of the wheel or a key on one control, is one.
 local _, ns = ...
 local K = ns.Opt
 
@@ -53,7 +53,6 @@ function K.Grab(b, h)
 	K.LetGo()
 	h.b = b
 	K.held = h
-	K.Untip()
 	holding:Go()
 	if h.move then
 		h.move(h)
@@ -92,14 +91,14 @@ end
 -- What a press on a control of `spec` holds: at() says which value the pointer is on, each frame (nil: none, and what was there
 -- before comes back); up() at the end.
 function K.HoldPick(spec, at, up)
-	local h, now = { spec = spec, before = not spec.tab and ns.SettingsNow(spec) or nil, up = up }, K.Value(spec)
+	local h, now = { spec = spec, before = ns.SettingsNow(spec), up = up }, K.Value(spec)
 	function h.move()
 		local v = at()
 		if v ~= now then
 			now = v
 			if v ~= nil then
 				K.Set(spec, v)
-			elseif h.before then
+			else
 				K.PutBack(spec, ns.SettingsSince(h.before))
 			end
 			K.Refresh()
@@ -108,7 +107,7 @@ function K.HoldPick(spec, at, up)
 	return h
 end
 
--- A press that only shows until it is let go: dn, its spring, follows the pointer off it and back.
+-- One that waits for the release shows the press meanwhile: dn, its spring, follows the pointer off it and back.
 function K.PressIn(b, dn)
 	b:HookScript("OnMouseDown", function(self, button)
 		if button == "LeftButton" and self.can ~= false then
@@ -129,10 +128,10 @@ function K.PressIn(b, dn)
 end
 
 ----------------------------------------
--- Undo: the last change, whole
+-- Undo: change by change, the last first, each whole
 ----------------------------------------
--- { spec, before, since (what ns.PutSettings takes), by (the control it is a run of nudges on), now (as it left them), was (the
--- change before it) }
+-- { spec, since (what ns.PutSettings takes), now (as it left them), was (the change before it); before, by (the control it is a run of
+-- nudges on): while it is the last }
 local last
 
 -- What was changed since `before`, if anything, is what Undo takes back.
@@ -144,7 +143,7 @@ function K.Changed(spec, before, by)
 	end
 	if since then
 		if was then
-			was.was = nil
+			was.before, was.by = nil, nil
 		end
 		last = { spec = spec, before = before, since = since, by = by, now = ns.SettingsNow(spec), was = was }
 	end
@@ -152,7 +151,7 @@ end
 
 -- fn() as one change; by: a nudge of that control, one with the nudges of it just before.
 function K.Change(spec, fn, by)
-	if K.held and K.held.before or spec.tab then
+	if K.held and K.held.before then
 		fn()
 		return
 	end
@@ -179,8 +178,8 @@ end
 
 function K.Undo()
 	local u = last
-	last = nil
 	if u then
+		last = u.was
 		K.PutBack(u.spec, u.since)
 		K.Refresh()
 	end
@@ -193,11 +192,6 @@ function K.CheckUndo()
 	end
 end
 
--- Saved for good, or left with its theme: nothing to take back.
-function K.NoUndo()
-	last = nil
-end
-
 ----------------------------------------
 -- The wheel and the arrow keys
 ----------------------------------------
@@ -208,7 +202,7 @@ function K.Under(c)
 end
 
 local function rests(c)
-	return K.held or c.cover and c.cover:IsShown() or K.ThemeAsked()
+	return K.held or c.cover and c.cover:IsShown()
 end
 
 -- d steps on in control c; keys: by an arrow key (c.Next: its value then, nil when it takes none).

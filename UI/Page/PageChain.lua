@@ -171,7 +171,7 @@ end
 -- The header for the selected quest and the room it takes at the page's top (F.pageBar, units; 0: none).
 function K.PlaceBar()
 	local b = F.chainBar
-	local chain = (ns.ExampleChain() or not ns.ExampleQuest()) and ns.SelectedChain() or nil
+	local chain = ns.SelectedChain()
 	F.pageBar = chain and B.h or 0
 	if chain then
 		draw(b, chain)

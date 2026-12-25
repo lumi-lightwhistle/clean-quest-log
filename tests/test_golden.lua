@@ -434,7 +434,7 @@ for _, name in ipairs(GOLDEN.order) do
 	end)
 end
 -- a colour token one step off
-T.catches('hex("f4e8cb")', 'hex("f4e8cc")')
+T.catches('C.zone, C.count = hex("f4e8cb")', 'C.zone, C.count = hex("f4e8cc")')
 -- every gradient's two ends swapped (ns.Gradient)
 T.catches(", orient, first, last", ", orient, last, first")
 -- the title bar's arrow and X built with the lights of a button that can be on (A.TitleArt)

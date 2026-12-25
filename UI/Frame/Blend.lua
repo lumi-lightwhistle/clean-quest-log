@@ -3,22 +3,37 @@
 -- comes through here (Settings/Picks.lua, Settings/Looks.lua, UI/Options/OptionsRest.lua). A theme's colours and the strengths go from
 -- one value to the next; the list has two copies, one coming in over the other (UI/List/ListTwin.lua); the chain's second lines
 -- change where they stand (UI/Drawer/Chain/ChainBlend.lua); the chain over the map, when it changes sides or opens, and the reputation
--- medallion go, are drawn, and come. At once, as ever, while neither the settings nor Edit mode are there to change it.
+-- medallion go, are drawn, and come. At once, as ever, while the settings aren't there to change it.
 local _, ns = ...
 local F = ns.F
 
 local PACE, KICK = 0.85, 0.5 -- of a control's speed (Core/Motion.lua); what it sets off with
 
 ----------------------------------------
--- What goes over: { look = fn(k), picks, numbers, panel, lists = true }, and how far
+-- What goes over: { look = fn(k), picks, numbers, panel, lists = true, names }, and how far
 ----------------------------------------
 local run
 local far
 
+-- The names of the chain's places, in the colours they have: { font string, its colour }.
+local function namesNow()
+	local out = {}
+	ns.ChainParts("zones", function(b)
+		out[#out + 1] = { b.name, { b.name:GetTextColor() } }
+	end)
+	return out
+end
+
+local function inkNames(names, k)
+	for _, n in ipairs(names or {}) do
+		ns.InkFrom(n[1], n[2], k)
+	end
+end
+
 -- The change can be seen, and nothing else moves the log.
 local function soft()
 	local f = ns.frame
-	return f and f:IsVisible() and ns.M and not ns.SwapMoving() and (F.options and F.options:IsVisible() or ns.Editing()) or false
+	return f and f:IsVisible() and ns.M and not ns.SwapMoving() and F.options and F.options:IsVisible() or false
 end
 
 -- Another look has come: the whole window is drawn once more in it, some of it a frame, as all of it is more than one frame's worth (8 ms
@@ -63,10 +78,12 @@ local function land()
 		r.look(1)
 		ns.PaintAll()
 		ns.InkList()
+		ns.InkChain()
 	end
 	if r.lists then
 		ns.LandLists()
 	end
+	inkNames(r.names, 1)
 	if r.look then
 		at = 1
 		after:Go()
@@ -85,6 +102,7 @@ local function draw()
 		r.look(k)
 		ns.PaintAll()
 		ns.InkList()
+		ns.InkChain()
 	end
 	if r.panel then
 		ns.SurfaceWay(k)
@@ -95,6 +113,7 @@ local function draw()
 	if r.lists then
 		ns.FadeLists(k)
 	end
+	inkNames(r.names, k)
 end
 
 -- Another change: what is on its way goes on from here.
@@ -114,6 +133,7 @@ local function begin()
 	if run.lists then
 		ns.KeepLists()
 	end
+	run.names = run.names and namesNow()
 	return run
 end
 
@@ -222,7 +242,7 @@ local function touches(changed)
 	return numbers, lists and F.list:IsVisible(), not more and part or nil
 end
 
--- write() changes the fields in `changed`, draw() shows them. The quest list's side goes over behind the settings
+-- write() changes the fields in `changed`, draw() shows them. The quest list's side and the chain's go over behind the settings
 -- (UI/Options/OptionsTurn.lua).
 function ns.Soften(changed, write, redraw)
 	if not soft() then
@@ -232,28 +252,20 @@ function ns.Soften(changed, write, redraw)
 		return
 	end
 	local numbers, lists, part = touches(changed)
-	local chain = parts.chain and parts.chain.redraw
-	if part == "steps" and not chain then
-		write()
-		ns.BlendSteps(redraw)
-		return
-	elseif part == "steps" then -- the chain is on its way out: it comes back with this as well
-		write()
-		through("chain", function()
-			chain()
-			redraw()
-		end)
-		return
-	elseif part then
-		write()
-		through(part, redraw)
-		return
-	elseif changed.mapSide then
+	if changed.mapSide or changed.mapChain then
 		ns.LandBlend()
 		write()
 		if not ns.CoverSides(redraw) then
 			redraw()
 		end
+		return
+	elseif part == "steps" then
+		write()
+		ns.BlendSteps(redraw)
+		return
+	elseif part then
+		write()
+		through(part, redraw)
 		return
 	elseif not lists and not next(numbers) then
 		write()
@@ -266,7 +278,7 @@ function ns.Soften(changed, write, redraw)
 		ns.StartNumbers(numbers)
 	end
 	if lists then
-		r.lists, r.panel = true, true
+		r.lists, r.panel, r.names = true, true, namesNow()
 		ns.SurfaceWay(0)
 		ns.PartLists()
 	end
@@ -292,7 +304,7 @@ function ns.SoftenLook(picks)
 	go()
 end
 
--- What the list shows for the settings (ns.PeekList), drawn by redraw().
+-- Another list, an example's or the player's own (ns.DrawSample), drawn by redraw().
 function ns.BlendList(redraw)
 	if soft() and F.list:IsVisible() then
 		local r = begin()

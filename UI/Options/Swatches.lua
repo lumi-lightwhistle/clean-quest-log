@@ -1,75 +1,84 @@
--- Clean Quest Log: the row of colours for a kind of quest or a chain's step (24 Dec 2026, docs/decisions/settings.md), on Settings > Theme
--- and in Edit mode's boxes: the theme's own first, a dot in it, then the ten (Logic.QUEST_SWATCHES), then "More...", the game's colour
--- wheel. Pointed at, one shows on the log; pressed, it is worn. In words beside them: which it is now, or which is tried.
+-- Clean Quest Log: lines of colours (round 82, 25 Dec 2026, docs/decisions/settings.md), on Settings > Theme colours and > Quest names: what
+-- something is, where it is seen, the colour it has. A click opens a line: under it nine colours to pick from, "More", the game's colour
+-- wheel, and Reset, back to the theme's or the set's own. One is open at a time. Pointed at, a colour shows on the log.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local Logic = ns.Logic
 local O, OC, A = L.opt, C.opt, C.optA
 local K = ns.Opt
 local P = K.P
-local S = O.swatch
-local mix = ns.Mix
-local WHITE = C.white
+local S = O.colour
 local hex = Logic.HexRGB
 
-local THEMES = "" -- what stands for "the theme's own" among the values
+----------------------------------------
+-- A colour of the player's own (p: Logic.OwnColor)
+----------------------------------------
+-- As it is saved, "rrggbb", or nil: the theme's, the set's.
+function K.OwnHex(p)
+	local worn = ns.LookWorn()
+	local own = p.kind and worn.quests or not p.kind and worn.own
+	return own and own[p.key] or nil
+end
 
--- The theme's own colour for p (Logic.OwnColor), whatever the player made of it; and the one it has now.
-function K.OwnPlain(p)
-	if p.part then
-		return { ns.KindPlain(p.kind.key, p.part) }
+local function plain(p)
+	if p.kind then
+		return Logic.QuestTone(ns.LookWorn().names, p.kind.key, p.part)
 	end
-	return ns.ThemeColor("rowTitle." .. p.kind.state)
+	return ns.ThemeColor(p.chip or p.keys:match("%S+"))
 end
 
-function K.OwnNow(p)
-	local own = ns.LookWorn().own
-	return own and own[p.key] and hex(own[p.key]) or K.OwnPlain(p)
+-- The one it has.
+function K.ColorNow(p)
+	local own = K.OwnHex(p)
+	return own and hex(own) or plain(p)
+end
+
+-- What a row of colours for it reads and writes.
+local function specOf(p)
+	return { label = "Colour", get = function()
+		return Logic.HexOf(K.ColorNow(p))
+	end, set = function(v)
+		K.ShutWheel()
+		ns.SetColor(p.key, v ~= Logic.HexOf(plain(p)) and v or nil)
+	end, try = function(v)
+		return { look = false, part = p.key, v = v }
+	end }
 end
 
 ----------------------------------------
--- One colour
+-- A row of them
 ----------------------------------------
-local function swatch(row, spec, i, x, size)
-	local c = Logic.QUEST_SWATCHES[i - 1]
+local function swatch(row, spec, v, rgb, x)
+	local size = S.chip
 	local b = K.Frame("Button", row, x, 0, size, size)
-	b.value, b.says = c and c[1] or THEMES, c and c[2]:lower() or "default"
-	local fill = K.Fill(b, c and hex(c[1]) or WHITE, 1)
-	K.Edge(b, WHITE, S.edge, O.edge)
-	local dark = K.Fill(b, K.BLACK, 1, "ARTWORK", 3)
-	b.ring = K.Edge(b, OC.accent, 0, S.on, S.out, "OVERLAY")
-	if not c then
-		for n, d in ipairs(S.dot) do
-			local t = K.Solid(b, "ARTWORK", n == 1 and WHITE or OC.window, 1, n)
-			t:SetSize(P(d), P(d))
-			t:SetPoint("CENTER")
-			K.Round(t, b)
-		end
-	end
-	local on, dn
+	b.value = v
+	local ring = ns.Round(b, "BACKGROUND", 0, "BadgePillEdge")
+	ns.HangRound(ring, ns.Px(S.out + S.ring), ns.Px(S.r + S.out + S.ring))
+	local box = K.Box(b, S.r, "BORDER")
+	box.Paint(rgb, OC.chip)
+	local on, dn, hot
 	local function draw()
-		K.Recolor(b.ring, OC.accent, mix(A.tileHot * b.hot.x, 1, on.x))
-		dark:SetAlpha(O.press.tile[3] * dn.x)
+		local i = O.press.pick * dn.x
+		box.At(i, i, size - 2 * i, size - 2 * i)
+		local a = ns.Mix(A.knob * hot.x, 1, on.x)
+		ns.ShadeRound(ring, function()
+			return OC.gold[1], OC.gold[2], OC.gold[3], a
+		end)
 	end
-	b.hot = K.Hot(b, draw)
+	hot = K.Hot(b, function()
+		draw()
+	end)
 	on, dn = ns.Spring(0, draw, 0.01, 1, b), ns.Spring(0, draw, 0.01, 1, b)
 	function b.Dress(is, snap)
 		b.on = is
 		on:Go(is and 1 or 0, snap)
 		draw()
 	end
-	function b.Paint(rgb)
-		fill:SetColorTexture(rgb[1], rgb[2], rgb[3], 1)
-	end
 	b:HookScript("OnEnter", function(self)
-		row.over = self
 		K.Point("try", K.TryOf(spec, self.value))
-		row.Say()
 	end)
-	b:HookScript("OnLeave", function(self)
-		row.over = row.over ~= self and row.over or nil
+	b:HookScript("OnLeave", function()
 		K.Point("try", nil)
-		row.Say()
 	end)
 	K.Presses(b, function(self)
 		return K.HoldPick(spec, function()
@@ -82,69 +91,150 @@ local function swatch(row, spec, i, x, size)
 	end, function(self)
 		K.Pick(spec, self.value)
 	end)
+	K.Reach(b, S.gap / 2, S.gap / 2, S.over / 2, S.over / 2)
 	return b
 end
 
-----------------------------------------
--- The row
-----------------------------------------
--- From x, y in `parent` to its pixel `to`; D: { size, gap }; says: the words beside it. row.Of(p) says whose colours they are.
-function K.Swatches(parent, p, x, y, to, D, says)
-	local size, step = D.size, D.size + D.gap
-	local row = K.Frame("Frame", parent, x, y, to - x, size)
-	local list = {}
-	local function own()
-		local set = ns.LookWorn().own
-		return set and set[row.p.key]
+-- In line r at y: `label`, the colours `list` ({ value, rgb } each); wheel: whose colour "More" is for (nil: there is no more).
+local function colours(r, label, y, spec, list, wheel)
+	local row = K.Frame("Frame", r.more, r.x, y, O.page.w, S.chip)
+	K.Text(row, O.font.more, label, 0, S.chip / 2, OC.page)
+	row.list = {}
+	local step = S.chip + S.gap
+	for i, c in ipairs(list) do
+		local b = swatch(row, spec, c[1], c[2], S.label + (i - 1) * step)
+		K.PassHover(r, b)
+		row.list[i] = b
 	end
-	local spec = { label = "Colour", get = function()
-		return own() or THEMES
-	end, set = function(v)
-		K.ShutWheel()
-		ns.SetOwnColor(row.p.key, v ~= THEMES and v or nil)
-	end, try = function(v)
-		return { look = false, part = row.p.key, v = v ~= THEMES and v or nil }
-	end }
-	for i = 1, #Logic.QUEST_SWATCHES + 1 do
-		list[i] = swatch(row, spec, i, (i - 1) * step + (i > 1 and S.first or 0), size)
+	if wheel then
+		row.more = K.Word(row, O.font.more, "More", S.label + #list * step, S.chip / 2, S.chip, true, function()
+			K.OpenWheel(wheel, K.ColorNow(wheel))
+		end)
+		K.PassHover(r, row.more)
+		row:HookScript("OnHide", function()
+			K.ShutWheel(wheel)
+		end)
 	end
-	K.Put(K.Solid(row, "BORDER", OC.sideLine), row, size + (D.gap + S.first) / 2, S.line, 1, size - 2 * S.line)
-	local from = #list * step + S.first + S.more
-	row.more = K.Button(row, "More...", from, 0, to - x - from, size, false, D.font, A.back, function()
-		K.OpenWheel(row.p, K.OwnNow(row.p))
-	end)
-	function row.Say()
-		local over = row.over and row.over:IsVisible() and not row.over.on and row.over
-		says:SetText(over and "Trying " .. over.says or "Now: " .. (row.now or "your own"))
-	end
-	function row.Of(which)
-		row.p = which
-	end
-	row.p, row.list = p, list
-	row:HookScript("OnHide", function(self)
-		self.over = nil
-		K.ShutWheel(self.p)
-	end)
 	function row:Refresh(snap)
-		local v = own()
-		self.now = nil
-		list[1].Paint(K.OwnPlain(self.p))
-		for _, b in ipairs(list) do
-			local is = b.value == (v or THEMES)
-			b.Dress(is, snap)
-			self.now = is and b.says or self.now
+		local v = K.Value(spec)
+		for _, b in ipairs(self.list) do
+			b.Dress(b.value == v, snap)
 		end
-		self.more.Lit(self.now == nil, A.back)
-		self.Say()
 	end
 	return K.Add(row, spec)
 end
 
--- The words beside a row of them: their right edge at x, their middle at y.
-function K.RightWords(parent, size, x, y, c, a)
-	local fs = K.Text(parent, size, "", nil, nil, c, a)
-	fs:ClearAllPoints()
-	fs:SetPoint("RIGHT", parent, "TOPLEFT", P(x), -P(y))
-	fs:SetJustifyH("RIGHT")
-	return fs
+-- The row for one of the player's own colours.
+local function ownRow(r, label, y, p)
+	local list = {}
+	for i, v in ipairs(p.swatches) do
+		v = Logic.OwnHex(p.key, v)
+		list[i] = { v, hex(v) }
+	end
+	return colours(r, label, y, specOf(p), list, p)
+end
+
+----------------------------------------
+-- The lines, one under the other from p.y
+----------------------------------------
+-- Each of `lines`: Name(r): makes what it is called; Tones(): its colours now, the one it is known by first; Ink(tones): what it is called in
+-- those; note: where it is seen; light, view (K.Points); rows: { { label, p or { spec, list } } ... }; keys: what Reset lets go; lead: { words, a page they lead to }. D: { a
+-- line's height, where the note starts }.
+function K.ColourLines(p, lines, D)
+	local h, top, list = D[1], p.y, {}
+	local out = O.set.out
+	local now -- the open one
+	local function place()
+		local y = top
+		for _, r in ipairs(list) do
+			local k = r.open.x
+			K.Put(r, p, -out[1], y, r.w, h + r.extra * k)
+			r.more:SetShown(k > 0 or r.open.to > 0)
+			r.more:SetAlpha(k)
+			r.shut:SetAlpha(1 - k)
+			r.base = k
+			r.hot.draw()
+			y = y + h + r.extra * k
+		end
+	end
+	local function openLine(r, snap)
+		now = r
+		K.ShutWheel()
+		for _, other in ipairs(list) do
+			if other == r then
+				other.Fill()
+			end
+			other.open:Go(other == r and 1 or 0, snap)
+		end
+		place()
+		K.Refresh()
+	end
+	for i, d in ipairs(lines) do
+		local r = K.Frame("Frame", p, -out[1], top + (i - 1) * h, O.page.w + out[1] + out[2], h)
+		r.w, r.x, r.right, r.view = O.page.w + out[1] + out[2], out[1], out[1] + O.page.w, d.view
+		r:SetClipsChildren(true)
+		K.Points(r, d.light)
+		r.extra = #d.rows * (S.over + S.chip) + S.foot + (d.lead and O.set.say + S.over or 0)
+		r.open = ns.Spring(0, place, 0.002, 1, p)
+		r.head = K.Frame("Button", r, 0, 0, r.w, h)
+		K.PassHover(r, r.head)
+		d.Name(r.head, r.x, h / 2)
+		r.shut = CreateFrame("Frame", nil, r)
+		r.shut:SetAllPoints()
+		K.Text(r.shut, O.font.say, d.note, r.x + D[2], h / 2, OC.soft)
+		local chip = K.Box(r.shut, S.r, "BORDER")
+		chip.At(r.right - S.chip, (h - S.chip) / 2, S.chip, S.chip)
+		r.more = CreateFrame("Frame", nil, r)
+		r.more:SetAllPoints()
+		function r.Fill() -- once, as it is first opened
+			if r.reset then
+				return
+			end
+			r.reset = K.Word(r.more, O.font.more, "Reset", r.right, h / 2, h, true, function()
+				K.Change({}, function()
+					K.Kept()
+					for _, key in ipairs(d.keys) do
+						ns.SetColor(key, nil)
+					end
+				end)
+				K.Refresh()
+			end, true)
+			r.reset.raise = 5
+			K.PassHover(r, r.reset)
+			r.rows = {}
+			for n, one in ipairs(d.rows) do
+				local y = h + (n - 1) * (S.over + S.chip) + S.over
+				r.rows[n] = one[2].spec and colours(r, one[1], y, one[2].spec, one[2].list) or ownRow(r, one[1], y, one[2])
+			end
+			if d.lead then
+				local y = h + #d.rows * (S.over + S.chip) + S.over + O.set.say / 2
+				K.PassHover(r, K.Leads(r.more, K.Text(r.more, O.font.say, d.lead[1], r.x, y, OC.soft), d.lead[2]))
+			end
+			ns.LevelNew(r)
+		end
+		local function go()
+			openLine(now ~= r and r or nil)
+		end
+		K.Presses(r.head, go, go)
+		local melt = K.Melts(r, function(tones)
+			chip.Paint(tones[1], OC.chip)
+			if d.Ink then
+				d.Ink(tones)
+			end
+		end)
+		function r.Draw(snap)
+			melt(d.Tones(), snap)
+			if r.reset then
+				r.reset.Can(d.Changed())
+			end
+		end
+		list[i] = r
+	end
+	p.y, p.lines = top + #lines * h, list
+	K.Live(p, "Lines", function(snap)
+		for _, r in ipairs(list) do
+			r.Draw(snap)
+		end
+	end)
+	place()
 end

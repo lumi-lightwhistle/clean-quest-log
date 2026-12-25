@@ -2,14 +2,14 @@
 -- OptionsSlider.lua, OptionsTiles.lua): a control acts as the button goes down and takes it back when the pointer slides off before
 -- it is let go; Done and Reset wait for the release; a slider follows the hand and settles on its step, is held a little at what it
 -- comes with and set to it by two quick clicks; the wheel and the arrow keys change what is under the pointer, the keys not in a
--- fight; Undo takes back the last change, whole; and nothing runs once the hand is still.
+-- fight; Undo goes back change by change, each whole; and nothing runs once the hand is still.
 local SOON = 0.6
 
 local function open(db)
 	T.MockLog()
 	T.FakeQuestie()
 	if db then
-		db.schema = 3
+		db.schema = 4
 	end
 	local ns = T.Load({ db = db, cdb = { selected = 6184 } })
 	ns.Show()
@@ -56,7 +56,7 @@ T.test("a switch and a choice act as the button goes down, once; the click that 
 	T.eq(ns.db.xpShow, false, "let go: still")
 	over(sw, false)
 	page(ns, "Quest chain")
-	local r = T.SettingRow(ns, "Text under a step")
+	local r = T.SettingRow(ns, "Show what to do")
 	local a, b = r.segs[1], r.segs[2]
 	local other = a.on and b or a
 	down(other)
@@ -89,12 +89,12 @@ T.test("slid off before letting go: as it was, and nothing to undo; back on it: 
 	T.ok(ns.Resting(), "and nothing runs")
 end)
 -- sliding off a control before letting go still changes it
-T.catches("\t\t\telseif h.before then\n\t\t\t\tK.PutBack(spec, ns.SettingsSince(h.before))\n", "")
+T.catches("\t\t\telse\n\t\t\t\tK.PutBack(spec, ns.SettingsSince(h.before))\n", "")
 
 T.test("a choice pointed at is on the log already: its click saves it and draws nothing", function()
 	local ns = open()
 	page(ns, "Quest chain")
-	local r, n = T.SettingRow(ns, "Text under a step"), 0
+	local r, n = T.SettingRow(ns, "Show what to do"), 0
 	local draw = ns.RenderDrawer
 	ns.RenderDrawer = function(...)
 		n = n + 1
@@ -119,7 +119,7 @@ T.catches("changed[field] = another(field, new[field])", "changed[field] = true"
 
 T.test("a choice held and slid along its words picks the one under the pointer; a picture slid off goes back", function()
 	local ns = open()
-	local r = T.SettingRow(ns, "Page animation")
+	local r = T.SettingRow(ns, "How the page opens")
 	local first
 	for _, s in ipairs(r.segs) do
 		first = not s.on and first or first or (not s.on and s)
@@ -136,7 +136,7 @@ T.test("a choice held and slid along its words picks the one under the pointer; 
 	WOW.mouseOver[last] = nil
 	WOW.Advance(SOON)
 	T.eq(ns.Setting("swapMotion"), last.value)
-	page(ns, "Quest list")
+	page(ns, "Background")
 	local back = T.SettingRow(ns, "Background").tiles
 	local was, t = ns.Setting("texList"), back[3]
 	T.ok(t.value ~= was, "fixture")
@@ -168,9 +168,15 @@ end)
 
 T.test("a lot of fast clicks: every one counts, all lands where the last one put it, nothing left running", function()
 	local ns = open()
-	local parts = page(ns, "Quest list").parts
+	local nav, by = ns.F.options.nav, {}
+	for i, d in ipairs(ns.OPTION_PAGES) do
+		by[d.name] = i
+	end
+	local parts = { nav[by["Background"]], nav[by["Zone bars"]] }
+	page(ns, "Background")
 	local tiles = T.SettingRow(ns, "Background").tiles
-	local heads = T.SettingRow(ns, "Zone headings").tiles
+	page(ns, "Zone bars")
+	local heads = T.SettingRow(ns, "Zone bars").tiles
 	for i = 1, 40 do
 		local t = i % 2 == 0 and tiles[i % #tiles + 1] or heads[i % #heads + 1]
 		down(parts[i % 2 + 1])
@@ -194,29 +200,33 @@ T.test("a lot of fast clicks: every one counts, all lands where the last one put
 	T.eq(#ns.errors, 0)
 end)
 
-T.test("a page's name has a light behind it only while the pointer is on it (a gradient takes no SetAlpha: 24 Dec 2026)", function()
+T.test("a page's name has a light behind it only while the pointer is on it", function()
 	local ns = open()
 	local b = ns.F.options.nav[3]
 	local function light()
-		return b.over._calls.SetGradient[2].a
+		for _, t in ipairs({ b:GetRegions() }) do
+			if t:GetObjectType() == "Texture" then
+				return t:GetAlpha()
+			end
+		end
 	end
 	T.eq(light(), 0, "none")
 	over(b, true)
 	WOW.Advance(SOON)
-	T.ok(light() > 0.05, "pointed at: " .. light())
+	T.ok(light() > 0.02, "pointed at: " .. light())
 	over(b, false)
 	WOW.Advance(SOON)
 	T.eq(light(), 0, "gone again")
 end)
 -- every page's name lit all the time
-T.catches(" * b.lit, 0) -- (a gradient takes no SetAlpha", ", 0)\n\t\t\tb.over:SetAlpha(b.lit")
+T.catches("light:SetAlpha(A.navHot * b.hot.x)", "light:SetAlpha(A.navHot)")
 
 ----------------------------------------
 -- A slider
 ----------------------------------------
 T.test("a slider's knob comes to the hand, goes with it between the steps, and settles on the nearest", function()
 	local ns = open()
-	page(ns, "Quest list", "Zone headings")
+	page(ns, "Zone bars")
 	local b = T.SettingRow(ns, "texHeadsStrong")
 	local n = ns.SETTINGS[b.spec.field]
 	at(b, 0.313)
@@ -273,7 +283,7 @@ T.catches("return spec.fine and v or ns", "return ns")
 
 T.test("a size's slider: the list on a whole step in the hand and as the knob settles, never between two", function()
 	local ns = open()
-	page(ns, "Quest list", "Size and spacing")
+	page(ns, "List size", "Quests")
 	local b = T.SettingRow(ns, "listGap")
 	local field = b.spec.field
 	local seen = {}
@@ -300,8 +310,8 @@ T.catches("ns.HoldSetting(spec.field, not there and shown(at) or nil)", "ns.Hold
 
 T.test("two quick clicks set what it comes with; two slow ones don't", function()
 	local ns = open()
-	page(ns, "Quest list", "Size and spacing")
-	local b = T.SettingRow(ns, "Gap between quests")
+	page(ns, "List size", "Quests")
+	local b = T.SettingRow(ns, "Space between quests")
 	local function click()
 		down(b)
 		WOW.NextFrame()
@@ -323,13 +333,13 @@ T.test("two quick clicks set what it comes with; two slow ones don't", function(
 	click()
 	WOW.Advance(1)
 	T.eq(ns.Setting("listGap"), 0, "the very next frame too")
-	T.eq(b.words:GetText(), "0", "and it says so")
+	T.eq(b.words:GetText(), "2", "and it says so: two more than nothing")
 	click()
 	WOW.NextFrame()
 	WOW.RunScript(b, "OnMouseWheel", -1)
 	WOW.Advance(1)
 	T.eq(ns.Setting("listGap"), 7, "a notch as it settles: from what it was let go at")
-	T.eq(b.words:GetText(), "7", "it says that")
+	T.eq(b.words:GetText(), "9", "it says that")
 	WOW.cursorX = nil
 end)
 -- two quick clicks on a slider do nothing
@@ -342,8 +352,8 @@ T.catches("settling and x.to ~= to", "false")
 ----------------------------------------
 T.test("the arrow keys change the control under the pointer, not in a fight; elsewhere they are the game's again", function()
 	local ns = open()
-	page(ns, "Quest list", "Size and spacing")
-	local b = T.SettingRow(ns, "Gap between quests")
+	page(ns, "List size", "Quests")
+	local b = T.SettingRow(ns, "Space between quests")
 	T.eq(WOW.bindings.LEFT, nil, "none till then")
 	over(b, true)
 	T.ok(WOW.bindings.LEFT and WOW.bindings.RIGHT and not WOW.bindings.UP, "along alone")
@@ -367,7 +377,7 @@ T.test("the arrow keys change the control under the pointer, not in a fight; els
 	over(tiles[1], true)
 	T.ok(WOW.bindings.UP and WOW.bindings.DOWN, "the ten themes: up and down too")
 	WOW.PressKey("DOWN")
-	T.eq(ns.Look(), tiles[6].value, "a line down")
+	T.eq(ns.Look(), tiles[3].value, "a line down")
 	over(tiles[1], false)
 	T.eq(#ns.errors, 0)
 end)
@@ -377,12 +387,12 @@ T.catches("and not ns.InCombat() and want ", "")
 ----------------------------------------
 -- Undo
 ----------------------------------------
-T.test("Undo takes back the last change, once: a whole drag, a run of the wheel, a reset; not there while there is none", function()
+T.test("Undo takes back a change, whole: a drag, a run of the wheel, a reset; not there while there is none", function()
 	local ns = open()
 	local p = ns.F.options
-	T.ok(not p.undo:IsShown() or p.undo:GetAlpha() < 0.01, "none yet")
-	page(ns, "Quest list", "Size and spacing")
-	local b = T.SettingRow(ns, "Gap between quests")
+	T.ok(not p.undo.can, "none yet")
+	page(ns, "List size", "Quests")
+	local b = T.SettingRow(ns, "Space between quests")
 	at(b, 0.2)
 	down(b)
 	for i = 3, 7 do
@@ -392,11 +402,11 @@ T.test("Undo takes back the last change, once: a whole drag, a run of the wheel,
 	up(b)
 	over(b, false)
 	WOW.Advance(SOON)
-	T.ok(ns.db.listGap >= 6 and p.undo:IsShown() and p.undo:GetAlpha() > 0.99, "dragged; Undo there")
+	T.ok(ns.db.listGap >= 6 and p.undo.can, "dragged; Undo there")
 	p.undo:Click()
 	WOW.Advance(SOON)
 	T.eq(ns.db.listGap, nil, "all of the drag")
-	T.ok(not ns.Opt.CanUndo() and not p.undo:IsShown(), "once")
+	T.ok(not ns.Opt.CanUndo() and not p.undo.can, "nothing more")
 	over(b, true)
 	for _ = 1, 4 do
 		WOW.RunScript(b, "OnMouseWheel", 1)
@@ -406,16 +416,63 @@ T.test("Undo takes back the last change, once: a whole drag, a run of the wheel,
 	T.eq(ns.db.listGap, nil, "all four notches")
 	over(b, false)
 	ns.KeepSettings({ listGap = 5 })
-	page(ns, "General")
+	page(ns, "Window")
 	T.SettingRow(ns, "XP bar"):Click()
 	p.reset:Click()
-	p.reset:Click()
+	p.all:Click()
 	WOW.Advance(SOON)
 	T.ok(ns.Setting("xpShow") and ns.Setting("listGap") == 0, "reset")
 	p.undo:Click()
 	WOW.Advance(SOON)
 	T.ok(not ns.Setting("xpShow") and ns.Setting("listGap") == 5, "a reset taken back")
+	p.undo:Click()
+	WOW.Advance(SOON)
+	T.ok(ns.Setting("xpShow") and ns.Setting("listGap") == 5 and not p.undo.can, "and the switch before it")
 	T.eq(#ns.errors, 0)
 end)
 -- Undo takes back one notch of the wheel
 T.catches("run and last.before or ", "")
+
+T.test("Undo goes back step by step, whatever the page; changed elsewhere meanwhile, there is nothing to take back", function()
+	local ns = open()
+	local p = ns.F.options
+	page(ns, "Zone bars")
+	local tiles
+	for _, c in ipairs(ns.Opt.controls) do
+		tiles = tiles or c:IsVisible() and c.tiles
+	end
+	local was = ns.Setting("texHeads")
+	for _, i in ipairs({ 3, 4 }) do
+		tiles[i]:Click()
+		WOW.Advance(SOON)
+	end
+	page(ns, "List size", "Quests")
+	local b = T.SettingRow(ns, "Space between quests")
+	over(b, true)
+	for _ = 1, 3 do
+		WOW.RunScript(b, "OnMouseWheel", 1)
+	end
+	T.eq(ns.Setting("texHeads") .. " " .. ns.Setting("listGap"), tiles[4].value .. " 3")
+	p.undo:Click()
+	T.eq(ns.Setting("texHeads") .. " " .. ns.Setting("listGap"), tiles[4].value .. " 0", "the notches")
+	WOW.RunScript(b, "OnMouseWheel", 1)
+	p.undo:Click()
+	T.eq(ns.Setting("listGap"), 0, "a notch after that is a change of its own")
+	p.undo:Click()
+	T.eq(ns.Setting("texHeads"), tiles[3].value, "the pick before")
+	p.undo:Click()
+	WOW.Advance(SOON)
+	T.ok(ns.Setting("texHeads") == was and not p.undo.can, "and the first; no more")
+	page(ns, "Zone bars")
+	tiles[3]:Click()
+	tiles[4]:Click()
+	p.done:Click()
+	WOW.Advance(1)
+	ns.KeepSettings({ listGap = 5 })
+	ns.F.cog:Click()
+	WOW.Advance(SOON)
+	T.ok(not ns.Opt.CanUndo(), "changed elsewhere")
+	T.eq(#ns.errors, 0)
+end)
+-- Undo knows only the last change
+T.catches("\t\tlast = u.was\n", "\t\tlast = nil\n")

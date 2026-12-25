@@ -1,7 +1,6 @@
--- examplechain: Settings > Quest chain, Theme's Chain steps and Edit mode's Quest chain on a made-up chain (Data/ExampleChain.lua,
--- UI/Page/PageExample.lua; the user, 24 Dec 2026, docs/decisions/settings.md): every choice of the page changes what is on
--- screen, the page beside it tells the same story, nothing of the player's is touched or saved, and their own view is back
--- however the page is left.
+-- examplechain: Settings > Quest chain on a made-up chain (Data/ExampleChain.lua, UI/Page/PageExample.lua; the user, 24 Dec 2026,
+-- docs/decisions/settings.md): every choice of the page changes what is on screen, the page beside it tells the same story, nothing of
+-- the player's is touched or saved, and their own view is back however the page is left.
 local TOL = 0.01
 local SOON = 0.6 -- by then what the settings do is there (Core/Motion.lua)
 local ZONES = { ui = { [28] = 1422, [139] = 1423 }, dungeons = { [2017] = { "Stratholme", { { 139, 31, 16 } } } } }
@@ -29,7 +28,7 @@ local function open(opts)
 	end
 	WOW.mapInfo = { [1422] = { name = "Western Plaguelands" }, [1423] = { name = "Eastern Plaguelands" } }
 	local db = opts.db or {}
-	db.schema = 3
+	db.schema = 4
 	local ns = T.Load({ db = db, cdb = { selected = opts.sel or 6184, drawerWant = opts.want or false } })
 	ns.Show()
 	rest(w)
@@ -41,6 +40,11 @@ local function page(ns, name, part)
 		ns.F.cog:Click()
 	end
 	T.SettingsPage(ns, name, part)
+end
+
+-- "My quests" over the chain's column: the player's own again.
+local function theirs(ns)
+	T.Choice(ns.F.options.show.pick, "My quests"):Click()
 end
 
 local function choice(ns, label, words)
@@ -134,8 +138,8 @@ T.test("Quest chain shows an example chain: you between its ends, over three pla
 	T.eq(ns.S.sel, 6184, "the player's own stays the selected one")
 	T.eq(#ns.errors, 0)
 end)
--- Quest chain shows the player's own quest
-T.catches(', example = can and "chain" or nil', "")
+-- the examples are the player's own quest and chain
+T.catches("to.example, to.sample = true, v.sample", "to.sample = v.sample")
 
 T.test("each choice of the page, tried and picked, changes what the example shows", function()
 	local ns = open()
@@ -149,25 +153,21 @@ T.test("each choice of the page, tried and picked, changes what the example show
 		return n, all
 	end
 	local mine = ns.ExampleChain().current
-	T.eq((look("Current")), 1)
-	enter(choice(ns, "Steps with text", "Unfinished"))
-	T.eq((look("Unfinished, pointed at")), 1 + ns.ExampleChain().total - mine)
-	leave(choice(ns, "Steps with text", "Unfinished"))
+	T.eq((look("My step")), 1)
+	enter(choice(ns, "Show what to do", "My step and later"))
+	T.eq((look("My step and later, pointed at")), 1 + ns.ExampleChain().total - mine)
+	leave(choice(ns, "Show what to do", "My step and later"))
 	T.eq(select(2, steps(ns)), 1, "and back")
-	choice(ns, "Steps with text", "All"):Click()
+	choice(ns, "Show what to do", "All steps"):Click()
 	WOW.Advance(SOON)
-	local n, was = look("All")
-	T.eq(n, ns.ExampleChain().total)
-	enter(choice(ns, "Text under a step", "Zone"))
-	local _, now = look("Zone")
-	for i in ipairs(now) do
-		T.ok(now[i] ~= was[i], i .. ": says another thing")
-	end
-	leave(choice(ns, "Text under a step", "Zone"))
+	T.eq((look("All steps")), ns.ExampleChain().total)
 	local x = ns.Layout.wing.x
-	enter(choice(ns, "Chain position", "Left side"))
+	choice(ns, "Side of the map", "Left side"):Click()
+	T.near(ns.Layout.wing.x, x, TOL, "not till the settings cover both sides")
+	WOW.Advance(SOON)
 	T.ok(ns.Layout.wing.x < x and example(ns), "the chain on the map's other side")
-	leave(choice(ns, "Chain position", "Left side"))
+	choice(ns, "Side of the map", "Right side"):Click()
+	WOW.Advance(SOON)
 	T.near(ns.Layout.wing.x, x, TOL)
 	T.eq(T.SettingRow(ns, "Auto-open chains"), nil, "the quest page's own tick does that (the user, 24 Dec 2026)")
 	page(ns, "Quest chain")
@@ -176,25 +176,28 @@ T.test("each choice of the page, tried and picked, changes what the example show
 	T.ok(example(ns), "off: the example stays open")
 	T.eq(#ns.errors, 0)
 end)
--- you on the example's last step: Unfinished looks as Current
-T.catches("local YOU = 2 --", "local YOU = 4 --")
+-- you on the example's last step: later steps look as yours alone
+T.catches("local YOU = 3 --", "local YOU = 6 --")
 
-T.test("all of it fits over the settings, on both sides, with every detail, in a small and a large window; no scrolling, nothing folded", function()
+T.test("all of it fits beside the settings, on both sides, with every detail, in a small and a large window; no scrolling, nothing folded", function()
 	for _, scale in ipairs({ 80, 100, 120 }) do
 		for _, side in ipairs({ "right", "left" }) do
 			for _, at in ipairs({ "near", "far" }) do
-				for _, line in ipairs({ "todo", "where" }) do
-					local ns = open({ db = { scale = scale, mapSide = side, mapChain = at, chainRows = "all", chainLine = line } })
+				do
+					local ns = open({ db = { scale = scale, mapSide = side, mapChain = at, chainRows = "all" } })
 					page(ns, "Quest chain")
-					local F, what = ns.F, table.concat({ scale, side, at, line }, " ")
+					local F, what = ns.F, table.concat({ scale, side, at }, " ")
 					T.ok(example(ns), what)
-					local strip = select(2, WOW.AbsRect(F.options))
-					local _, _, _, foot = WOW.AbsRect(F.drawer)
-					T.ok(foot >= strip - 1e-3, what .. ": over the settings")
+					local _, bar = WOW.AbsRect(F.options.show)
+					local foot = 0
+					for _, row in ipairs(F.chainRows) do
+						foot = row:IsShown() and select(4, WOW.AbsRect(row)) or foot
+					end
+					T.ok(foot >= bar - 1e-3, what .. ": over the bar that says whose quests they are")
 					T.eq(F.drawerThumb and F.drawerThumb:IsShown() or false, false, what .. ": no scrolling")
 					T.eq(F.chainFold.row:IsShown(), false, what .. ": nothing folded")
 					local all, n = steps(ns)
-					T.eq(#all .. " " .. n, "4 4", what)
+					T.eq(#all .. " " .. n, "6 6", what)
 					for i, row in ipairs(F.chainRows) do
 						for _, words in ipairs({ row.title, row.sub }) do
 							local s = words:GetText()
@@ -208,14 +211,14 @@ T.test("all of it fits over the settings, on both sides, with every detail, in a
 		end
 	end
 end)
--- a step's details longer than the panel is wide
-T.catches("letters to the captain", "three letters to the captain of the city's guard")
+-- a step's words longer than the panel is wide
+T.catches('"Open the old chest"', '"Open the old chest that stands behind the third door of the cellar"')
 
 T.test("a step clicked shows on the page, a dungeon's too; Back to your step; the Rewards view has some; none of it kept", function()
 	local ns = open()
 	page(ns, "Quest chain")
 	local F, chain = ns.F, ns.ExampleChain()
-	for _, i in ipairs({ 1, 3, 4 }) do
+	for _, i in ipairs({ 1, 4, 6 }) do
 		F.chainRows[i]:Click()
 		WOW.Advance(SOON)
 		T.eq(F.pageBlocks.title:GetText(), chain.rows[i].title)
@@ -230,18 +233,18 @@ T.test("a step clicked shows on the page, a dungeon's too; Back to your step; th
 	F.chainTabs.tabs[2]:Click()
 	WOW.Advance(SOON)
 	local groups = ns.DrawerKit.RewardGroups(chain)
-	T.ok(#groups >= 2 and groups[#groups].n == chain.total, "items on the way, and at the end")
+	T.ok(#groups == 1 and groups[1].n == chain.current and #groups[1].items == 3, "the items of your step")
 	local pays = ns.ChainGold(chain)
 	T.ok(pays and pays.left > 0 and pays.all > pays.left, "gold had and to come")
 	F.chainRows[1]:Click()
-	page(ns, "General")
-	page(ns, "Quest chain")
+	theirs(ns)
+	T.Choice(ns.F.options.show.pick, "Example quests"):Click()
 	T.eq(ns.S.panel.pick, nil, "afresh")
 	T.ok(not ns.DrawerKit.OnRewards())
 	T.eq(#ns.errors, 0)
 end)
 -- a step of the example clicked shows nothing
-T.catches("and (ns.ExampleChain() or not ns.ExampleQuest()", "and not ns.ExampleQuest(")
+T.catches("function ns.SelectedChain()\n", "function ns.SelectedChain()\n\tif ns.ExampleChain() and ns.S.panel.pick then return end\n")
 
 T.test("the maps are the example's places: the docked one, the path over it, the dungeon's door", function()
 	local ns, w = open({ map = true })
@@ -250,13 +253,13 @@ T.test("the maps are the example's places: the docked one, the path over it, the
 	local own = w:GetMapID()
 	page(ns, "Quest chain")
 	rest(w)
-	T.eq(w:GetMapID(), 1423, "your step's zone")
-	T.eq(ns.F.mapCtx.zName, ns.ExampleChain().rows[2].zone)
+	T.eq(w:GetMapID(), 1422, "your step's zone")
+	T.eq(ns.F.mapCtx.zName, ns.ExampleChain().rows[3].zone)
 	T.eq(ns.F.mapCtx.sel, nil, "no quest of the player's marked there")
-	ns.F.chainRows[1]:Click()
-	rest(w)
-	T.eq(w:GetMapID(), 1422, "another step's")
 	ns.F.chainRows[4]:Click()
+	rest(w)
+	T.eq(w:GetMapID(), 1423, "another step's")
+	ns.F.chainRows[6]:Click()
 	rest(w)
 	T.ok(w:GetMapID() == 1423 and select(3, ns.ZoneMap(ns.F.mapCtx.z)), "the dungeon: its door's zone")
 	ns.F.options:Hide()
@@ -268,15 +271,15 @@ T.test("the maps are the example's places: the docked one, the path over it, the
 			ns.SwapBack()
 			rest(w)
 		end
-		for _, ui in ipairs({ 1455, 1423 }) do
+		for _, ui in ipairs({ 1455, 1422 }) do
 			w.setMap(ui)
 			page(ns, "Quest chain")
 			rest(w)
-			T.eq(w:GetMapID(), 1423)
+			T.eq(w:GetMapID(), 1422)
 			if ui == 1455 then
 				ns.F.options.done:Click()
 			else
-				page(ns, "General")
+				theirs(ns)
 			end
 			T.ok(#w.queue <= 1, "one turn")
 			rest(w)
@@ -333,9 +336,14 @@ T.test("nothing of the player's is touched: its buttons are off, no link, no par
 	WOW.Advance(4)
 	T.eq(#asked, 0, "the game never asked what a made-up quest pays")
 	local F = ns.F
-	for _, b in ipairs({ F.abandon, F.track, F.share }) do
-		T.eq(b:IsEnabled(), false)
+	local gone = ns.Abandon.Open
+	ns.Abandon.Open = function(id)
+		T.eq(id, nil, "no quest to abandon")
 	end
+	F.abandon:Click()
+	F.track:Click()
+	F.share:Click()
+	ns.Abandon.Open = gone
 	for _, row in ipairs(F.chainRows) do
 		T.ok(not (row.party and row.party:IsShown()), "nobody on it")
 	end
@@ -348,7 +356,7 @@ T.test("nothing of the player's is touched: its buttons are off, no link, no par
 		WOW.RunScript(F.page, "OnMouseUp", "LeftButton")
 	end
 	WOW.mouseOver = {}
-	F.chainRows[3]:Click()
+	F.chainRows[4]:Click()
 	WOW.mouseOver = { [F.pageBlocks.title] = true }
 	WOW.RunScript(F.page, "OnMouseUp", "LeftButton")
 	WOW.mouseOver, IsModifiedClick = {}, nil
@@ -407,9 +415,7 @@ local function mine(how, opts)
 end
 
 local LEAVE = {
-	["another page"] = function(ns)
-		page(ns, "General")
-	end,
+	["My quests"] = theirs,
 	["Done"] = function(ns)
 		ns.F.options.done:Click()
 	end,
@@ -418,7 +424,7 @@ local LEAVE = {
 	end,
 }
 
-T.test("left by another page, Done or the cog: the player's page, step, view and chain as they were", function()
+T.test("left by My quests, Done or the cog: the player's page, step, view and chain as they were", function()
 	for name, go in pairs(LEAVE) do
 		for how in pairs(OWN) do
 			for _, auto in ipairs({ true, false }) do
@@ -478,11 +484,11 @@ T.test("the player's page is scrolled as they left it, its finished goals out, a
 		ns.SlimScroll = function(content, area, thumb, off, total, ...) -- (as long as it was)
 			return h(content, area, thumb, off, content == ns.F.pageContent and total + 400 or total, ...)
 		end
-		page(ns, "General")
+		T.Choice(ns.F.options.show.pick, "My quests"):Click()
 		WOW.Advance(1)
 		T.near(ns.S.pageOff, 50, TOL, name .. ": as it was")
 		T.eq(ns.S.goalsOpen, true, name .. ": its finished goals")
-		page(ns, name)
+		T.Choice(ns.F.options.show.pick, "Example quests"):Click()
 		ns.Hide()
 		CleanQuestLog.OpenQuest(6184)
 		WOW.Advance(1)
@@ -535,10 +541,12 @@ end)
 
 T.test("a fight starting on it, and left in the fight: no error, the player's own back, the map turned once it ends", function()
 	local ns, w = mine("step", { map = true })
+	w.setMap(1455)
+	rest(w)
 	local own, at = state(ns), w:GetMapID()
 	page(ns, "Quest chain")
 	rest(w)
-	T.eq(w:GetMapID(), 1423)
+	T.eq(w:GetMapID(), 1422)
 	WOW.EnterCombat()
 	rest(w)
 	ns.F.chainRows[1]:Click()
@@ -590,7 +598,7 @@ T.test("/reload on it, or on another page: nothing of what it showed was kept", 
 	end
 end)
 -- a settings page's view of the chain saved as the player's own
-T.catches("if not lent and not ns.ExampleChain()", "if not ns.ExampleChain()")
+T.catches("if not lent and not ns.ExampleChain()", "if true")
 
 T.test("a quest picked while it shows, the same one or another: that quest, and it stays; Back: the list, nothing saved", function()
 	for _, id in ipairs({ 6184, 3509 }) do
@@ -677,12 +685,15 @@ T.test("switching pages quickly: never the example's page with the player's chai
 				bad = "the example's page left behind"
 			end
 		end
-		for _, name in ipairs({ "Quest chain", "Quest page", "Quest chain", "Map", "Quest chain", "Quest list", "Quest chain", "Theme" }) do
+		for _, name in ipairs({ "Quest chain", "Quest page", "Quest chain", "Map", "Quest chain", "Background", "Quest chain", "My quests", "Example quests", "My quests", "Example quests", "Theme" }) do
 			draws = 0
 			for i, P in ipairs(ns.OPTION_PAGES) do
 				if P.name == name then
 					F.options.nav[i]:Click()
 				end
+			end
+			if name:find(" quests") then
+				T.Choice(F.options.show.pick, name):Click()
 			end
 			check()
 			for _ = 1, 3 do -- a few frames, then the next click while it is still moving
@@ -700,31 +711,23 @@ end)
 T.catches(" or was.example ~= to.example -- another", " -- another")
 
 ----------------------------------------
--- Without Questie, with it loading, with no quests; Edit mode
+-- Without Questie, with it loading, with no quests
 ----------------------------------------
-T.test("without Questie: no example, the choices greyed; Questie loading: the example once it is ready", function()
-	local ns = open({ questie = false })
-	page(ns, "Quest chain")
-	T.ok(not ns.ExampleQuest() and not ns.DrawerIsOpen(), "none")
-	T.eq(ns.S.sel .. " " .. ns.SwapView(), "6184 page", "the player's own quest")
-	for _, r in ipairs(ns.Opt.controls) do
-		if r.spec and r.spec.label ~= nil and r:IsVisible() and r.spec.needs then
-			T.eq(r.spec.gate(), false, r.spec.label .. ": greyed")
-		end
+T.test("without Questie, or with it still loading: the example all the same", function()
+	for _, opts in ipairs({ { questie = false }, { ready = false } }) do
+		local ns = open(opts)
+		local own = state(ns)
+		page(ns, "Quest chain")
+		T.ok(example(ns), "there, with its steps")
+		T.eq(#select(1, steps(ns)), 6)
+		T.ok(ns.F.chainBar:IsVisible(), "and its header")
+		ns.F.options:Hide()
+		WOW.Advance(1)
+		T.ok(not ns.ExampleQuest() and not ns.DrawerIsOpen(), "gone")
+		T.same(state(ns), own)
+		T.eq(#ns.errors, 0)
 	end
-	T.eq(#ns.errors, 0)
-	ns = open({ ready = false })
-	page(ns, "Quest chain")
-	T.ok(ns.ExampleQuest() and not ns.DrawerIsOpen(), "loading")
-	T.QuestieReady()
-	WOW.Advance(1)
-	T.ok(example(ns), "ready: there, unasked")
-	T.ok(ns.F.chainBar:IsVisible(), "with its header")
-	ns.F.options:Hide()
-	T.eq(#ns.errors, 0)
 end)
--- an example chain that can't show without Questie
-T.catches("= ns.Questie.Loaded()", "= true")
 
 T.test("an empty log, a log with no chain in it, nothing selected: the example all the same", function()
 	for name, filter in pairs({ empty = function()
@@ -736,7 +739,7 @@ T.test("an empty log, a log with no chain in it, nothing selected: the example a
 		local own = state(ns)
 		page(ns, "Quest chain")
 		T.ok(example(ns), name)
-		T.eq(#select(1, steps(ns)), 4)
+		T.eq(#select(1, steps(ns)), 6)
 		ns.F.chainRows[4]:Click()
 		WOW.Advance(1)
 		T.eq(ns.F.pageBlocks.title:GetText(), ns.ExampleChain().rows[4].title)
@@ -747,48 +750,4 @@ T.test("an empty log, a log with no chain in it, nothing selected: the example a
 	end
 end)
 -- no example with no quest selected
-T.catches("(ns.S.sel or ns.ExampleChain())", "ns.S.sel")
-
-T.test("Edit mode's Quest chain: the player's own if they have one, else the example; its parts open their boxes; off: as it was", function()
-	local ns = open()
-	ns.F.editSwitch:Click()
-	ns.Edit.Show("steps")
-	WOW.Advance(1)
-	T.ok(ns.DrawerIsOpen() and not ns.ExampleChain() and ns.F.drawerChain == ns.SelectedChain(), "their own")
-	ns = open({ db = { autoChain = false } })
-	ns.F.editSwitch:Click()
-	ns.Edit.Show("steps")
-	WOW.Advance(1)
-	T.ok(ns.DrawerIsOpen() and not ns.ExampleChain(), "their own, Auto-open off too")
-	for name, filter in pairs({ empty = function()
-		return false
-	end, single = function(q)
-		return q.id == 92069
-	end }) do
-		ns = open({ filter = filter, sel = 1, db = { autoChain = false } })
-		local own = state(ns)
-		ns.F.editSwitch:Click()
-		WOW.Advance(0.1)
-		local part = ns.Edit.card.parts[3]
-		T.eq(part.why, nil, name .. ": there to click")
-		part:Click()
-		WOW.Advance(1)
-		T.ok(example(ns), name .. ": the example, Auto-open off too")
-		local items, n = ns.Edit.Read()
-		local keys = {}
-		for i = 1, n do
-			keys[items[i].key] = items[i]
-		end
-		T.ok(keys.stepDone and keys.stepNow and keys.stepNext, "its steps have their colours")
-		ns.Edit.Open(keys.stepNow)
-		WOW.Advance(1)
-		WOW.EnterCombat() -- a fight: Edit mode goes
-		WOW.Advance(1)
-		T.ok(not ns.Editing() and not ns.ExampleQuest(), name .. ": gone")
-		T.same(state(ns), own, name)
-		WOW.LeaveCombat()
-		T.eq(#ns.errors, 0)
-	end
-end)
--- Edit mode's chain shut while Auto-open is off
-T.catches("page = true, want = true", 'page = true, want = ns.Setting("autoChain")')
+T.catches("return ns.ExampleChain() ~= nil or ns.Questie.QuestieReady()", "return ns.Questie.QuestieReady()")

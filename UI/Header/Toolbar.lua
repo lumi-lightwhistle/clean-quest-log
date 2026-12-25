@@ -57,7 +57,7 @@ ns.HeadAt = at
 -- The words of the chosen part gold; the pointer's light over its half, a press darker with its words lower.
 local function tabLook(b)
 	local c = b.on and C.gold or b.over and C.headHover or C.headLabel
-	b.label:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(b.label, c)
 	A.PaintVeil(b)
 	local H = L.head
 	local down = b.down and L.btnPress or 0
@@ -187,7 +187,6 @@ function ns.BuildToolbar()
 	buildListHead()
 	buildTopLine()
 	ns.BuildCog()
-	ns.BuildEditSwitch() -- beside it (UI/Edit/EditSwitch.lua)
 end
 
 ----------------------------------------
@@ -233,6 +232,9 @@ function ns.RenderToolbar(allOn)
 	end
 	setTab(F.all, not ready, M and (M.count .. "/" .. M.max) or "0/0")
 	setTab(F.ready, ready, tostring(M and M.readyN or 0))
+	local faint = ns.ListSampled() and LH.faint or 1 -- they count the player's own quests: not the settings' example's
+	F.all:SetAlpha(faint)
+	F.ready:SetAlpha(faint)
 	-- The search: the glass at the left, its field from there to the pin's gap while open.
 	F.searchX = { LH.tabX - LH.x, right - 2 * (LH.foldGap + L.head.ctl) - LH.foldGap }
 	ns.PlaceSearch()

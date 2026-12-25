@@ -501,21 +501,6 @@ T.catches("cut.once and Logic.FadeOnce(stops, k) or ", "")
 -- a zone's two layers each as strong as a city's one
 T.catches("and not Logic.Explored(cut.pieces)", "")
 
-T.test("a settings picture of a heading is the list's own, as with the look it is made for, without its words", function()
-	local ns = open({ "Winterspring" })
-	local s = ns.Layout.headSpots[1452]
-	local r = ns.HeadingPicture(ns.frame, "map", "Winterspring")
-	T.near(parts(r)[1]._calls.SetTexCoord[3] * 669, s[2], 0.5, "the zone's own place on its map")
-	T.ok(not r.name:IsShown() and not r.fold:IsShown(), "no words, no arrow")
-	T.eq(ns.HeadingPicture(ns.frame, "map", "Winterspring", r), r, "filled again, not made again")
-	ns.KeepSettings({ texHeads = "line" })
-	ns.HeadingPicture(ns.frame, "map", "Winterspring", r)
-	T.ok(#parts(r) > 0, "whatever is picked")
-	T.eq(#parts(ns.HeadingPicture(ns.frame, "line", "Winterspring")), 0, "Simple: no map")
-end)
--- a settings picture of a heading wears the look picked, not its own
-T.catches("\t\trow.heads = look\n", "")
-
 T.test("a group in the sort panel, too narrow for that, keeps its picture and lines clear of its name", function()
 	local ns = open({ "Winterspring", "Blackrock Depths" })
 	local L, w = ns.Layout, 200
@@ -1065,7 +1050,7 @@ end)
 T.catches("and (not cut.carved or m.r.zone == r.zone) ", "")
 
 T.test("Carved stone: the list's darkness, its background, the theme and Strength each show at once; back to a map, none of it stays", function()
-	local ns = open({ "Winterspring", "Blackrock Depths" }, { db = { schema = 3, texHeads = "carve", texList = "coll", texListDark = 25 } })
+	local ns = open({ "Winterspring", "Blackrock Depths" }, { db = { schema = 4, texHeads = "carve", texList = "coll", listLight = 75 } })
 	local row, zone, V, Logic = heading(ns, "Blackrock Depths"), heading(ns, "Winterspring"), ns.Layout.headCarve, ns.Logic
 	local function ground(r)
 		local _, _, band = carved(ns, r)
@@ -1073,10 +1058,10 @@ T.test("Carved stone: the list's darkness, its background, the theme and Strengt
 		return rgb(band[1].a), rgb(band[#band].b)
 	end
 	local was, own = ground(zone), ground(row)
-	ns.KeepSettings({ texListDark = 80 })
+	ns.KeepSettings({ listLight = 20 })
 	T.ok(Logic.Lightness(ground(zone)) < Logic.Lightness(was) - 2, "as dark as the list is now")
 	T.ok(Logic.Lightness(ground(row)) < Logic.Lightness(own) - 2, "a dungeon's too")
-	ns.KeepSettings({ texListDark = 25 })
+	ns.KeepSettings({ listLight = 75 })
 	ns.KeepSettings({ texList = "smooth" })
 	T.ok(Logic.Apart(ground(zone), was) > 1, "on the smooth ground: its colour")
 	ns.KeepSettings({ texList = "coll" })

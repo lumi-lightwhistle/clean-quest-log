@@ -77,7 +77,7 @@ end
 
 -- Up / Down: the next quest among the rows shown; then a search goes, as when a quest is opened (the user, 22 Dec 2026).
 function ns.MoveSelection(dir)
-	local id = not ns.ListKit.Sampled() and Logic.Move(ns.rows or {}, ns.S.sel, dir)
+	local id = not ns.ListSampled() and Logic.Move(ns.rows or {}, ns.S.sel, dir)
 	if id and id ~= ns.S.sel then
 		ns.AsOne("up and down", function()
 			ns.SelectQuest(id, nil, true)
@@ -137,7 +137,7 @@ end
 -- Every zone opened (true) or shut (false); nil: the other of what the list shows, the fold button's. Not the settings' example's.
 function ns.ToggleAll(open)
 	local rows = ns.rows or {}
-	if not ns.M or ns.ListKit.Sampled() then
+	if not ns.M or ns.ListSampled() then
 		return
 	elseif open == nil then
 		open = not Logic.AllOpen(rows)

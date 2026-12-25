@@ -26,7 +26,7 @@ Decisions: `list.md`, `list-left.md`, `list-sort.md`, `list-hover.md`, `open-zon
 A zone heading, by file: `HeadPlace` what its picture is of, `HeadMap` drawing it, `HeadMark` its kind's mark, `HeadRules` its pure
 rules, `Carved` and `Simple` the looks with no picture, `HereArt` / `HereMap` / `ListHere` your zone's card, `OpenZone` what lies behind
 an opened zone's quests. Around the rows: `ListFoot` the list's end, `ListTwin` and `ListSame` one list going over into the next, `ListPiece` /
-`ListSample` / `ListPeek` the settings' pictures of it, `KindLight` a kind of quest lit from Edit mode.
+`ListSample` the settings' pictures of it and their example lists, `ListParts` where its parts are, for the settings' dark.
 
 **Page** (`UI/Page/`): the chain's header, title, level line, goals, turn-in, text, rewards, ink rules, drop cap, Read aloud
 (`Data/Spoken.lua`); a chain step. Kit `ns.PageKit`. Owns `S.pageOff`, `S.goalsOpen`. Suites questpage, pagefx, pagemap,
@@ -59,14 +59,11 @@ live, details, gate, chain, check. In game: `/cql check <id>`; `lastError` nil. 
 `ns.KeepSettings`). Suites rows, boot, cover, options*. Decisions: `settings.md`.
 
 **Settings window** (`UI/Options/`): the cog or `/cql options`; the log lent to it (`ns.Lend`); how its controls feel
-(`Core/Motion.lua`); the log's blend (`UI/Frame/Blend.lua`). Kit `ns.Opt`. Suites options, optionsview, pagetheme, pagelist,
-kinds, examplechain, motion, hand, blend. Decisions: `settings.md`, `settings-feel.md`.
-
-**Edit mode** (`UI/Edit/`): a click on a part opens its settings; an area says its own parts (`ns.ListParts`...);
-`Core/OwnColors.lua`. Kit `ns.Edit`. Suites edit, parts. Decisions: `edit-mode.md`.
+(`Core/Motion.lua`); the log's blend (`UI/Frame/Blend.lua`). Kit `ns.Opt`. Suites options, optionsview, optionsdark, pagetheme,
+pagelist, kinds, examplechain, motion, hand, blend. Decisions: `settings.md`, `settings-feel.md`.
 
 **Colours** (`Core/Look*.lua`, `Core/Colors*.lua`, `Core/TextureRules.lua`, `Core/Paint.lua`, `Settings/Looks.lua`,
-`Settings/Textures.lua`, `UI/Frame/Surface*.lua`, `UI/Frame/BarArt.lua`): the looks, the textures, a part's own colours.
+`Settings/Textures.lua`, `UI/Frame/Surface*.lua`, `UI/Frame/BarArt.lua`): the looks, the textures, a part's own colours (`Core/OwnColors.lua`), a quest's (`Core/QuestKinds.lua`).
 Suites colours, textures, headplace, simple. Decisions: `colours.md`, `panel-texture.md`.
 
 **Core** (`Core/`, `Core/Layout/`): what every area shares: sizes (`ns.Layout`), colours (`ns.C`), fonts (`ns.Type`),
@@ -93,13 +90,13 @@ Decisions: `process.md`, `readme.md`.
 - The XP bar's numbers and tooltip: `Logic.XPBar` / `XPTip5`, xp; its boxes: Layout `xpf`.
 - Button greying: `ns.RenderButtons`, abandon. Popup place: Layout `pop.top`; its rules: `A.Accept`, abandon.
 - Chain rules: `Data/ChainRules.lua` (which quests: `ChainRoad.lua`), chain. Rows: `ChainRows.lua` (`fillRow`, `rowH`), `ChainRender.lua`
-  (`layoutChain`), Layout `chainRow`, chainrows; bars, fold: `ChainBar`/`Fold.lua`; text: `Logic.StepLine`.
+  (`layoutChain`), Layout `chainRow`, chainrows; bars, fold: `ChainBar`/`Fold.lua`; text: `ChainSteps.lua`.
 - A place's name and order: `Logic.ChainParts`, chainrows. The Rewards view: `OverviewRules.lua`, `GainRules.lua`, chainpanel.
 - The place on the map: `MapRules.lua`, maprules.
 - Frame by frame: `ns.EachFrame` (`Core/Clock.lua`); a moment later: `ns.Wait`. Where a part lies: `L.Arrange`.
 - Frame levels: `ns.ApplyLevels`; map draw order: `ns.Stack` (`Window.lua`).
 - A new quest field: `S.Build`, snapshot; an unchanged quest keeps its table; who draws: `ns.OnModel`. Esc: `App/Keys.lua`.
-- A new setting: its row (`Rows.lua`), its name on a page (`OptionsPages.lua`) or in a box (`EditBoxes.lua`), rows.
+- A new setting: its row (`Rows.lua`), on its page (`UI/Options/Page*.lua`) and in that page's `fields` (`PageWindow.lua`), rows.
 - Else saved by another area: a setter in `Settings.lua`.
 - Owners: `ns.S` fields in `Core/State.lua`'s header; an `F` key in the file that builds it (the map's `F:`). Kits stay in
   their folder.

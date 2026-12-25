@@ -10,12 +10,12 @@ local K = ns.ListKit
 ----------------------------------------
 -- What of the list's ground a carved heading's colour comes from, as one number: another, and it is drawn again (K.FillMap).
 function K.ListGround()
-	return ns.Setting("texListDark") + (ns.Setting("texList") == "smooth" and 1000 or 0)
+	return ns.ListDark() + (ns.Setting("texList") == "smooth" and 1000 or 0)
 end
 
 -- The list's own ground under m's heading as the eye adds it up: its stone as dark as picked, on your card the card's.
 local function stone(m)
-	local light, T = Logic.ListLight(ns.Setting("texListDark")), L.tex.tile.coll
+	local light, T = Logic.ListLight(ns.ListDark()), L.tex.tile.coll
 	local c, k = C.surfMid, light
 	if ns.Setting("texList") ~= "smooth" then
 		c, k = Logic[m.mine and "CardTint" or "TileTint"](T, ns.SurfaceArt.Tones(), light), T.mean
@@ -100,18 +100,5 @@ end
 function K.InkCount(row, carved)
 	local k = carved and L.headCarve.count[carved] or 1
 	local c = carved and C.zone or C.count
-	row.count:SetTextColor(c[1] * k, c[2] * k, c[3] * k, 1)
-end
-
--- The settings picture of them (UI/Options/ListTiles.lua), on frame `on`, w x h: a zone's heading in its middle, the ones `step` over and
--- under it for their grooves, that under it a dungeon's. No rows: drawn right on it, over its ground.
-function ns.CarvedPicture(on, w, h, step)
-	on.carved = on.carved or {}
-	for i = 1, 3 do
-		local m = on.carved[i] or { row = on, pool = {}, r = {}, x = 0, lift = 6, cut = { carved = 2 }, kind = i == 3 and 1 or nil }
-		on.carved[i] = m
-		m.n, m.h, m.strong = 0, L.zone.base + 2 * L.headMap.over, ns.Setting("texHeadsStrong")
-		m.top = (m.h - h) / 2 - (i - 2) * step
-		K.DrawCarved(m, w)
-	end
+	ns.InkRGB(row.count, c[1] * k, c[2] * k, c[3] * k, 1)
 end

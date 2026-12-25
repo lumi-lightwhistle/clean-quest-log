@@ -1,7 +1,7 @@
 -- Clean Quest Log: the chain's rows (round 49, the approved pictures, 23 Dec 2026, docs/decisions/chain-panel.md): a step's
--- "[60] Name", edge to edge, yours in the gold of its piece of the line with what to do under it, from the level on (round 73),
+-- "[60] Name", edge to edge, yours with what to do under it, from the level on (round 73),
 -- on one line, cut short (round 59: the page has it whole); the step on the page (S.panel.pick) is lit between two thin lines; a row under the pointer
--- lights up. A click shows the step on the page (ns.PickStep). Settings: which rows have the second line and what it says.
+-- lights up. A click shows the step on the page (ns.PickStep). Settings: which rows have the second line.
 -- The bars beside them: ChainBar.lua.
 local _, ns = ...
 local L = ns.Layout
@@ -20,14 +20,16 @@ local function stateOf(r)
 	return STATE[r.state] or "ahead"
 end
 
--- "[60] Name", the level quieter; both brighter under the pointer and on the step shown on the page: yours, a gold as bright
--- as it goes, paler.
+-- "[60] Name" in the quest's own colours (Core/QuestColors.lua; the user, 25 Dec 2026: "everywhere there are quest names"), a finished step's
+-- darker, a later one's a little, the level quieter; both brighter under the pointer and on the step shown on the page: yours paler.
 local function words(row)
-	local r, k = row.data, (row.over or row.picked) and L.chainRow.lit or 1
+	local R, r, k = L.chainRow, row.data, (row.over or row.picked) and L.chainRow.lit or 1
 	local s = stateOf(r)
-	local name, level = C.rowTitle[s], C.rowLevel[s]
+	local dim, deep = R.dim[s] or 1, R.level
+	local r1, g1, b1, no = ns.QuestInk(s == "current" and ns.M and ns.M.byId[r.id] or r)
+	local name, level = { r1 * dim, g1 * dim, b1 * dim }, { no[1] * dim * deep, no[2] * dim * deep, no[3] * dim * deep }
 	local c = s == "current" and Logic.Between(name, C.white, k - 1) or K.Lit(name, k)
-	row.title:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(row.title, c)
 	return Logic.StepTitle(r, K.Code(K.Lit(level, k)))
 end
 
@@ -38,6 +40,15 @@ local function lookRow(row)
 	row.light:SetColorTexture(c[1], c[2], c[3], row.picked and R.pick or R.hot)
 	for _, t in ipairs(row.edges) do
 		t:SetShown(row.picked)
+	end
+end
+
+-- Every row on show in the colours worn now.
+function ns.InkChain()
+	for _, row in ipairs(F.chainRows) do
+		if row.data and row:IsVisible() then
+			lookRow(row)
+		end
 	end
 end
 
@@ -109,13 +120,13 @@ local function twoLines(r, picked)
 	return r.state == "current" or picked or m == "all" or (m == "open" and r.state ~= "done")
 end
 
--- Row r's second line: what to do or where (chainLine); your step ready to turn in: that.
+-- Row r's second line: what to do, else where; your step ready to turn in: that.
 local function subText(r)
 	local q = r.state == "current" and ns.M and ns.M.byId[r.id]
 	if q and q.ready then
 		return "Ready to turn in", true
 	end
-	return Logic.StepLine(r, ns.Setting("chainLine"))
+	return Logic.ShortObjective(r.obj) or Logic.StepWhere(r)
 end
 
 -- Row r's height, and whether it has the second line.
@@ -145,7 +156,7 @@ function K.OldLine(row, q)
 	row.was = row.was or makeSub(row)
 	placeSub(row, row.was, L.wing.w - L.chainRow.x - L.chainRow.r)
 	row.was:SetText(q[1])
-	row.was:SetTextColor(q[3], q[4], q[5])
+	ns.InkRGB(row.was, q[3], q[4], q[5])
 	row.was:Show()
 	return row.was
 end
@@ -190,7 +201,7 @@ function K.FillRow(row, r, i, y, w, h, two, picked, pt)
 	if two then
 		local text, ready = subText(r)
 		local c = ready and C.done or r.state == "current" and C.rowSub or r.state == "done" and C.placeName.done or C.rowTitle.ahead
-		row.sub:SetTextColor(c[1], c[2], c[3])
+		ns.Ink(row.sub, c)
 		local most = w - R.x - R.r
 		placeSub(row, row.sub, most)
 		row.sub:SetText(text)

@@ -1,7 +1,7 @@
--- Clean Quest Log: the settings window's drawing helpers (round 66, docs/decisions/settings.md): flat fills, lines and words, placed
+-- Clean Quest Log: the settings' drawing helpers (rounds 66 and 82, docs/decisions/settings.md): fills, boxes, lines and words, placed
 -- by the approved picture's pixels (L.opt), and what a control reads and writes. What pointing does: OptionsRest.lua; the hand (a
--- press, the wheel, the keys, Undo): OptionsHand.lua; the controls: OptionsControls.lua, OptionsSlider.lua; a setting's row, a
--- group's name, a page's parts: OptionsRows.lua; the pages: OptionsPages.lua and the Page files; the window: OptionsWindow.lua.
+-- press, the wheel, the keys, Undo): OptionsHand.lua; the controls: OptionsControls.lua, OptionsSlider.lua; a setting's row and
+-- what else a page is made of: OptionsRows.lua; the pages: the Page files; the panel: OptionsTurn.lua, OptionsWindow.lua.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local O, OC, A = L.opt, C.opt, C.optA
@@ -108,15 +108,38 @@ function K.Round(t, owner, free)
 	end)
 end
 
+-- A box with round corners, r in the picture's pixels, its line 1 of them: on frame `on` (layer, sublevel). b.At(x, y, w, h) places it in
+-- `on`, b.Paint(ground, edge) colours it: each a colour, or two (its top's and its foot's).
+function K.Box(on, r, layer, sub)
+	local b = { ns.Round(on, layer or "BACKGROUND", sub or 0), ns.Round(on, layer or "BACKGROUND", (sub or 0) + 1) }
+	function b.At(x, y, w, h, flatL, flatR)
+		ns.PlaceRound(b[1], on, px(x), px(y), px(w), px(h), px(r), flatL, flatR)
+		ns.PlaceRound(b[2], on, px(x + 1), px(y + 1), px(w - 2), px(h - 2), px(r - 1), flatL, flatR)
+		ns.ShadeRound(b[1])
+		ns.ShadeRound(b[2])
+	end
+	function b.Paint(ground, edge, a)
+		for i, c in ipairs({ edge, ground }) do
+			local top, foot = type(c[1]) == "table" and c[1] or c, type(c[1]) == "table" and c[2] or c
+			ns.ShadeRound(b[i], function(k)
+				local r1, g1, b1 = ns.MixRGB(top, foot, k)
+				return r1, g1, b1, a or 1
+			end)
+		end
+	end
+	return b
+end
+
 -- Words `size` units high in c at alpha a, their left at x and their middle at y (no x: centred on their frame).
 function K.Text(parent, size, text, x, y, c, a)
 	local fs = ns.Text(parent, size)
 	c = c or WHITE
+	local down = ns.U(O.ink * size) -- its capitals' middle, not its line's
 	fs:SetTextColor(c[1], c[2], c[3], a or 1)
 	if x then
-		fs:SetPoint("LEFT", parent, "TOPLEFT", P(x), -P(y))
+		fs:SetPoint("LEFT", parent, "TOPLEFT", P(x), -P(y) - down)
 	else
-		fs:SetPoint("CENTER")
+		fs:SetPoint("CENTER", 0, -down)
 		fs:SetJustifyH("CENTER")
 	end
 	fs:SetText(text or "")
@@ -132,6 +155,51 @@ function K.WordsW(fs)
 	return fs:GetStringWidth() / P(1)
 end
 
+-- `text` in lines at most `w` wide, as even as they come ("\n": a new one there anyway).
+local measure
+local function fill(words, w)
+	local out, line = {}, nil
+	for _, word in ipairs(words) do
+		measure:SetText(line and line .. " " .. word or word)
+		if line and K.WordsW(measure) > w then
+			out[#out + 1], line = line, word
+		else
+			line = line and line .. " " .. word or word
+		end
+	end
+	out[#out + 1] = line
+	return out
+end
+
+function K.Wrap(parent, size, text, w)
+	measure = ns.Text(parent, size)
+	local out = {}
+	for part in (text .. "\n"):gmatch("(.-)\n") do
+		local words = {}
+		for word in part:gmatch("%S+") do
+			words[#words + 1] = word
+		end
+		local lines, least = fill(words, w), w
+		while #lines > 1 and least > w / 2 and #fill(words, least - 4) == #lines do
+			least = least - 4
+		end
+		for _, l in ipairs(fill(words, least)) do
+			out[#out + 1] = l
+		end
+	end
+	measure:Hide()
+	return out
+end
+
+-- Those under each other, `line` high each, the first from y; returns them and where they end.
+function K.Lines(parent, size, text, x, y, line, w, c)
+	local list = K.Wrap(parent, size, text, w)
+	for i, words in ipairs(list) do
+		list[i] = K.Text(parent, size, words, x, y + (i - 0.5) * line, c)
+	end
+	return list, y + #list * line
+end
+
 -- Every control on show, sent to where its setting is: gliding, but at once when it wasn't on show the last time.
 function K.Refresh()
 	for _, r in ipairs(K.controls) do
@@ -145,58 +213,39 @@ end
 ----------------------------------------
 -- A row, and what the pointer on it does
 ----------------------------------------
--- While the pointer is over frame r, or a part of it that passes it on (K.PassHover), the list shows `peek`, the row is lit
--- (r.hot) and the wheel and the keys are its only control's (r.only: OptionsHand.lua).
-function K.Peeks(r, peek)
+-- While the pointer is over frame r, or a part of it that passes it on (K.PassHover), all the setting doesn't change goes dark (light: what
+-- it does, OptionsDark.lua; nil: nothing goes dark), the log turns to what shows it (r.view), the row is lit (r.hot) and the wheel and the keys are its only control's (r.only:
+-- OptionsHand.lua).
+function K.Points(r, light)
 	function r.Enter()
-		K.Point("peek", peek)
-		K.Under(r.only)
-		if r.hot then
-			r.hot:Go(1)
+		K.Point("light", light)
+		if r.view then
+			K.Point("view", r.view)
 		end
+		K.Under(r.only)
+		r.hot:Go(1)
 	end
 	function r.Leave()
 		if not K.Over(r) then
-			K.Point("peek", nil)
+			K.Point("light", nil)
 			K.Under(nil)
-			if r.hot then
-				r.hot:Go(0)
-			end
+			r.hot:Go(0)
 		end
 	end
+	local lit = K.Fill(r, OC.gold, 1)
+	lit:SetAlpha(0)
+	r.hot = ns.Spring(0, function()
+		lit:SetAlpha(A.row * math.max(r.hot.x, r.base or 0)) -- (base: open, Swatches.lua)
+	end, 0.01, 1, r)
 	r:EnableMouse(true)
 	r:SetScript("OnEnter", r.Enter)
 	r:SetScript("OnLeave", r.Leave)
-end
-
--- Row r (w x h) lit from edge to edge while it is pointed at, `out` past its sides (r.hot, how much: draw() with it); the wheel over it
--- is its only control's.
-function K.Lights(r, w, h, out, draw)
-	local light = K.Put(K.Solid(r, "BACKGROUND", OC.accent, 1, 1), r, -out, 0, w + 2 * out, h)
-	light:SetAlpha(0)
-	r.hot = ns.Spring(0, function()
-		light:SetAlpha(A.row * r.hot.x)
-		if draw then
-			draw()
-		end
-	end, 0.01, 1, r)
 	r:EnableMouseWheel(true)
 	r:SetScript("OnMouseWheel", function(_, d)
 		if r.only then
 			K.Nudge(r.only, d)
 		end
 	end)
-end
-
--- A row of one of Edit mode's boxes, from y down it: its words and its controls are the caller's.
-function K.Row(box, peek, y, w, h, lit)
-	local r = K.Frame("Frame", box, 0, y, w, h)
-	r.h, r.w = h, w
-	K.Peeks(r, peek)
-	if lit then
-		K.Lights(r, w, h, -O.edge)
-	end
-	return r
 end
 
 -- A part of a row that takes the mouse itself: the row stays pointed at.
@@ -213,20 +262,21 @@ function K.Reach(b, left, right, top, foot)
 	b:SetHitRectInsets(-P(left), -P(right), -P(top), -P(foot))
 end
 
--- That for a control of r's whose box is x, y, w, h: over and under it all of a row's height, or a little past its own in a
--- section and on a page. A switch (wide) takes all of its row, or its part of r (r.area).
+-- That for a control of r's whose box is x, y, w, h: a little past its own over and under it; a switch (wide) takes all of its row.
 function K.ReachOver(b, r, x, y, w, h, wide)
-	local area = wide and r.area or r.hot and { 0, 0, r.w, r.h } or { x, y - O.reach, w, h + 2 * O.reach }
-	local across = wide or not r.hot
-	K.Reach(b, across and x - area[1] or 0, across and area[1] + area[3] - x - w or 0, y - area[2], area[2] + area[4] - y - h)
+	if wide then
+		K.Reach(b, x, r.w - x - w, y, r.h - y - h)
+	else
+		K.Reach(b, 0, 0, O.reach, O.reach)
+	end
 end
 
 function K.Over(b)
 	return b:IsMouseOver(unpack(b.reach or {}))
 end
 
--- A control that needs something first (spec.gate says no): faint, and a cover on it takes its clicks and says what
--- (spec.needs).
+-- A control that needs something first (spec.gate says no): a cover on it takes its clicks and makes it faint with the panel's own ground (a faint
+-- frame's parts would show through each other), and its row says what (row.Say).
 local function gate(r, spec)
 	local row, draw = r:GetParent(), r.Refresh -- (its Refresh takes `snap`: K.Refresh)
 	local cover = CreateFrame("Button", nil, row)
@@ -237,22 +287,19 @@ local function gate(r, spec)
 		local R1 = r.reach
 		cover:SetHitRectInsets(R1[3], -R1[4], -R1[1], R1[2])
 	end
-	if not row.Say then -- (a setting's row says it in place of its note: OptionsRows.lua)
-		cover:SetScript("OnEnter", function(self)
-			K.Tip(self, spec.label, spec.needs)
-		end)
-		cover:SetScript("OnLeave", K.Untip)
-	end
 	K.PassHover(row, cover)
 	r.cover = cover
+	local veil = cover:CreateTexture(nil, "ARTWORK")
+	veil:SetAllPoints(r)
+	local G, cut = OC.ground, O.cut
+	local over = row.deep < cut
+	local g1, g2, g3 = ns.MixRGB(G[over and 1 or 2], G[over and 2 or 3], over and row.deep / cut or (row.deep - cut) / (1 - cut))
+	veil:SetColorTexture(g1, g2, g3, 1 - (row.faint or A.dim))
 	function r:Refresh(snap)
 		draw(self, snap)
 		local ok = spec.gate() and true or false
-		self:SetAlpha(ok and 1 or A.dim)
-		if row.Say then
-			row.Say(ok and row.said or nil)
-		else
-			row.label:SetAlpha(ok and A.text or A.dim) -- (its own, as the names beside it)
+		if row.Say and not row.faint then -- (faint: all of its page is, and says why: K.Needs)
+			row.Say(ok)
 		end
 		cover:SetShown(not ok)
 	end
@@ -273,8 +320,7 @@ end
 
 ----------------------------------------
 -- What a control reads and writes: its spec, all that its setting's row says (Settings/Rows.lua), or one of its own. Besides what
--- a row has: field, the row's name; wide, a choice's widths; try(v): what trying one shows, when it is no field; also: more that is tried
--- with it, never kept.
+-- a row has: field, the row's name; try(v): what trying one shows, when it is no field.
 ----------------------------------------
 -- What a page or a box names: a setting ("scale"); one with something said another way there ({ "scale", label = "Size" }); or a control
 -- of its own ({ label, get, values ... }).
@@ -307,7 +353,7 @@ end
 function K.TryOf(spec, v)
 	if spec.try then
 		return spec.try(v)
-	elseif spec.click or spec.set then
+	elseif spec.click or spec.moves or spec.set then
 		return nil
 	end
 	return { values = fields(spec, v) }

@@ -190,7 +190,7 @@ end
 
 -- The list's plain stone, as bright as the list.
 local function stone(_, p)
-	ns.HeadArt.across(p[1], Logic.TileTint(L.tex.tile.coll, ns.SurfaceArt.Tones(), Logic.ListLight(ns.Setting("texListDark"))), 1, p[3], p[4])
+	ns.HeadArt.across(p[1], Logic.TileTint(L.tex.tile.coll, ns.SurfaceArt.Tones(), Logic.ListLight(ns.ListDark())), 1, p[3], p[4])
 end
 
 -- Its small painting `pic` (L.headPlace.at) on bed b (OpenZone.lua), w x h, `strong` percent: at the right end, the slice its other headings

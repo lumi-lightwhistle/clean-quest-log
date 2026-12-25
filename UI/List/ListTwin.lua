@@ -145,7 +145,7 @@ end
 local function set(f, v)
 	if f.now ~= v then
 		f.now = v
-		f:SetAlpha(v * (f.dim or 1)) -- (dim: KindLight.lua)
+		f:SetAlpha(v)
 	end
 end
 

@@ -99,7 +99,7 @@ local function fill(f, p, foot, no)
 	line(f, f.name, B.mid, B.title)
 	local c = person and C.note[p.kind or "not"] or C.mapLabel.line
 	f.side:SetText(person and p.note or p.count or "")
-	f.side:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(f.side, c)
 	local room = w - f.name:GetStringWidth() - B.gap
 	local under = f.side:GetStringWidth() > room -- a long name and a long note: the note on a line of its own
 	local y = B.mid + B.under -- the next line's middle
@@ -117,7 +117,7 @@ local function fill(f, p, foot, no)
 	line(f, f.foot, y, B.line, "CENTER")
 	f.foot:SetText(foot)
 	c = no and C.mapLabel.no or C.mapLabel.act
-	f.foot:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(f.foot, c)
 	f:SetSize(B.w, y + B.foot)
 	local wide, tall = WIDE, WIDE * B.ph / B.pw
 	shade:Draw(p.pts, wide, tall, k, person and B.person or B.goal)

@@ -109,7 +109,7 @@ local function enter(btn)
 	local row = btn.row
 	K.RowEnter(row, true)
 	local q = quest(btn)
-	if not q or K.Sampled() then
+	if not q or ns.ListSampled() then
 		return
 	end
 	if btn.isPoi then
@@ -136,7 +136,7 @@ end
 
 local function click(btn, button)
 	local row, q = btn.row, quest(btn)
-	if not q or K.Sampled() then
+	if not q or ns.ListSampled() then
 		return
 	end
 	if button == "RightButton" then

@@ -1,4 +1,4 @@
--- Clean Quest Log: the log lent to the settings window or Edit mode (docs/decisions/settings.md): they show in it what their settings change.
+-- Clean Quest Log: the log lent to the settings (docs/decisions/settings.md): they show in it what they change.
 -- The player's own view is put by meanwhile, whole and here alone, and comes back as it was; unless the player goes on from what is lent
 -- (a quest picked, Back): then that is theirs. Nothing lent is saved. What each page shows: UI/Options/OptionsShow.lua.
 local _, ns = ...
@@ -6,8 +6,8 @@ local _, ns = ...
 ----------------------------------------
 -- What is lent, and what is the player's own
 ----------------------------------------
--- { sel, page, want (its quest, whether its page shows, whether its chain is to), view (its name), example ("quest" or "chain", made up
--- (UI/Page/PageExample.lua): the quest selected stays the player's), sample (a made-up list, UI/List/ListSample.lua), out (the quest list
+-- { sel, page, want (its quest, whether its page shows, whether its chain is to), example (true: the made-up chain and its
+-- quest (Data/ExampleChain.lua); the quest selected stays the player's), sample (a made-up list, UI/List/ListSample.lua), out (the quest list
 -- is out, however the player left it) }
 local lent
 -- The player's, while one is lent: { sel, page, want, map (the one docked), panel (their chain's, while the example chain has one), left
@@ -33,17 +33,14 @@ end
 -- What an example has of its own in place of the player's: a list's place, a chain's panel, a page's scroll. From what `was` lent to what is.
 local function change(was, to, mine)
 	if (was.sample ~= nil) ~= (to.sample ~= nil) then
-		ns.PutListBy("sample", to.sample ~= nil, 0)
-	end
-	if to.example == "chain" and was.example ~= "chain" then
-		mine.panel = ns.TurnPanel()
-	elseif was.example == "chain" and to.example ~= "chain" then
-		ns.TurnPanel(mine.panel)
-		mine.panel = nil
+		ns.PutListBy(to.sample ~= nil)
 	end
 	if to.example and not was.example then
+		mine.panel = ns.TurnPanel()
 		mine.left = mine.page and ns.PageAsLeft() or nil
 	elseif was.example and not to.example then
+		ns.TurnPanel(mine.panel)
+		mine.panel = nil
 		ns.PageBack(to.page and mine.left or nil)
 		mine.left = nil
 	end
@@ -68,11 +65,11 @@ function ns.Lend(v)
 	ns.ShowSelected(to.sel)
 	change(was, to, mine)
 	ns.WantChain(to.want, true)
-	if was.example == "chain" and not to.example and to.page == mine.page then
+	if was.example and not to.example and to.page == mine.page then
 		ns.MapDock.Next(mine.map)
 	end
 	local other = sel ~= to.sel or was.example ~= to.example -- another quest, in the list and on the page
-	local same = not other and page == to.page and hidden == ns.ListHidden() and (not to.page or want == to.want)
+	local same = not other and page == to.page and hidden == ns.ListHidden() and want == to.want
 	ns.ShowView(to.page, same, other or was.sample ~= to.sample or nil)
 	if same and was.sample ~= to.sample then -- (else drawn with the view)
 		ns.DrawSample()

@@ -21,7 +21,7 @@ end
 ----------------------------------------
 local function hot(b, over)
 	local c = over and C.white or C.mapBack.ink
-	b.word:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(b.word, c)
 	b.arrow:SetVertexColor(c[1], c[2], c[3])
 	ns.ShadeRound(b.edge, flat(over and C.mapBack.btnHot or C.mapBack.btnLine))
 end

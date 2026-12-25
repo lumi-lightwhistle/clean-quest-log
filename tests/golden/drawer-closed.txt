@@ -59,7 +59,6 @@ F.chainBar/Texture28 layer=BACKGROUND:-8 size=330x28.889 points=TOPLEFT@^.TOPLEF
 F.drawer Frame parent=F.mmOver hidden level=3 strata=MEDIUM mouse size=236x465 points=TOPLEFT@F.window.TOPLEFT(467.1,-56.57)
 F.chainTabs/Button1/FontString2 layer=OVERLAY:0 points=CENTER@^.TOP(0,-13.693) text="Quest chain" font="Fonts\\FRIZQT__.TTF",12,"" color=0.608,0.592,0.561,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainTabs/Button1/Texture1 layer=BACKGROUND:7 size=-x1.111 points=BOTTOMLEFT@^.BOTTOMLEFT(0,0);BOTTOMRIGHT@^.BOTTOMRIGHT(0,0)
-F.chainTabs/Button2/FontString2 layer=OVERLAY:0 points=CENTER@^.TOP(0,-13.693) text="Rewards" font="Fonts\\FRIZQT__.TTF",12,"" color=0.608,0.592,0.561,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainTabs/Button2/Texture1 layer=BACKGROUND:7 size=-x1.111 points=BOTTOMLEFT@^.BOTTOMLEFT(0,0);BOTTOMRIGHT@^.BOTTOMRIGHT(0,0)
 F.drawerArea Frame parent=F.drawerBody level=5 strata=MEDIUM size=236x436.111 points=TOPLEFT@^.TOPLEFT(0,-28.889) SetClipsChildren(true)
 F.drawerContent Frame parent=F.drawerArea level=6 strata=MEDIUM size=236x1 points=TOPLEFT@^.TOPLEFT(0,0)

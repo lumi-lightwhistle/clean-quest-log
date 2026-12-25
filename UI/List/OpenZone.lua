@@ -87,7 +87,7 @@ end
 -- quests, on their ground.
 function K.ArtThroughout()
 	if L.zone.simple then
-		return not ns.Setting("openMaps")
+		return ns.Setting("openMapStrong") == 0
 	end
 	return ns.OpenStrong() == 0 and not ns.HeadPictures()
 end
@@ -222,7 +222,7 @@ end
 
 -- b under heading r, w x h; nothing where it already is so (a search lays the list out at every letter). last: no zone is under it.
 local function draw(b, r, w, h, last)
-	local m, strong, dark, list, on = b.m, ns.OpenStrong(r.zone), ns.Setting("texOpenDark"), ns.Setting("texListDark"), ns.Setting("texList")
+	local m, strong, dark, list, on = b.m, ns.OpenStrong(r.zone), ns.ZoneDark(), ns.ListDark(), ns.Setting("texList")
 	local simple, whole = L.zone.simple, K.ArtThroughout()
 	local file = strong == 0 and not simple and (not whole or Logic.OpenLight(dark) > Logic.ListLight(list)) and Logic.TEX_ART[on] or nil
 	local p = strong > 0 and b.CreateMaskTexture and ns.HeadPlace(r.zone) or nil

@@ -100,7 +100,7 @@ L.chainPlace = { h = px(34), mid = px(23), after = px(8), under = px(6), x = px(
 L.chainRow = { h = px(30), x = px(45), gap = px(6), mid = px(15), r = px(20), font = TY.body, foot = px(2),
 	sub = { font = TY.small, lh = px(21), y = px(23), more = px(2) },
 	hot = 0.1, lit = 1.35, pick = 0.13, pickA = 0.55, pickLine = px(1),
-	clear = px(10) }
+	clear = px(10), dim = { done = 0.74, ahead = 0.86 }, level = 0.8 }
 -- The bars beside the steps (UI/Drawer/Chain/ChainBar.lua), one a place, their middle at `x`, so that a bar's left edge is
 -- under the place's name's: each step's piece from `top` in its row to `foot` from its end, level with its words; the black of
 -- those to come `ahead` strong.

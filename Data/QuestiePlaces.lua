@@ -361,7 +361,7 @@ local function pins()
 	return mapIcons or nil
 end
 
--- Questie loaded and its icons dimmable (the setting's row greyed without: UI/Options/OptionsPages.lua).
+-- Questie loaded and its icons dimmable (the setting's row greyed without: Settings/Rows.lua).
 function Q.CanDim()
 	return pins() ~= nil
 end

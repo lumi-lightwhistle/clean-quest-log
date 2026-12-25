@@ -75,7 +75,7 @@ end
 -- A font string in colour c, returned; `lite`: light writing on the pinned rewards' plate (PagePlate.lua), with the
 -- game's dark shadow under it (on the parchment, none: its shadow is touched only when that changes).
 function K.Ink(fs, lite, c)
-	fs:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(fs, c)
 	if (fs.lite or false) ~= (lite or false) then
 		fs.lite = lite or false
 		fs:SetShadowOffset(lite and 1 or 0, lite and -1 or 0)

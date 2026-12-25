@@ -22,7 +22,7 @@ Sources:
   and squared into tools/art-src/count_disc.png; the pinned-rewards round, 14 Dec 2026).
 - SurfGlow and SurfEdge (the smooth panels' light and side shade), ButtonFace, ButtonRim, GlyphClose and GlyphMax
   (the buttons in a look's own colours) are computed here (round 44, docs/decisions/colours.md), as is TitleDown.
-- RedUp and RedDown (the title bar's buttons, docs/decisions/edit-mode.md) are the game's red button cut square: atlases
+- RedUp and RedDown (the title bar's buttons, docs/decisions/header.md) are the game's red button cut square: atlases
   128-RedButton-Left and -Right (-c60; -Pressed), the first 88 px of the one, the last 20 of the other, 108 high, and 7 px of
   their shadow round them, at 68 px: twice the 30 px button and its shadow (the game's file has no smaller copies: drawn
   straight from it, it is grainy).
@@ -732,7 +732,7 @@ def here_lit(part, n=64):
 
 
 def title_down(n=64):
-    """The dark over a pressed button of the title bar in a look that colours its buttons (docs/decisions/edit-mode.md), 30 px with
+    """The dark over a pressed button of the title bar in a look that colours its buttons (docs/decisions/header.md), 30 px with
     9 px corners: black, more under its top, a little light inside its foot, 2 px in."""
     x, y = ss_grid(30.0, 30.0, n, n)
     x, y = x - 15.0, y - 15.0

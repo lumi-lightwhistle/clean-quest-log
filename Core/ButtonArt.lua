@@ -124,7 +124,7 @@ local function redLook(b)
 		b.slices[i]:SetAlpha(own and 0 or 1)
 	end
 	local c = not b.active and C.grey or (b.over and C.white or C.btnWord)
-	b.label:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(b.label, c)
 	b.label:ClearAllPoints()
 	b.label:SetPoint("CENTER", b, "CENTER", 0, -ns.U((b.drop or 0) + ((b.down and b.active) and 1 or 0)))
 	b.hl:SetShown(b.active and b.over and not own or false)

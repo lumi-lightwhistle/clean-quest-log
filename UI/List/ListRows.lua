@@ -48,21 +48,21 @@ ns.CutName = cutName -- (the chain header's next step: UI/Page/PageChain.lua)
 -- card a little, C.hereBright: round 53): the title and its tag, and the level, a little fainter unless its colour is its own
 -- (ns.QuestInk).
 local function titleRGB(row, q, v)
-	local r, g, b, level = ns.QuestInk(q)
-	local k = row.mine and max(1, min(C.hereBright, 1 / max(r, g, b, 0.01))) or 1
+	local r, g, b, level, k = ns.QuestInk(q)
+	k = row.mine and k or 1
 	k = k + (C.lightBright - k) * (v or 0)
 	local function lit(v)
 		return min(1, v * k)
 	end
-	row.title:SetTextColor(lit(r), lit(g), lit(b))
-	row.tag:SetTextColor(lit(r), lit(g), lit(b))
-	row.level:SetTextColor(lit(level[1]), lit(level[2]), lit(level[3]), level[4])
+	ns.InkRGB(row.title, lit(r), lit(g), lit(b))
+	ns.InkRGB(row.tag, lit(r), lit(g), lit(b))
+	ns.InkRGB(row.level, lit(level[1]), lit(level[2]), lit(level[3]), level[4])
 end
 
 -- A zone's name: gold for yours (UI/List/ListHere.lua; the setting zoneHigh), white under the pointer (`v` of its light, 0 to 1; true: all).
 local function zoneRGB(row, r, v)
 	local c = Logic.Between(r.here and ns.Setting("zoneHigh") and C.hereName or C.zone, C.white, v == true and 1 or v or 0)
-	row.name:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(row.name, c)
 end
 
 local function makeRow(area)
@@ -200,7 +200,7 @@ end
 -- The right text (ice when ready, else the right colour); returns its width in units.
 local function inkRight(row, ready)
 	local c = ready and C.ice or C.right
-	row.right:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(row.right, c)
 end
 
 local function fillRight(row, q)
@@ -312,7 +312,6 @@ local function fillQuest(row, q, rowW, mine)
 	local isSel = q.id == ns.S.sel
 	local isF = ns.FocusedQuest() == q.id
 	local pt = ns.Party.ListEntry(q.id)
-	K.DimRow(row, q)
 	mine = mine or K.OpenDrawn(q.zone) -- on an opened zone's drawing (OpenZone.lua) as on your card
 	if memoSame(row, QUEST_MEMO, q, isSel, chainOn, rowW, isF, pt and pt.key or false, mine) then
 		return
@@ -332,7 +331,6 @@ local ZONE_MEMO = { "zone", "open", "count", "w", "here" }
 
 -- Your zone's heading (r.here, round 41: UI/List/ListHere.lua) has its name gold; with no quests (r.empty) no count.
 local function fillZone(row, r)
-	K.DimRow(row, nil)
 	local here = r.here and (ns.Setting("zoneHigh") and "high" or true) or false
 	if memoSame(row, ZONE_MEMO, r.zone, r.open, r.count or -1, row.w or 0, here) then -- row.w: its width in units (ns.DrawRows)
 		return
@@ -341,6 +339,16 @@ local function fillZone(row, r)
 	row.name:SetText(r.zone)
 	zoneRGB(row, r)
 	row.count:SetText(r.count and tostring(r.count) or "")
+end
+
+-- Every row made, your zone's held ones first (they lie over the others): fn(row).
+function K.EachRow(fn)
+	for _, row in ipairs(ns.F.listHeld and ns.F.listHeld.rows or {}) do
+		fn(row)
+	end
+	for _, row in ipairs(ns.F.rows) do
+		fn(row)
+	end
 end
 
 function ns.InkList()

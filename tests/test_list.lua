@@ -716,10 +716,10 @@ T.test("hover: a redraw under a still pointer keeps the hover and its title", fu
 	WOW.mouseOver[row] = true
 	WOW.RunScript(row, "OnEnter")
 	WOW.Advance(0.3)
-	local r1, g1, b1 = row.title:GetTextColor()
+	local lit = { row.title:GetTextColor() }
 	ns.RenderList()
 	T.ok(row.hover:IsShown(), "the tint stays")
-	T.same({ row.title:GetTextColor() }, { r1, g1, b1 }, "the title stays lit")
+	T.same({ row.title:GetTextColor() }, lit, "the title stays lit")
 	-- the hovered quest leaves the log: the quest now in that row takes the hover
 	WOW.RemoveQuest(id)
 	WOW.RunTimers()

@@ -75,11 +75,6 @@ function Logic.StepWhere(r)
 	return a or b or ""
 end
 
--- The step line under a step's title: mode "where", else what to do.
-function Logic.StepLine(r, mode)
-	return mode ~= "where" and Logic.ShortObjective(r.obj) or Logic.StepWhere(r)
-end
-
 ----------------------------------------
 -- The steps by place
 ----------------------------------------

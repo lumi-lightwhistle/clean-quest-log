@@ -30,6 +30,12 @@ local function rgb(fs)
 	return { r, g, b }
 end
 
+-- What a step's name wears: its quest's own colour as much of it as the state leaves; kind: ready, else a level 60 one.
+local function worn(ns, state, kind)
+	local c, k = kind and ns.KindsNow()[kind][2] or { ns.QuestRGB(60) }, ({ done = 0.74, ahead = 0.86 })[state] or 1
+	return { c[1] * k, c[2] * k, c[3] * k }
+end
+
 local function sameRGB(got, want, what)
 	for i = 1, 3 do
 		T.near(got[i], want[i], 1e-6, what)
@@ -106,9 +112,12 @@ T.test("the panel as drawn in the approved picture: Quest chain | Rewards, place
 		T.eq((row.title:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), w[3])
 		T.eq(row.sub:IsShown(), w[4] == true, "row " .. k .. ": a second line until it is done")
 		T.near(px(ns, row.title).x, 45, 0.01)
-		sameRGB(rgb(row.title), C.rowTitle[k < 3 and "done" or k == 3 and "current" or "ahead"], "row " .. k .. "'s title")
-		T.eq(row.title:GetText():sub(1, 10), ns.DrawerKit.Code(C.rowLevel[k < 3 and "done" or k == 3 and "current" or "ahead"]),
-			"its level quieter")
+		local ink = worn(ns, k < 3 and "done" or k == 3 and "current" or "ahead", k == 3 and "ready" or nil)
+		sameRGB(rgb(row.title), ink, "row " .. k .. "'s title: as the quest is in the list, a finished one darker, a later one a little")
+		for i, v in ipairs(ink) do
+			ink[i] = v * 0.8
+		end
+		T.eq(row.title:GetText():sub(1, 10), ns.DrawerKit.Code(ink), "its level quieter")
 		local _, size = row.title:GetFont()
 		T.eq(size, ns.Type.body, "every step a size over its second line, yours too (the user, 23 Dec 2026: \"A\")")
 		T.eq(select(2, row.sub:GetFont()), ns.Type.small)
@@ -116,11 +125,12 @@ T.test("the panel as drawn in the approved picture: Quest chain | Rewards, place
 	T.eq(list[3].sub:GetText(), "Ready to turn in", "your step, its goals met")
 	sameRGB(rgb(list[3].sub), C.done, "in the turn-in green")
 	T.near(px(ns, F.drawer).h, 407 + 53 + 10 + 60, 0.1, "the panel as tall as its content, with its foot")
-	sameRGB(rgb(list[3].title), C.chainYou, "yours in the gold of its piece of the line")
-	sameRGB(rgb(heads[2].name), C.chainYou, "and so is its place's name")
+	sameRGB(rgb(heads[2].name), C.chainYou, "your step's place in the gold of its piece of the line")
 end)
--- your step's name white again, with no light behind it
-T.catches('current = hex("ffd128")', "current = { 1, 1, 1 }")
+-- a finished step as bright as one to do
+T.catches("dim = { done = 0.74, ahead", "dim = { ahead")
+-- your step, its goals met, not green as in the list
+T.catches('s == "current" and ns.M and ns.M.byId[r.id] or r)', "r)")
 -- more air under a place's name than over it
 T.catches("mid = px(23), after", "mid = px(17), after")
 -- the steps' names as small as what is under them
@@ -179,24 +189,24 @@ T.test("one light under the pointer, edge to edge, gone with it; the step on the
 		T.eq(look(row), "- 0", "row " .. k .. " at rest")
 	end
 	local paler = {} -- yours: a gold as bright as it goes, towards white
-	for i, v in ipairs(C.rowTitle.current) do
+	for i, v in ipairs(worn(ns, "current", "ready")) do
 		paler[i] = v + (1 - v) * (R.lit - 1)
 	end
 	for _, k in ipairs({ 1, 3, 4 }) do -- yours too
 		WOW.RunScript(list[k], "OnEnter")
 		T.eq(look(list[k]), R.hot .. " 0", "row " .. k .. " under the pointer")
 		T.near(px(ns, list[k].light).w, px(ns, list[k]).w, 0.01, "all of it")
-		sameRGB(rgb(list[k].title), k == 3 and paler or lit(C.rowTitle[k == 1 and "done" or "ahead"]), "its words light up")
+		sameRGB(rgb(list[k].title), k == 3 and paler or lit(worn(ns, k == 1 and "done" or "ahead")), "its words light up")
 		WOW.RunScript(list[k], "OnLeave")
 		T.eq(look(list[k]), "- 0")
-		sameRGB(rgb(list[k].title), C.rowTitle[k == 1 and "done" or k == 3 and "current" or "ahead"], "and go back")
+		sameRGB(rgb(list[k].title), worn(ns, k == 1 and "done" or k == 3 and "current" or "ahead", k == 3 and "ready" or nil), "and go back")
 	end
 	list[5]:Click()
 	WOW.Advance(1)
 	list = rows(ns)
 	T.eq(look(list[5]), R.pick .. " 2", "the step on the page")
 	T.eq(look(list[3]), "- 0", "yours as it is: the line marks it")
-	sameRGB(rgb(list[5].title), lit(C.rowTitle.ahead), "the picked title")
+	sameRGB(rgb(list[5].title), lit(worn(ns, "ahead")), "the picked title")
 	list[5]:Click()
 	T.eq(look(rows(ns)[5]), "- 0", "let go")
 end)
@@ -775,11 +785,10 @@ T.catches('.. ":" .. table.concat(names, ",") ', "")
 -- a step's title runs under the party's count
 T.catches("w - R.x - R.r - room", "w - R.x - R.r")
 
-T.test("which rows have the second line, and what it says (the settings Steps with details and Step details)", function()
+T.test("which rows have the second line (the setting Show what to do), and what it says: what to do, else where", function()
 	local ns = open(6184, {})
 	local chain = ns.F.drawerChain
 	T.eq(ns.Setting("chainRows"), "mine", "yours and the picked one by default")
-	T.eq(ns.Setting("chainLine"), "todo", "what to do by default")
 	local function lines()
 		local out = {}
 		for k, row in ipairs(rows(ns)) do
@@ -795,16 +804,19 @@ T.test("which rows have the second line, and what it says (the settings Steps wi
 	ns.KeepSettings({ chainRows = "open" })
 	T.eq(ns.db.chainRows, "open")
 	T.eq(lines(), "1d 1d 2c 2n 2f 2f", "not completed: yours and every step after it")
-	T.eq(rows(ns)[4].sub:GetText(), ns.Logic.StepLine(chain.rows[4], "todo"))
+	T.eq(rows(ns)[4].sub:GetText(), ns.Logic.ShortObjective(chain.rows[4].obj), "what to do")
 	ns.KeepSettings({ chainRows = "all" })
 	T.eq(lines(), "2d 2d 2c 2n 2f 2f", "every step")
-	ns.KeepSettings({ chainLine = "where" })
-	T.eq(ns.db.chainLine, "where")
-	T.eq(rows(ns)[4].sub:GetText(), "Western Plaguelands", "where")
-	ns.db.chainRows, ns.db.chainLine = 7, 7
+	chain.rows[4].obj = nil
+	ns.F.chainRowsKey = nil
+	ns.RenderChainPanel()
+	T.eq(rows(ns)[4].sub:GetText(), "Western Plaguelands", "nothing known of what to do: where")
+	ns.db.chainRows = 7
 	ns.LoadSettings()
-	T.eq(ns.Setting("chainRows") .. " " .. ns.Setting("chainLine"), "mine todo", "a bad save: the defaults")
+	T.eq(ns.Setting("chainRows"), "mine", "a bad save: as it comes")
 end)
+-- a step with nothing known of what to do has an empty line under it
+T.catches("return Logic.ShortObjective(r.obj) or Logic.StepWhere(r)", "return Logic.ShortObjective(r.obj)")
 
 T.test("what to do is one line however long, cut short: yours and the picked one's too (round 59); the page has it whole", function()
 	local ns = open(6184, {})
@@ -963,7 +975,6 @@ T.test("Logic.ShortObjective: the first sentence, up to 'and bring ...', without
 	T.eq(Lg.ShortObjective(nil), nil)
 	T.eq(Lg.StepWhere({ start = { zone = "Teldrassil" }, ["end"] = { zone = "Darnassus" } }), "Teldrassil to Darnassus")
 	T.eq(Lg.StepWhere({ zone = "Teldrassil", ["end"] = { zone = "Teldrassil" } }), "Teldrassil")
-	T.eq(Lg.StepLine({ zone = "Duskwood" }, "todo"), "Duskwood", "no objective text: where")
 end)
 
 T.test("the selected quest leaving the log while a step is picked lets the pick go", function()

@@ -1,69 +1,44 @@
--- Clean Quest Log: the settings window (the cog, or /cql options; docs/decisions/settings.md): it opens over the map, exactly, so the
--- list or the quest beside it shows each change. The pages' names stand along its top, Undo and Done beside them; what the page
--- says of itself and Reset all settings along its foot. For what is about the map or the chain it is only as high as its settings,
--- so that is in sight over it (24 Dec 2026). Made on first use, each page on its first visit; a frame of UIParent's at the log's scale
--- and strata, over the docked map (ns.Stack), shut with the log: one Esc shuts both.
+-- Clean Quest Log: the settings (the cog, or /cql options; round 82, 25 Dec 2026, docs/decisions/settings.md): they open over the map, so the quest
+-- chain, the list or the quest beside them shows each change. The pages stand in a menu on the left, in four groups; under the page
+-- Undo, Reset and Done. Made on first use, each page on its first visit; a frame of UIParent's at the log's scale and strata, over the
+-- docked map (ns.Stack), shut with the log: one Esc shuts both.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local F = ns.F
 local O, OC, A = L.opt, C.opt, C.optA
 local K = ns.Opt
 local P = K.P
-local WHITE = C.white
 
 local W = K.Win -- its parts, and how they move: OptionsTurn.lua
 local panel
-local current = 1 -- the page it opens on: the one it was left on
 
 ----------------------------------------
 -- Showing a page
 ----------------------------------------
--- What is on show has the height it needs, and the log beside it shows what it is about.
-function W.Settle(snap)
-	local h = W.Says("high") or O.h
-	W.High(h, snap)
-	ns.MapChainRoom(h < O.h and h or 0)
-	K.ShowLog(W.Says("shows"))
+local function showPage(i, snap)
+	K.Rest()
+	W.Ask(false)
+	W.Turn(i, snap)
+	K.ShowLog()
 	K.Refresh()
 end
 
-local function showPage(i, snap)
-	K.Rest()
-	K.Untip()
-	current = i
-	W.body.box.Open(i, snap)
-	W.Mark(i, snap)
-	W.Settle(snap)
-end
-
 ----------------------------------------
--- The bar: the pages' names
+-- The menu
 ----------------------------------------
-local function line(parent, x, y, w, c)
-	return K.Put(K.Solid(parent, "BORDER", c), parent, x, y, w, O.edge)
-end
-
--- Bronze to teal: the line under the bar; returns its far part.
-local function rule(parent, x, y, w)
-	line(parent, x, y, w * 0.35, OC.line)
-	local t = parent:CreateTexture(nil, "BORDER")
-	K.Fade(t, "HORIZONTAL", OC.line, 1, 1, OC.teal)
-	return K.Put(t, parent, x + w * 0.35, y, w * 0.65, O.edge)
-end
-K.Rule, K.Line = rule, line -- Edit mode's boxes too (UI/Edit/EditBox.lua)
-
--- Page i's: its words, a light under the pointer from its foot up.
-local function nameButton(i, x)
-	local B, h = O.bar, O.bar.h - O.edge
-	local b = K.Frame("Button", W.bar, x, 0, 10, h)
-	b.over = b:CreateTexture(nil, "BACKGROUND", nil, 1)
-	b.over:SetAllPoints()
-	b.label = K.Text(b, O.font.strip, ns.OPTION_PAGES[i].name, B.pad, h / 2, WHITE, A.nav)
-	b.x, b.w = x, math.ceil(K.WordsW(b.label)) + 2 * B.pad
-	K.Put(b, W.bar, x, 0, b.w, h)
-	b.hot = K.Hot(b, W.DrawNames)
+-- Page i's name at y: a light under the pointer.
+local function nameButton(i, y)
+	local N = O.nav
+	local b = K.Frame("Button", W.nav, 0, y, N.w, N.row)
+	b.y, b.label = y, K.Text(b, O.font.nav, ns.OPTION_PAGES[i].name, N.x, N.row / 2, OC.page)
+	local light = K.Fill(b, OC.gold, 1)
+	light:SetAlpha(0)
+	b.hot = K.Hot(b, function()
+		light:SetAlpha(A.navHot * b.hot.x)
+		W.DrawNames()
+	end)
 	local function go()
-		if current ~= i then
+		if W.current ~= i then
 			showPage(i)
 		end
 	end
@@ -71,83 +46,110 @@ local function nameButton(i, x)
 	return b
 end
 
--- What lies on the name of the page on show, and glides to the next: its light, and a mark along its foot.
-local function glide()
-	local B = O.bar
-	local m = K.Frame("Frame", W.bar, 0, 0, 1, B.h - O.edge)
-	local light = K.Free(m:CreateTexture(nil, "BACKGROUND"))
+local function buildNav()
+	local N = O.nav
+	W.nav = K.Frame("Frame", W.inner, 0, 0, N.w, O.h)
+	K.Fill(W.nav, K.BLACK, A.side)
+	local mark = K.Frame("Frame", W.nav, 0, 0, N.w, N.row)
+	local light = mark:CreateTexture(nil, "BACKGROUND")
 	light:SetAllPoints()
-	K.Fade(light, "VERTICAL", OC.accent, A.navOn, 0)
-	local mark = K.Free(K.Solid(m, "ARTWORK", OC.accent))
-	mark:SetPoint("BOTTOMLEFT", P(B.mark), 0)
-	mark:SetPoint("BOTTOMRIGHT", -P(B.mark), 0)
-	mark:SetHeight(P(B.line))
-	return m
-end
-
--- A strip as wide as the window is, along its top or its foot: h high, darker.
-local function strip(foot, h)
-	local f = CreateFrame("Frame", nil, W.inner)
-	local at = foot and "BOTTOM" or "TOP"
-	f:SetPoint(at .. "LEFT")
-	f:SetPoint(at .. "RIGHT")
-	f:SetHeight(P(h))
-	K.Fill(f, OC.side, 1)
-	return f
-end
-
-local function buildBar()
-	local B = O.bar
-	W.bar = strip(false, B.h)
-	rule(W.bar, 0, B.h - O.edge, O.w):SetPoint("TOPRIGHT", W.bar, "TOPRIGHT", 0, -P(B.h - O.edge)) -- on, where the settings are wider
-	W.mark = glide()
-	local x = O.edge
-	for i in ipairs(ns.OPTION_PAGES) do
-		W.names[i] = nameButton(i, x)
-		x = x + W.names[i].w
+	K.Fade(light, "HORIZONTAL", OC.gold, A.navOn[1], A.navOn[2])
+	K.Put(K.Solid(mark, "ARTWORK", OC.gold), mark, N.bar[1], 0, N.bar[2], N.row)
+	W.mark = mark
+	local y = N.y
+	for i, d in ipairs(ns.OPTION_PAGES) do
+		if d.group then
+			y = y + (i > 1 and N.apart or 0)
+			K.Text(W.nav, O.font.group, d.group, N.x, y + N.head / 2, OC.dim)
+			y = y + N.head + N.gap
+		end
+		W.names[i] = nameButton(i, y)
+		y = y + N.row
 	end
 	panel.nav = W.names
-	panel.done = K.Button(W.bar, "Done", B.done[1], B.y, B.done[2], B.btnH, true, O.font.done, 1, W.Go)
-	local undo = K.Button(W.bar, "Undo", B.undo[1], B.y, B.undo[2], B.btnH, false, O.font.back, A.mid, K.Undo)
-	undo.See(false, true)
-	panel.undo = undo
-	K.Live(W.bar, "Undo", function(snap) -- drawn while the button isn't there
-		undo.See(K.CanUndo(), snap)
-	end)
 end
 
 ----------------------------------------
--- The foot: Reset all settings, which asks first
+-- The foot: Undo, Reset, which asks what first, and Done
 ----------------------------------------
+local function reset(page)
+	K.Change({}, function()
+		K.Kept()
+		ns.ResetSettings(page)
+	end)
+	W.Ask(false)
+	K.Refresh()
+end
+
 local function buildFoot()
-	local B = O.foot
-	W.foot = strip(true, B.h)
-	local top = K.Solid(W.foot, "BORDER", OC.footLine)
-	top:SetPoint("TOPLEFT")
-	top:SetPoint("TOPRIGHT")
-	top:SetHeight(P(O.edge))
-	local words = CreateFrame("Frame", nil, W.foot) -- what the pages say (K.Stack)
-	words:SetAllPoints()
-	panel.reset = K.Button(W.foot, "Reset all settings", B.reset[1], B.mid - B.btnH / 2, B.reset[2], B.btnH, false, O.font.back, A.reset)
-	K.Resets(panel.reset, "Reset all settings", ns.ResetSettings, true)
-	return words
+	local B, w = O.foot, O.w - O.nav.w
+	local foot = K.Frame("Frame", W.inner, O.nav.w, O.h - B.h, w, B.h)
+	K.Put(K.Solid(foot, "BORDER", OC.line), foot, 0, 0, w, 1)
+	local mid = B.h / 2 + 0.5
+	local usual, ask = CreateFrame("Frame", nil, foot), CreateFrame("Frame", nil, foot)
+	usual:SetAllPoints()
+	ask:SetAllPoints()
+	local undo = K.Word(usual, O.font.foot, "Undo", B.x, mid, B.h, false, K.Undo)
+	local again = K.Word(usual, O.font.foot, "Reset", B.x + undo.w + B.gap, mid, B.h, false, function()
+		W.Ask(true)
+	end)
+	local D = B.done
+	local done = ns.RedButton(usual, ns.Px(D[1]), ns.Px(D[2]), "Done", O.font.done)
+	K.Put(done, usual, w - B.r - D[1], mid - D[2] / 2, D[1], D[2])
+	done:SetScript("OnClick", W.Go)
+	local Q = B.ask
+	local what = K.Text(ask, O.font.foot, "Reset what?", B.x, mid, OC.name)
+	local x = B.x + math.ceil(K.WordsW(what)) + Q.after
+	local this = K.Small(ask, "This page", x, mid, function()
+		reset(ns.OPTION_PAGES[W.current])
+	end)
+	local all = K.Small(ask, "Everything", x + this.w + Q.between, mid, function()
+		reset(nil)
+	end)
+	local no = K.Word(ask, O.font.foot, "Cancel", w - B.r, mid, B.h, false, function()
+		W.Ask(false)
+	end, true)
+	local asks -- the one is gone before the other comes
+	asks = ns.Spring(0, function()
+		for f, a in pairs({ [usual] = 1 - 2 * asks.x, [ask] = 2 * asks.x - 1 }) do
+			f:SetShown(a > 0)
+			f:SetAlpha(ns.Clamp(a, 0, 1))
+		end
+	end, 0.01, 1, foot)
+	function W.Ask(on)
+		asks:Go(on and 1 or 0)
+		asks.draw()
+	end
+	W.Ask(false)
+	panel.undo, panel.reset, panel.done, panel.ask, panel.this, panel.all, panel.no = undo, again, done, ask, this, all, no
+	K.Live(foot, "Foot", function()
+		undo.Can(K.CanUndo())
+		again.Can(ns.Differs())
+		all.Can(ns.Differs())
+		this.Can(ns.Differs(ns.OPTION_PAGES[W.current]))
+	end)
 end
 
 ----------------------------------------
 -- Making it, opening and shutting
 ----------------------------------------
--- The window's ground: its shadow, its fill and its edge.
-function K.Ground(f, h)
-	local shade = ns.Round(f, "BACKGROUND", -8, "CardShade", 27 / 64)
-	ns.ShadeRound(shade, function()
-		return 0, 0, 0, A.shadow
-	end)
-	ns.HangRound(shade, ns.Px(h or O.shadow), ns.Px(1.5 * (h or O.shadow)))
-	K.Fill(f, OC.window, 1, "BACKGROUND", -7)
-	local over = CreateFrame("Frame", nil, f) -- its edge, over all that is in it
+-- The settings' ground, darker from its top down; the line and the shadow by the chain (placed: OptionsTurn.lua).
+local function ground(box)
+	local G, cut = OC.ground, O.cut
+	for i = 1, 2 do
+		local t = box:CreateTexture(nil, "BACKGROUND", nil, -7)
+		K.Fade(t, "VERTICAL", G[i + 1], 1, 1, G[i])
+		t:SetPoint("TOPLEFT", 0, -(i - 1) * cut * P(O.h))
+		t:SetPoint("RIGHT")
+		t:SetHeight((i == 1 and cut or 1 - cut) * P(O.h))
+	end
+	local over = CreateFrame("Frame", nil, box)
 	over:SetAllPoints()
 	over.raise = 40
-	K.Edge(over, OC.edge, 1, nil, nil, "OVERLAY")
+	W.line = K.Solid(over, "OVERLAY", OC.edge)
+	W.line:SetWidth(P(O.edge))
+	W.shade = box:CreateTexture(nil, "BACKGROUND", nil, -8)
+	W.shade:SetWidth(P(O.shadow))
 end
 
 -- It shuts: what went with it goes, once.
@@ -156,10 +158,9 @@ function W.Left()
 	if open then
 		open = nil
 		F.cog.Light(false)
+		F.listToggle:Show()
 		K.Rest()
-		K.Untip()
-		ns.MapChainRoom(0)
-		K.ShowLog(nil) -- the log as the player left it
+		K.ShowLog(true) -- the log as the player left it
 	end
 end
 
@@ -167,11 +168,13 @@ local function hookShowHide(f)
 	panel:SetScript("OnShow", function()
 		open = true
 		F.cog.Light(true)
-		ns.EndEdit() -- one of the two at a time (UI/Edit/EditMode.lua)
+		F.listToggle:Hide() -- "Hide quest list": the settings need the list, and their "Show" bar lies over it
 		panel:SetScale(f:GetScale())
 		K.CheckUndo()
+		K.ShowExamples()
 		W.Come()
-		showPage(current, true)
+		showPage(W.current, true)
+		ns.PlaceOptions()
 		ns.Stack(true)
 	end)
 	panel:SetScript("OnHide", W.Shut)
@@ -188,23 +191,30 @@ local function create()
 	panel:SetToplevel(true)
 	panel:SetFrameStrata(f:GetFrameStrata())
 	panel:SetScale(f:GetScale())
-	panel:EnableMouse(true) -- the map under it takes no click or wheel
-	panel:EnableMouseWheel(true)
-	panel:SetScript("OnMouseWheel", function() end)
+	panel:SetAllPoints(f)
 	panel:Hide()
-	K.Ground(panel)
-	W.inner = CreateFrame("Frame", nil, panel)
+	W.beside = CreateFrame("Frame", nil, panel)
+	W.beside:SetAllPoints()
+	W.show = K.ShowBar(W.beside)
+	W.show.raise = 10
+	W.box = CreateFrame("Frame", nil, panel)
+	W.box.raise = 40
+	W.box:EnableMouse(true) -- the map under it takes no click or wheel
+	W.box:EnableMouseWheel(true)
+	W.box:SetScript("OnMouseWheel", function() end)
+	ground(W.box)
+	W.inner = CreateFrame("Frame", nil, W.box)
 	W.inner:SetAllPoints()
 	W.Arm()
-	W.body = K.Frame("Frame", W.inner, O.x, O.bar.h, O.wide, 1)
-	buildBar()
-	W.body.foot = buildFoot()
-	K.Stack(W.body, ns.OPTION_PAGES)
+	W.body = K.Frame("Frame", W.inner, O.page.x, O.page.y, O.page.w, 1)
+	buildNav()
+	buildFoot()
+	panel.show, panel.box = W.show, W.box
 	hookShowHide(f)
 	ns.SetTreeLevel(panel, f:GetFrameLevel() + 12)
 end
 
--- The cog's click: opens the window over the map, or shuts it.
+-- The cog's click: opens the settings over the map, or shuts them.
 function ns.ToggleOptions()
 	if not (ns.db and ns.frame) then
 		return false
@@ -214,7 +224,7 @@ function ns.ToggleOptions()
 	end
 	if open then
 		W.Go()
-	elseif panel:IsShown() then -- on its way out: here again
+	elseif panel:IsShown() then -- on their way out: here again
 		panel:GetScript("OnShow")(panel)
 	else
 		panel:Show()
@@ -222,29 +232,21 @@ function ns.ToggleOptions()
 	return true
 end
 
--- The settings open at the page of that name, at its part of that number (nil: the one it was left on), at that kind of quest or step
--- there: Edit mode's "More settings".
-function ns.OpenOptions(name, part, kind)
-	for i, p in ipairs(ns.OPTION_PAGES) do
-		current = p.name == name and i or current
+-- The settings open at the page of that name (nil: the one they were left on).
+function ns.OpenOptions(name)
+	local to = W.current
+	for i, d in ipairs(ns.OPTION_PAGES) do
+		to = d.name == name and i or to
 	end
-	if not open then
-		ns.ToggleOptions()
+	if open then
+		showPage(to)
 	else
-		showPage(current)
-	end
-	local page = W.body.box.leaves[current]
-	if part and page.Part then
-		page.Part(part, true)
-		local at = page.box.leaves[part].At
-		if at then
-			at(kind) -- (PageNames.lua, PageSteps.lua)
-		end
-		W.Settle(true)
+		W.current = to
+		ns.ToggleOptions()
 	end
 end
 
--- Redraws every control (after a change made elsewhere: the header's buttons, a reset).
+-- Redraws every control (after a change made elsewhere: the header's buttons).
 function ns.RefreshOptions()
 	if panel and panel:IsShown() then
 		K.Refresh()

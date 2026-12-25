@@ -6,6 +6,11 @@
 - Next: the user's fight test; "To see in the game"; 6.
 - The user's word: frozen names; 4-12, 4-14 ("Stage 5").
 
+## 82, the settings again, Edit mode gone (`settings.md`, `colours.md`): in game, committed 25 Dec, closed
+- Later: the flicker mended, Undo step by step (`settings-feel.md`, "Nothing else moves"): in game.
+- Seen: every page used, Undo, Reset, left sides. Not: "Show quest icons from", More, no Questie, a fight.
+- Next: those. The game folder's 18 old files go only on the user's word.
+
 ## Map mode: on `main` (#2 5d40adc; 71e0242 the maximise arrow). Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
 - In game: all but the settings' map at 120%.
 
@@ -34,12 +39,9 @@
 - 64: the map card (`map-light.md`), the fold button (`header.md`), a bar for each zone (`chain-panel.md`): copied, unseen, committed.
 - 67 (`panel-texture.md`): nine list backgrounds: in game, committed.
   Next: title pieces T1, T4, the quieter faction frame (BRIEF).
-- 68 (`edit-mode.md`): Edit mode, the title bar's dark boxes, Save colours (`colours.md`): in game, committed.
-  Not: a fight in Edit mode. Red title buttons (76): in game, committed.
+- Red title buttons (76, `header.md`): in game, committed.
 - 69 (`colours.md`): finished steps green: in game, committed. No toast (`app.md`): 9d1dea0.
 - 70 (`carved-lines.md`): 1f in game, committed. C1a (stone): committed, unseen; needs a restart.
 - 75 (`settings-feel.md`): in game, committed; example chain (`settings.md`) too. Not: fight, ChainBlend.
-- 78, 80 (`settings.md`, `colours.md`, `edit-mode.md`): all six settings pages, six kinds of quest: in game, committed.
-  Not: colours saved, a slider dragged, without Questie, a fight.
 - 77 (`quest-gold.md`): in game, committed. Not: under 60, 2+ reputations.
 - User reviews Map mode. Push when asked.

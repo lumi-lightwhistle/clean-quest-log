@@ -52,7 +52,6 @@ function ns.Text(parent, size, color, family, layer, shadow)
 		fs:SetShadowOffset(0, 0)
 	end
 	if color then
-		fs:SetTextColor(color[1], color[2], color[3], color[4] or 1)
 		ns.PaintText(fs, color) -- the look's colours: Core/Paint.lua
 	end
 	fs:SetJustifyH("LEFT")

@@ -14,7 +14,7 @@ rest now of the add-on". Stills in the chat, seven icons and five paths: "Use B,
   the one between the two headers; the place shown lit from its foot, its name gold; a step under the pointer lit a little, white; a soft
   arrow where a step has a menu, up while it is open, on the names' middle. World alone is the place shown, so it is lit. Turned down: the
   arrows in quieter colours, one box as All / Ready's, a box a step, words alone.
-- **Edit mode:** World is part of "Map path" now, no longer of "Buttons"; that colour is the light's, and the names' and arrows' follow it
+- **Its colour** (Theme colours > Place name on top): World is part of it, no longer of "Buttons"; that colour is the light's, and the names' and arrows' follow it
   as light as they are (`Core/OwnColors.lua`). Its offered colours are lighter than they were: a light, not a fill.
 - My call: the light starts at the groove; in the picture 3 px of plain stone lay between them on its left.
 - In game 24 Dec: book, grooves, names and light within a pixel of the picture; World alone, a continent, a zone; both lists; the pointer on

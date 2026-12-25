@@ -14,8 +14,7 @@ local U = ns.U
 ----------------------------------------
 -- On the border, over the NineSlice: the template's frames and ours (F keys), those that exist.
 local OVER_TEMPLATE = { "TitleContainer", "PortraitContainer", "CloseButton" }
-local OVER_F = { "ring", "chrome", "cog", "lock", "maxBtn", "arrow", "maxCover", "shutCover",
-	"editSwitch" }
+local OVER_F = { "ring", "chrome", "cog", "lock", "maxBtn", "arrow", "maxCover", "shutCover" }
 
 local function overBorder(f)
 	local out = {}
@@ -180,12 +179,10 @@ local function raiseAll(f, w, o, force, m)
 			p:Raise()
 		end
 	end
-	for _, key in ipairs({ "options", "edit" }) do -- the settings window, Edit mode: over the map (UI/Options/, UI/Edit/)
-		local over = F[key]
-		if over and over:IsShown() then
-			over:SetFrameStrata(strata)
-			over:Raise()
-		end
+	local over = F.options -- the settings: over the map (UI/Options/)
+	if over and over:IsShown() then
+		over:SetFrameStrata(strata)
+		over:Raise()
 	end
 	stack.a, stack.m, stack.v = raised(f), w and raised(w), o and raised(o)
 end
@@ -287,9 +284,6 @@ function ns.ApplyScale()
 	if F.options then -- the settings window: a toplevel of its own (above the docked map), at the window's scale
 		F.options:SetScale(s)
 	end
-	if F.edit then -- Edit mode's layer (UI/Edit/EditMode.lua)
-		F.edit:SetScale(s)
-	end
 	F.mmOver:SetScale(s) -- the layer over the map (UI/Drawer/Pane/MapChain.lua): at the new scale before the lay-out fits its text
 	ns.MapDock.Fit()
 	ns.ApplyMode()
@@ -373,7 +367,6 @@ function ns.PlaceTitleRow()
 	ns.Place(F.maxBtn, f, L.mm.max.x, L.close.y, L.mm.max.w, L.mm.max.h)
 	ns.PlaceBox(F.lock, f, L.lock)
 	ns.PlaceBox(F.cog, f, L.cog)
-	ns.PlaceEditSwitch() -- UI/Edit/EditSwitch.lua
 	ns.PlaceSeams()
 	local S = L.sec
 	ns.Place(F.headTopLine, f, S.xl, L.head.topLine, S.xr - S.xl, L.head.line)

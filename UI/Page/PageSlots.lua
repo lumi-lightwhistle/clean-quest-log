@@ -181,7 +181,7 @@ function K.MAKE.groups(content)
 	local g = { back = ns.Round(content, "BACKGROUND", 1), rim = ns.Round(content, "BACKGROUND", 2, "BadgePillEdge") }
 	boxes[#boxes + 1] = g
 	local function strong(a)
-		return min(1, a * ns.Setting("chooseStrong") / 100)
+		return min(1, a * ns.Setting("chooseStrong") * 3 / 100)
 	end
 	ns.Paint(function()
 		ns.ShadeRound(g.back, function(at)

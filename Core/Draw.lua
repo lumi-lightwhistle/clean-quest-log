@@ -7,12 +7,12 @@ local _, ns = ...
 -- The parts, in the order they are drawn
 ----------------------------------------
 -- A mark says how: true, or
--- list: "reveal", scrolled so the picked quest's row shows;
+-- list: "reveal", scrolled so the picked quest's row shows; "after", another list, which nobody is to see come as this one goes (away);
 -- page: "top", the quest read again and shown from its top; "step" and "new", that and its words faded in, a chain step's quicker;
 -- chain: "show", the window opens: its rows stay when they show the same (UI/Drawer/Chain/ChainRender.lua); "turn", its view turns: so do
 -- they, or those in sight are drawn first.
 -- Asked for in two ways at once, the later of these is done.
-local RANK = { turn = 0, [true] = 1, reveal = 2, top = 2, show = 2, step = 3, new = 4 }
+local RANK = { turn = 0, [true] = 1, after = 1.5, reveal = 2, top = 2, show = 2, step = 3, new = 4 }
 local PARTS = {
 	{ mark = "list", name = "list", draw = function(how)
 		ns.RenderList(how == "reveal")
@@ -90,9 +90,10 @@ local function spread(now)
 	end
 end
 
--- The page while the list has its place, or takes it: it goes as it stood; the list under the page.
-local function away(part)
-	return ns.F[part] ~= nil and (not ns.F[part]:IsShown() or part == "page" and ns.SwapMoving() == "list")
+-- The page while the list has its place, or takes it: it goes as it stood; the list under the page, and one that goes to be another.
+local function away(part, how)
+	local to = ns.F[part] ~= nil and ns.SwapMoving()
+	return ns.F[part] ~= nil and (not ns.F[part]:IsShown() or part == "page" and to == "list" or how == "after" and to == "page")
 end
 
 -- whole: what nobody sees too.
@@ -100,7 +101,7 @@ local function draw(whole)
 	local now = due
 	due = {}
 	for _, p in ipairs({ "list", "page" }) do
-		if now[p] and not whole and away(p) then
+		if now[p] and not whole and away(p, now[p]) then
 			add(unseen, p, now[p])
 			now[p] = nil
 		elseif now[p] and unseen[p] then
@@ -173,7 +174,7 @@ end
 -- (UI/Popups/Abandon.lua).
 function ns.DrawUnseen(whole)
 	for part, how in pairs(unseen) do
-		if whole or not away(part) then
+		if whole or not away(part, how) then
 			add(due, part, how)
 		end
 	end

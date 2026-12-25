@@ -112,7 +112,7 @@ end
 local function paint()
 	local typing = edit:HasFocus()
 	local ink = typing and C.searchInk or C.searchRest
-	edit:SetTextColor(ink[1], ink[2], ink[3])
+	ns.Ink(edit, ink)
 	local any = (edit:GetText() or "") ~= ""
 	hint:SetShown(not any)
 	if open then -- shutting, they fade as they stood
@@ -169,7 +169,7 @@ function ns.CloseSearch()
 	local text = edit:GetText() or ""
 	if text ~= "" then -- the filter goes at once; its words fade
 		ghost:SetText(text)
-		ghost:SetTextColor(edit:GetTextColor())
+		ns.InkRGB(ghost, edit:GetTextColor())
 		ghost:Show()
 		put("hint", 0)
 		edit:SetText("")
@@ -225,7 +225,7 @@ function ns.PlaceSearch()
 	end
 	count:SetText(n .. "/" .. (M and (ns.S.flt == "ready" and M.readyN or M.count) or 0))
 	local c = n > 0 and C.headSec or C.searchNone
-	count:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(count, c)
 end
 
 ----------------------------------------

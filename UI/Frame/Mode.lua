@@ -151,7 +151,7 @@ local function placeHide(B)
 	b.key = key
 end
 
--- Whether the quest list is hidden: as the player left it, but not while the settings or Edit mode have it out (UI/Frame/Lend.lua).
+-- Whether the quest list is hidden: as the player left it, but not while the settings have it out (UI/Frame/Lend.lua).
 function ns.ListHidden()
 	return not ns.Lent("out") and ns.ListKeptHidden()
 end
@@ -243,8 +243,7 @@ function ns.PlaceMapMode()
 	ns.PlacePath(B.band.w, cap, x, ring)
 	ns.Place(F.mmFilterSlot, band, B.band.w - Fl.r - size, (cap - size) / 2, size, size)
 	placeHide(B)
-	ns.PlaceOptions() -- the settings window lies over the map
-	ns.PlaceEdit() -- and Edit mode's card and box (UI/Edit/)
+	ns.PlaceOptions() -- the settings lie over the map
 end
 
 ----------------------------------------

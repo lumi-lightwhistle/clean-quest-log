@@ -1,7 +1,7 @@
 {
  "Login: load files + build every frame": {
-  "widget": 7317,
-  "api": 169,
+  "widget": 6994,
+  "api": 167,
   "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
  },
  "Warm-up after login (pre-draws the closed window)": {
@@ -35,7 +35,7 @@
   "unseen": 0
  },
  "Open the window (L), first time": {
-  "widget": 588,
+  "widget": 572,
   "api": 313,
   "unseen": 32,
   "raised": "24 Dec 2026: 24 Dec 2026: no new call: the stand-in game now has functions the add-on always asked in the real one (C_QuestLog.IsFailed, QuestUtil.CanRemoveQuestWatch), so they count"
@@ -58,13 +58,13 @@
   "unseen": 0
  },
  "Close the window": {
-  "widget": 17,
+  "widget": 16,
   "api": 1,
   "unseen": 3,
   "raised": "24 Dec 2026: three cheap looks at what is really shown, so that Alt+Z no longer counts as shut (docs/agents/quirks/drawing.md)"
  },
  "Open the window again": {
-  "widget": 408,
+  "widget": 398,
   "api": 13,
   "unseen": 33,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
@@ -76,10 +76,10 @@
   "raised": "25 Dec 2026: headings with no map (every one of this log's) are Simple ones: the count, the arrow and a line are placed after the name"
  },
  "Select back (chain quest, drawer content)": {
-  "widget": 744,
-  "api": 43,
+  "widget": 761,
+  "api": 53,
   "unseen": 7,
-  "raised": "25 Dec 2026: a chain asks the game once for each quest on it whether you did it (docs/decisions/chain.md): two calls a quest, no more widget work"
+  "raised": "25 Dec 2026: round 82: a chain's steps are coloured by how hard each is, which the game is asked"
  },
  "QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)": {
   "widget": 35,
@@ -129,7 +129,7 @@
   "raised": "25 Dec 2026: a chain asks the game once for each quest on it whether you did it (docs/decisions/chain.md): two calls a quest, no more widget work"
  },
  "Wheel one notch on the page (+0.25 s glide)": {
-  "widget": 25,
+  "widget": 24,
   "api": 17,
   "unseen": 6,
   "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
@@ -147,34 +147,34 @@
   "raised": "25 Dec 2026: headings with no map (every one of this log's) are Simple ones: the count, the arrow and a line are placed after the name"
  },
  "Pick a chain step (row 4) + 1 s glide/fade": {
-  "widget": 1342,
-  "api": 95,
+  "widget": 1334,
+  "api": 106,
   "unseen": 38,
-  "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
+  "raised": "25 Dec 2026: round 82: a chain's steps are coloured by how hard each is, which the game is asked"
  },
  "Chain: shut it (the page's line, the menu)": {
-  "widget": 321,
+  "widget": 320,
   "api": 60,
   "unseen": 6,
   "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "Chain: open it (the page's line, the menu)": {
-  "widget": 485,
-  "api": 43,
+  "widget": 478,
+  "api": 53,
   "unseen": 1,
-  "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
+  "raised": "25 Dec 2026: round 82: a chain's steps are coloured by how hard each is, which the game is asked"
  },
  "Relayout once (the panel re-placed, as Swap's open and Back)": {
-  "widget": 489,
-  "api": 10,
+  "widget": 474,
+  "api": 20,
   "unseen": 4,
-  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
+  "raised": "25 Dec 2026: round 82: a chain's steps are coloured by how hard each is, which the game is asked"
  },
  "Relayout 10 times (10 frames)": {
-  "widget": 4890,
-  "api": 100,
+  "widget": 4740,
+  "api": 200,
   "unseen": 40,
-  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
+  "raised": "25 Dec 2026: round 82: a chain's steps are coloured by how hard each is, which the game is asked"
  },
  "Hover the XP bar 1 s": {
   "widget": 59,
@@ -188,54 +188,55 @@
   "unseen": 0
  },
  "Open the settings window, first time": {
-  "widget": 1371,
-  "api": 37,
-  "unseen": 38,
-  "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
+  "widget": 5809,
+  "api": 148,
+  "unseen": 422,
+  "raised": "25 Dec 2026: round 82: the settings redesigned: they open on Theme's ten pictures beside an example chain"
  },
  "Close the settings window": {
-  "widget": 15,
-  "api": 0,
-  "unseen": 0,
-  "raised": "24 Dec 2026: the cog's box drawn dim again (docs/decisions/edit-mode.md)"
+  "widget": 840,
+  "api": 34,
+  "unseen": 3,
+  "raised": "25 Dec 2026: round 82: the settings redesigned: they open on Theme's ten pictures beside an example chain"
  },
  "Open the settings window again": {
-  "widget": 110,
-  "api": 2,
-  "unseen": 0,
-  "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
+  "widget": 1188,
+  "api": 11,
+  "unseen": 5,
+  "raised": "25 Dec 2026: round 82: the settings redesigned: they open on Theme's ten pictures beside an example chain"
  },
- "Settings: the Quest list, first visit": {
-  "widget": 2777,
-  "api": 65,
-  "unseen": 119,
-  "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
+ "Settings: Background, first visit": {
+  "widget": 3122,
+  "api": 70,
+  "unseen": 199,
+  "raised": "25 Dec 2026: round 82: the settings redesigned: they open on Theme's ten pictures beside an example chain"
  },
- "Settings: the Quest list again": {
-  "widget": 754,
-  "api": 9,
-  "unseen": 74,
-  "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
+ "Settings: Background again": {
+  "widget": 951,
+  "api": 6,
+  "unseen": 100,
+  "raised": "25 Dec 2026: round 82: the settings redesigned: they open on Theme's ten pictures beside an example chain"
  },
  "Close the settings window again": {
-  "widget": 1025,
-  "api": 16,
-  "unseen": 102,
-  "raised": "25 Dec 2026: the log's own view is drawn once, as Settings close, no longer on the way there too: with the page before it fewer calls (1,838 to 1,779)"
+  "widget": 1386,
+  "api": 41,
+  "unseen": 131,
+  "raised": "25 Dec 2026: round 82: the settings redesigned: they open on Theme's ten pictures beside an example chain"
  },
  "Settings: the chain's second lines tried, 0 frames on": {
-  "widget": 882,
+  "widget": 968,
   "api": 6,
-  "unseen": 2
+  "unseen": 2,
+  "raised": "25 Dec 2026: round 82: the settings redesigned: they open on Theme's ten pictures beside an example chain"
  },
  "Settings: the chain's second lines tried, 2 frames on": {
-  "widget": 1539,
-  "api": 14,
+  "widget": 1693,
+  "api": 16,
   "unseen": 4,
-  "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
+  "raised": "25 Dec 2026: round 82: the settings redesigned: they open on Theme's ten pictures beside an example chain"
  },
  "Close the window (end)": {
-  "widget": 30,
+  "widget": 29,
   "api": 1,
   "unseen": 9,
   "raised": "25 Dec 2026: two pieces more to put away, of a chain drawn over several frames"
@@ -247,14 +248,14 @@
   "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
  },
  "Close the window (after OpenQuest)": {
-  "widget": 30,
+  "widget": 29,
   "api": 1,
   "unseen": 9,
   "raised": "25 Dec 2026: two pieces more to put away, of a chain drawn over several frames"
  },
  "Map: login": {
-  "widget": 7356,
-  "api": 178,
+  "widget": 7033,
+  "api": 176,
   "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
  },
  "Map: warm-up after login": {
@@ -263,10 +264,10 @@
   "raised": "25 Dec 2026: a chain asks the game once for each quest on it whether you did it (docs/decisions/chain.md): two calls a quest, no more widget work"
  },
  "Map: open the window (the map docks: 2 deliveries)": {
-  "widget": 917,
-  "api": 49,
+  "widget": 901,
+  "api": 59,
   "unseen": 32,
-  "raised": "24 Dec 2026: A show takes in the XP gained while the log was shut: four reads of the player's own."
+  "raised": "25 Dec 2026: round 82: a chain's steps are coloured by how hard each is, which the game is asked"
  },
  "Map: idle 1 s, map docked": {
   "widget": 349,
@@ -281,9 +282,9 @@
   "raised": "25 Dec 2026: headings with no map (every one of this log's) are Simple ones: the count, the arrow and a line are placed after the name"
  },
  "Map: relayout once (the panel re-placed, as Swap's open and Back)": {
-  "widget": 150,
+  "widget": 138,
   "api": 8,
-  "unseen": 28,
+  "unseen": 22,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Map: close the window": {
@@ -293,15 +294,15 @@
   "raised": "24 Dec 2026: each part of the game's map is looked at where it is before it is put back, so what the game moved since stays"
  },
  "Map: open again (the map docks again)": {
-  "widget": 644,
+  "widget": 635,
   "api": 40,
   "unseen": 122,
   "raised": "24 Dec 2026: the game's map set again once its own OnShow is over (docs/agents/quirks/map.md): is a fight on, what time is it"
  },
  "Map: a tracker's click on another quest, the window shut": {
-  "widget": 1202,
-  "api": 73,
+  "widget": 1190,
+  "api": 83,
   "unseen": 106,
-  "raised": "24 Dec 2026: the list has 27 pooled rows, not 28 (the boxes from the sizes in use, stage 3): its rows make their quest parts at other moments, 51 fewer in all"
+  "raised": "25 Dec 2026: round 82: a chain's steps are coloured by how hard each is, which the game is asked"
  }
 }

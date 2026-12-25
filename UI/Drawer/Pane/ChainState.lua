@@ -15,9 +15,9 @@ function ns.HasChain()
 	return ns.SelectedChain() ~= nil
 end
 
--- The one gate for the pane: Questie is ready and a quest is selected (or an example chain lent).
+-- The one gate for the pane: Questie is ready and a quest is selected; the settings' example needs neither.
 function ns.PaneCan()
-	return ns.Questie.QuestieReady() and (ns.S.sel or ns.ExampleChain()) ~= nil
+	return ns.ExampleChain() ~= nil or ns.Questie.QuestieReady() and ns.S.sel ~= nil
 end
 
 ----------------------------------------
@@ -84,9 +84,8 @@ end
 
 -- The switch flipped (the Back bar's tick box): on, the chain opens for the quest shown; both agree.
 function ns.AutoChainChanged()
-	local view = ns.Lent("view")
-	if view == "chain" or view == "steps" then
-		ns.RenderSwapBar() -- shown for the settings or Edit mode, open whatever this says: nothing of the player's own changes
+	if ns.Lent("want") ~= nil then
+		ns.RenderSwapBar() -- shown for the settings, open or shut whatever this says: nothing of the player's own changes
 	elseif ns.frame and ns.frame:IsShown() and ns.Setting("autoChain") then
 		ns.AutoOpenChain()
 		ns.Redraw({ chain = true })
@@ -213,7 +212,7 @@ end
 -- the settings' example quest, which has no chain.
 function ns.StepOnPage()
 	local pick = ns.S.panel.pick
-	local chain = pick and (ns.ExampleChain() or not ns.ExampleQuest()) and ns.SelectedChain()
+	local chain = pick and ns.SelectedChain()
 	local r = chain and chain.rows[pick]
 	return r and r.state ~= "current" and ns.SwapView() == "page" and r or nil
 end

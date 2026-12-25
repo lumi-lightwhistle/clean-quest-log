@@ -505,9 +505,9 @@ T.test("a settings page that fails as it is built is built again on the next vis
 	T.eq(#ns.errors, 2, "no other error kept")
 end)
 -- a page that failed stays half made
-T.catches("if not (leaf and leaf.whole) then", "if not leaf then")
+T.catches("if not (p and p.whole) then", "if not p then")
 -- a page that can't be built stops the window's opening
-T.catches('leaf.whole = ns.Try("settings page", d.build, leaf, d)', "leaf.whole = true\n\t\t\td.build(leaf, d)")
+T.catches('p.whole = ns.Try("settings page", d.build, p)', "p.whole = true\n\t\td.build(p)")
 -- one control that fails stops the others
 T.catches('ns.Try("settings control", r.Refresh, r, not r.seen)', "r:Refresh(not r.seen)")
 
@@ -915,7 +915,7 @@ T.catches("ns.Try(r.area, r.mend)", "r.mend()")
 
 T.test("a settings slider's drag failing at the press: kept, the press unharmed, the drag let go", function()
 	local ns = open()
-	local track = T.Setting(ns, "Gap between quests")
+	local track = T.Setting(ns, "Space between quests")
 	WOW.cursorX = (track:GetLeft() + 0.5 * track:GetWidth()) * track:GetEffectiveScale()
 	once(_G, "GetCursorPosition", "slider probe")
 	WOW.RunScript(track, "OnMouseDown", "LeftButton")

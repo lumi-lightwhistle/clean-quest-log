@@ -532,14 +532,14 @@ function P.session()
 	end
 	local nav, quest = ns.F.options.nav, nil -- a page is built on its first visit (SP6)
 	for i, page in ipairs(ns.OPTION_PAGES) do
-		quest = page.name == "Quest list" and i or quest
+		quest = page.name == "Background" and i or quest
 	end
-	P.measure("Settings: the Quest list, first visit", function()
+	P.measure("Settings: Background, first visit", function()
 		nav[quest]:Click()
 		WOW.NextFrame()
 	end, { group = "settings" })
 	nav[1]:Click()
-	P.measure("Settings: the Quest list again", function()
+	P.measure("Settings: Background again", function()
 		nav[quest]:Click()
 		WOW.NextFrame()
 	end, { group = "settings" })
@@ -553,7 +553,7 @@ function P.session()
 			nav[i]:Click()
 		end
 	end
-	local tried = { autoChain = true, chainRows = "all", chainLine = "where" }
+	local tried = { autoChain = true, chainRows = "all" }
 	for _, frames in ipairs({ false, 0, 2 }) do -- (once unmeasured: what goes over keeps its pieces)
 		WOW.Advance(1)
 		local function try()

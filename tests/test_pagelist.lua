@@ -1,16 +1,21 @@
--- pagelist: Settings > Quest list (UI/Options/PageList.lua; the user's pick, 24 Dec 2026, docs/decisions/settings.md) in its three
--- parts: Background and Zone headings on an example list (UI/List/ListSample.lua), so each choice shows whatever is in the log;
--- Size and spacing on the player's own, the size pointed at lit in it (UI/Options/OptionsLight.lua); every picture a piece of the
--- real list (UI/List/ListPiece.lua). Nothing of the example is the player's: no click, no count, no fold, nothing saved.
+-- pagelist: Settings > Background, Zone bars and List size (UI/Options/PageList.lua; round 82, 25 Dec 2026, docs/decisions/settings.md):
+-- an example list beside each (UI/List/ListSample.lua), so each choice shows whatever is in the log; every picture a piece of the real
+-- list (UI/List/ListPiece.lua). Nothing of the example is the player's: no click, no count, no fold, nothing saved.
 local TOL = 0.01
 local SOON = 0.6 -- by then what the settings do is there (Core/Motion.lua)
 
 local function open(db, opts)
 	opts = opts or {}
 	T.MockLog(opts.filter)
-	T.FakeQuestie()
+	T.FakeQuestie(opts.maps and { zones = { ui = { [618] = 1452, [493] = 1450 }, dungeons = { [2017] = { "Stratholme" } } } } or nil)
+	WOW.mapInfo = opts.maps and {} or WOW.mapInfo
+	WOW.areaNames = opts.maps and { [2017] = "Stratholme" } or WOW.areaNames
+	for ui, name in pairs(opts.maps and { [1452] = "Winterspring", [1450] = "Moonglade" } or {}) do
+		WOW.mapInfo[ui] = { name = name, mapType = 3 }
+		WOW.mapArt[ui] = { layer = { layerWidth = 1004, layerHeight = 669, tileWidth = 1004, tileHeight = 669 }, tiles = { ui } }
+	end
 	if db then
-		db.schema = 3
+		db.schema = 4
 	end
 	local ns = T.Load({ db = db, cdb = opts.cdb or { selected = 6184 } })
 	ns.Show()
@@ -22,7 +27,7 @@ local function part(ns, name)
 	if not (ns.F.options and ns.F.options:IsShown()) then
 		ns.F.cog:Click()
 	end
-	return T.SettingsPage(ns, "Quest list", name)
+	return T.SettingsPage(ns, name)
 end
 
 local function row(ns, label)
@@ -82,7 +87,18 @@ end
 ----------------------------------------
 -- The example lists
 ----------------------------------------
-T.test("Background and Zone headings show an example list: a zone and a dungeon open, and one of each kind of place; the sizes the player's own", function()
+-- The one example list with every kind of quest, as "kind: name".
+local function kinds(ns)
+	local out = {}
+	for _, r in ipairs(ns.rows) do
+		if r.kind == "quest" then
+			out[#out + 1] = ns.QuestKind(r.q) .. ": " .. r.q.title
+		end
+	end
+	return table.concat(out, " / ")
+end
+
+T.test("each page an example list that has what it changes, from its top; My quests: the player's own, where it was; then theirs again", function()
 	local ns = open()
 	ns.S.listPos = 40
 	ns.DrawRows()
@@ -90,48 +106,29 @@ T.test("Background and Zone headings show an example list: a zone and a dungeon 
 	T.eq(was, 40, "fixture: they had scrolled")
 	part(ns, "Background")
 	T.eq(ns.S.listPos, 0, "the example from its top")
-	T.eq(shown(ns), "Winterspring / - Winterfall Runners / Stratholme / - The Flesh Does Not Lie")
+	T.eq(shown(ns), "Winterspring / - A quest in this zone / - Another one / - One more / - The last one / Western Plaguelands / Stratholme"
+		.. " / - A quest in a dungeon / - Another one / - One more", "a zone and a dungeon open")
 	T.eq(ns.F.all.count:GetText(), ns.M.count .. "/" .. ns.M.max, "the player's own count over it")
-	part(ns, "Zone headings")
-	T.eq(shown(ns), "Moonglade / - Rabine Saturna / - Wasteland / Stratholme / - The Flesh Does Not Lie / - The Active Agent / "
-		.. "Molten Core / Warsong Gulch")
-	local marks = {}
-	for _, r in ipairs(ns.F.rows) do
-		if r:IsShown() and r.data.kind == "zone" then
-			marks[#marks + 1] = r.data.tag or "none"
-		end
+	part(ns, "Zone bars")
+	T.eq(shown(ns), "Tanaris / - A quest in this zone / - Another quest / Winterspring / Western Plaguelands / Stratholme / - A quest in a dungeon"
+		.. " / Molten Core / Warsong Gulch", "your zone at the top, a dungeon, a raid, a battleground")
+	T.ok(ns.DrawerIsOpen(), "the chain with it, whose places' names it changes too")
+	for _, name in ipairs({ "Quest names", "List size" }) do
+		part(ns, name)
+		T.eq(kinds(ns), "deadly: A very hard quest / hard: A hard quest / normal: A quest at your level / easy: An easy quest / grey: A very easy quest"
+			.. " / ready: A quest you did / normal: A dungeon quest", name .. ": one of each kind, named so")
 	end
-	part(ns, "Size and spacing")
-	T.eq(shown(ns), own, "the player's own")
-	part(ns, "Background")
-	T.SettingsPage(ns, "General")
-	T.eq(shown(ns) .. tostring(ns.S.listPos), own .. tostring(was), "another page: their list, where it was")
+	local pick = ns.F.options.show.pick
+	T.Choice(pick, "My quests"):Click()
+	T.eq(shown(ns) .. tostring(ns.S.listPos), own .. tostring(was), "My quests: their list, where it was")
+	T.Choice(pick, "Example quests"):Click()
+	T.eq(ns.S.listPos, 0)
+	ns.F.options.done:Click()
+	T.eq(shown(ns) .. tostring(ns.S.listPos), own .. tostring(was), "Done: theirs, where it was")
 	T.eq(#ns.errors, 0)
 end)
 -- the player's place in their list lost to the example
-T.catches("\t\tplace = S.listPos\n", "\t\tplace = 0\n")
-
-T.test("their place in the list comes back whichever goes first, the example or what a setting pointed at shows", function()
-	for _, first in ipairs({ "peek", "example" }) do
-		local ns = open()
-		ns.S.listPos = 40
-		ns.PeekList("open")
-		ns.S.listPos = 10 -- as far as the folded one goes
-		ns.Opt.ShowLog("grounds")
-		T.eq(ns.S.listPos, 0, "the example from its top")
-		if first == "peek" then
-			ns.PeekList(nil)
-			T.eq(ns.S.listPos, 0, "still")
-			ns.Opt.ShowLog(nil)
-		else
-			ns.Opt.ShowLog(nil)
-			ns.PeekList(nil)
-		end
-		T.eq(ns.S.listPos, 40, first .. " first")
-	end
-end)
--- each puts it back by itself
-T.catches("elseif place and not next(by) then", "elseif place then")
+T.catches("place, S.listPos = place or S.listPos, 0", "place, S.listPos = 0, 0")
 
 T.test("a tracked quest clicked beside the example list, then Back: the example still, for as long as the settings are on it; then their own list", function()
 	local seen = {}
@@ -148,7 +145,7 @@ T.test("a tracked quest clicked beside the example list, then Back: the example 
 		ns.SwapBack()
 		WOW.Advance(1)
 		if beside then
-			T.ok(ns.ListKit.Sampled() and shown(ns):find("Winterfall Runners"), "the example")
+			T.ok(ns.ListSampled() and shown(ns):find("The last one"), "the example")
 			ns.F.options:Hide()
 			WOW.Advance(1)
 		end
@@ -177,21 +174,28 @@ T.test("its quests are as hard as real ones of their level; the game, which know
 	GetQuestDifficultyColor = function()
 		return { r = 0.5, g = 0.5, b = 0.5 }
 	end
-	part(ns, "Zone headings")
-	local kinds = {}
-	for _, r in ipairs(ns.F.rows) do
-		if r:IsShown() and r.data.q then
-			kinds[#kinds + 1] = r.data.q.level .. " " .. ns.QuestKind(r.data.q)
-		end
-	end
-	part(ns, "Size and spacing")
+	part(ns, "Quest names")
+	local said = kinds(ns)
+	T.Choice(ns.F.options.show.pick, "My quests"):Click()
 	C_PlayerInfo, GetDifficultyColor, GetQuestDifficultyColor = nil, nil, byLevel
-	T.eq(table.concat(kinds, ", "), "55 normal, 57 normal, 60 hard, 60 hard", "by their level, for a player of 56")
+	T.ok(said:find("deadly: A very hard quest / hard: A hard quest", 1, true), "each the kind its name says: " .. said)
 	T.eq(asked, 0)
 	T.eq(#ns.errors, 0)
 end)
--- the example's quests all as at your level
-T.catches("if q.id and q.id < 1", "if false")
+T.test("a player too low for a quest far below them: the examples are called what they are all the same", function()
+	local level = UnitLevel
+	UnitLevel = function()
+		return 3
+	end
+	local ns = open()
+	part(ns, "Quest names")
+	local said = kinds(ns)
+	T.Choice(ns.F.options.show.pick, "My quests"):Click()
+	UnitLevel = level
+	T.ok(said:find("easy: An easy quest / grey: A very easy quest", 1, true), said)
+end)
+-- the examples as hard as their level says, which stops at 1
+T.catches("if q.ready or q.kind then\n\t\treturn q.ready and \"ready\" or q.kind", "if q.ready then\n\t\treturn \"ready\"")
 
 T.test("the example's rows take no click, menu, tick or hover card; folds, search and what is saved stay the player's", function()
 	local ns = open()
@@ -203,7 +207,7 @@ T.test("the example's rows take no click, menu, tick or hover card; folds, searc
 	for k, v in pairs(ns.cdb) do
 		kept[k] = type(v) == "table" and "table" or v
 	end
-	part(ns, "Zone headings")
+	part(ns, "Zone bars")
 	local example = shown(ns)
 	for _, r in ipairs(ns.F.rows) do
 		if r:IsShown() then
@@ -242,14 +246,14 @@ T.test("an empty log, the log shut on it, a quest picked meanwhile: the example 
 		return false
 	end })
 	part(ns, "Background")
-	T.ok(shown(ns):find("Winterspring", 1, true), "an empty log: the example all the same")
+	T.ok(shown(ns):find("The last one", 1, true), "an empty log: the example all the same")
 	ns.Hide()
 	ns.Show()
 	WOW.Advance(1)
 	T.eq(shown(ns), "", "shut and opened: none")
 	ns = open()
 	local own = shown(ns)
-	part(ns, "Zone headings")
+	part(ns, "Zone bars")
 	ns.PickQuest(3509)
 	WOW.Advance(1)
 	ns.F.options:Hide()
@@ -261,74 +265,60 @@ T.test("an empty log, the log shut on it, a quest picked meanwhile: the example 
 	T.eq(#ns.errors, 0)
 end)
 
-T.test("each choice of the two parts changes what the example shows, at once and unsaved while it is pointed at", function()
+T.test("a dungeon's mark: a picture or a word, by the name or at the end; each at once, unsaved while it is pointed at", function()
 	local ns = open()
-	part(ns, "Background")
-	for _, name in ipairs({ "openMaps", "openPics" }) do
-		local n = 0
-		for _, b in ipairs(ns.ListKit.beds or {}) do
-			n = n + (b:IsShown() and 1 or 0)
-		end
-		T.ok(row(ns, name).on, name .. ": on")
+	part(ns, "Zone bars")
+	local as, where = row(ns, "Show it as"), row(ns, "Where")
+	local function now()
+		return ns.Setting("headMark") .. " " .. ns.Setting("headMarkAt")
 	end
-	local leaf = part(ns, "Zone headings")
-	T.ok(leaf:IsVisible())
-	local function band()
-		for _, r in ipairs(ns.F.rows) do
-			if r:IsShown() and r.data.zone == "Stratholme" then
-				return r
-			end
-		end
-	end
-	local marks, icon = row(ns, "Mark"), band().badge
-	T.ok(tile(marks, "icon right").on, "the icon at the right, as it comes")
-	enter(tile(marks, "word name"))
-	T.eq(ns.Setting("headMark") .. " " .. ns.Setting("headMarkAt"), "word name", "tried")
+	T.ok(T.Choice(as, "Picture").on and T.Choice(where, "At the end").on, "as it comes")
+	enter(T.Choice(as, "Word"))
+	T.eq(now(), "word right", "tried")
 	T.eq(ns.db.headMark, nil, "not saved")
-	leave(tile(marks, "word name"))
-	T.eq(ns.Setting("headMark") .. " " .. ns.Setting("headMarkAt"), "icon right")
-	tile(marks, "word right"):Click()
-	T.eq(ns.Setting("headMark") .. " " .. ns.Setting("headMarkAt") .. " " .. ns.db.headMark, "word right word", "kept")
-	T.ok(tile(marks, "word right").on and not tile(marks, "icon right").on)
-	T.ok(icon == nil or band() ~= nil)
+	leave(T.Choice(as, "Word"))
+	T.eq(now(), "icon right")
+	T.Choice(as, "Word"):Click()
+	T.Choice(where, "By the name"):Click()
+	T.eq(now() .. " " .. ns.db.headMark .. " " .. ns.db.headMarkAt, "word name word name", "kept")
 	T.eq(#ns.errors, 0)
 end)
 
 ----------------------------------------
 -- Background
 ----------------------------------------
-T.test("five backgrounds, a side's emblem in one of three ways; the emblem faint till one of the two is picked; each wears its own", function()
+T.test("five backgrounds, each a picture of its own; a side's emblem stands in one of three ways, asked only while one of the two is picked", function()
 	local ns = open()
-	part(ns, "Background")
-	local back, how = row(ns, "Background"), row(ns, "Emblem")
-	local names = {}
+	local p = part(ns, "Background")
+	local back, names = row(ns, "Background"), {}
 	for i, b in ipairs(back.tiles) do
 		names[i] = b.says:GetText()
 		named(b, names[i])
-		T.near(b:GetTop(), back.tiles[1]:GetTop(), TOL, "one line")
+		T.near(b:GetTop(), back.tiles[i < 4 and 1 or 4]:GetTop(), TOL, "in its line")
+		T.near(b:GetLeft(), back.tiles[(i - 1) % 3 + 1]:GetLeft(), TOL, "under the one over it")
 	end
 	T.eq(table.concat(names, ", "), "Stone, Old book, Plain, Alliance, Horde")
-	T.near(back.tiles[1]:GetLeft(), back.tiles[1]:GetParent():GetLeft() , TOL, "from the page's left")
-	local set = how:GetParent()
-	T.eq(tostring(how.cover:IsShown()) .. " " .. set.note:GetText(), "true For Alliance and Horde")
+	local function ways()
+		local on = {}
+		for _, b in ipairs(p.where.list) do
+			on[#on + 1] = p.where:IsVisible() and b.on and b.label:GetText() or nil
+		end
+		return p.where:IsVisible() and table.concat(on, ",") or "not there"
+	end
+	T.eq(ways(), "not there")
 	tile(back, "lion"):Click()
-	T.eq(ns.db.texList, "lionTop")
-	T.eq(tostring(how.cover:IsShown()) .. " " .. set.note:GetText(), "false How the lion is shown")
-	T.Choice(how, "Banner"):Click()
-	T.eq(ns.db.texList, "lionBanner")
+	T.eq(ns.db.texList .. ": " .. ways(), "lionTop: In the middle")
+	enter(p.where.list[2])
+	T.eq(ns.Setting("texList") .. " " .. ns.db.texList, "lionSide lionTop", "one pointed at: tried")
+	leave(p.where.list[2])
+	p.where.list[3]:Click()
+	T.eq(ns.db.texList .. ": " .. ways(), "lionBanner: On a flag")
 	T.ok(tile(back, "lion").on, "still the Alliance's")
 	tile(back, "sign"):Click()
-	T.eq(ns.db.texList, "signBanner", "the other side's: shown the same way")
-	T.eq(set.note:GetText(), "How the crest is shown")
-	for look, file in pairs({ book = ns.Logic.TEX_ART.book, sign = ns.Logic.TEX_ART.signBanner, lion = ns.Logic.TEX_ART.lionBanner }) do
-		local art = tile(back, look).surf.art
-		T.eq(tostring(art:GetTexture()):match("(%w+)$"), file, look)
-		T.near(art._calls.SetTexCoord[3], 0, 1e-6, look .. ": the whole of it")
-		T.near(art._calls.SetTexCoord[4], 1, 1e-6, look)
-	end
+	T.eq(ns.db.texList, "signBanner", "the other side's: the same way")
 	tile(back, "coll"):Click()
-	T.eq(ns.Setting("texList"), "coll")
-	T.ok(how.cover:IsShown(), "faint again")
+	WOW.Advance(0.6)
+	T.eq(ns.Setting("texList") .. ": " .. ways(), "coll: not there", "gone again")
 	tile(back, "lion"):Click()
 	T.eq(ns.db.texList, "lionBanner", "and as it stood last")
 	T.eq(#ns.errors, 0)
@@ -338,57 +328,67 @@ T.catches("return emblem() or ns", "return ns")
 -- the emblem's way forgotten with another side's
 T.catches("\tlastHow = how or lastHow\n", "")
 
-T.test("open zones: two switches and two sliders; the strength waits for one switch, the darkness for headings with a picture", function()
-	local ns = open()
+T.test("behind an open zone's quests: a strength for a zone's map, one for a dungeon's picture; at 0 there is none; one brightness for all of it", function()
+	local ns = open(nil, { maps = true })
 	part(ns, "Background")
-	local maps, pics, dark, strong = row(ns, "openMaps"), row(ns, "openPics"), row(ns, "texOpenDark"), row(ns, "texOpenStrong")
-	T.ok(not dark.cover:IsShown() and not strong.cover:IsShown())
-	maps:Click()
-	T.ok(not strong.cover:IsShown(), "one is enough")
-	pics:Click()
-	T.eq(tostring(strong.cover:IsShown()) .. " " .. strong:GetParent().note:GetText(), "true Turn one on first")
-	ns.KeepSettings({ texHeads = "line" })
-	ns.Opt.Refresh()
-	T.eq(tostring(dark.cover:IsShown()) .. " " .. dark:GetParent().note:GetText(), "true Not with Simple headings")
+	local function drawn(zone)
+		local n = 0
+		for _, b in ipairs(ns.F.openBeds) do
+			for _, t in ipairs(b:IsVisible() and b.zone == zone and b.m and b.m.pool or {}) do
+				n = n + (t:IsShown() and 1 or 0)
+			end
+		end
+		return n > 0
+	end
+	local map, pic = row(ns, "openMapStrong"), row(ns, "openPicStrong")
+	T.eq(map.words:GetText() .. " " .. pic.words:GetText(), "50% 50%", "as they come")
+	T.eq(tostring(drawn("Winterspring")) .. tostring(drawn("Stratholme")), "truetrue", "both there")
+	ns.Opt.Pick(map.spec, 0)
+	WOW.Advance(SOON)
+	T.ok(not drawn("Winterspring") and drawn("Stratholme"), "0: no map; the dungeon's stays")
+	ns.Opt.Pick(pic.spec, 0)
+	WOW.Advance(SOON)
+	T.ok(not drawn("Stratholme"))
+	ns.Opt.Pick(row(ns, "listLight").spec, 100)
+	WOW.Advance(SOON)
+	T.eq(ns.ListDark() .. " " .. ns.ZoneDark(), "0 0", "as light as they go, the list's ground and an open zone's")
+	T.eq(#ns.errors, 0)
 end)
+-- a dungeon's picture goes with the zones' maps
+T.catches("ns.HeadKind(zone) and pic or 0", "ns.HeadKind(zone) and pic * map or 0")
 
 ----------------------------------------
 -- The pieces of the list
 ----------------------------------------
-T.test("the headings' pictures are the list's own rows at their real size, each in its choice, whatever is picked; a click keeps one", function()
+T.test("the bars' pictures are the list's own at their real size, each in its choice and called by it, whatever is picked; a click keeps one", function()
 	local ns = open({ headText = 16, headHeight = 10 })
-	part(ns, "Zone headings")
-	local heads, L = row(ns, "Zone headings"), ns.Layout
-	local names = {}
-	for i, b in ipairs(heads.tiles) do
-		names[i] = b.says:GetText()
-		named(b, names[i])
-		local rows = pictured(b)
-		T.eq(#rows .. " " .. rows[1].data.zone .. " " .. rows[2].data.zone, "2 Moonglade Stratholme", names[i])
-		T.eq(rows[1].heads, b.value, names[i] .. ": drawn as it")
-		T.near(select(2, rows[1].name:GetFont()), ns.LIST_SIZES.standard.headText * L.k, 1e-6, names[i] .. ": in the size everyone starts with")
-		T.ok(rows[2].name:GetLeft() >= b:GetLeft() and rows[2].name:GetTop() <= b:GetTop(), names[i] .. ": its name whole in it")
+	part(ns, "Zone bars")
+	local bars, L, names = row(ns, "Zone bars"), ns.Layout, {}
+	for i, b in ipairs(bars.tiles) do
+		local r = pictured(b)[1]
+		names[i] = r.name:GetText()
+		T.eq(r.heads, b.value, names[i] .. ": drawn as it")
+		T.near(select(2, r.name:GetFont()), ns.LIST_SIZES.standard.headText * L.k, 1e-6, names[i] .. ": in the size everyone starts with")
+		T.near((r.name:GetTop() + r.name:GetBottom()) / 2, (b:GetTop() + b:GetBottom()) / 2, 0.8, names[i] .. ": in the middle of its height")
+		T.ok(not r.count:IsShown() and not r.fold:IsShown(), names[i] .. ": no count, no arrow")
 	end
 	T.eq(table.concat(names, ", "), "Colour map, Old map, Carved stone, Simple")
-	T.eq(L.listSize or ns.Setting("headText"), L.listSize or 16, "the list's own size is as it was")
-	T.near(L.zone.font, 16, 1e-6)
-	tile(heads, "carve"):Click()
+	T.near(L.zone.font, 16, 1e-6, "the list's own size is as it was")
+	tile(bars, "carve"):Click()
 	T.eq(ns.db.texHeads, "carve")
-	T.ok(tile(heads, "carve").on)
+	T.ok(tile(bars, "carve").on)
 	T.eq(#ns.errors, 0)
 end)
 
 T.test("a picture is drawn again in another theme, and takes no mouse", function()
 	local ns = open()
-	part(ns, "Zone headings")
-	local b = tile(row(ns, "Zone headings"), "line")
-	local r = pictured(b)[1]
+	part(ns, "Zone bars")
+	local r = pictured(tile(row(ns, "Zone bars"), "line"))[1]
 	local was = { r.name:GetTextColor() }
 	ns.SetLook("ember")
 	ns.RefreshOptions()
 	WOW.Advance(1)
-	local now = { r.name:GetTextColor() }
-	local want = ns.C.zone
+	local now, want = { r.name:GetTextColor() }, ns.C.zone
 	T.ok(math.abs(now[3] - was[3]) > 0.001 or math.abs(want[3] - was[3]) < 0.001, "its name in the theme's colour")
 	T.near(now[1], want[1], 1e-3)
 	T.near(now[3], want[3], 1e-3)
@@ -396,11 +396,11 @@ T.test("a picture is drawn again in another theme, and takes no mouse", function
 end)
 
 ----------------------------------------
--- Size and spacing
+-- List size
 ----------------------------------------
-T.test("three sizes as pictures of the list, each at its own; the seven sizes under their names, in two groups", function()
+T.test("three sizes as pictures of the list, each at its own; under them each size by itself", function()
 	local ns = open()
-	part(ns, "Size and spacing")
+	part(ns, "List size")
 	local size, names, pitch = row(ns, "Size"), {}, {}
 	for i, b in ipairs(size.tiles) do
 		names[i] = b.says:GetText()
@@ -408,113 +408,20 @@ T.test("three sizes as pictures of the list, each at its own; the seven sizes un
 		local rows = pictured(b)
 		pitch[i] = rows[2]:GetTop() - rows[3]:GetTop()
 	end
-	T.eq(table.concat(names, ", "), "Compact, Standard, Roomy")
+	T.eq(table.concat(names, ", "), "Small, Normal, Big")
 	T.ok(pitch[1] < pitch[2] and pitch[2] < pitch[3], "closer, usual, wider")
 	T.near(pitch[2], ns.U(ns.Layout.row.h), TOL, "at its real size")
-	local left, right = row(ns, "headText"):GetParent():GetLeft(), row(ns, "questText"):GetParent():GetLeft()
-	for field, x in pairs({ headText = left, headHeight = left, zoneGap = left, questText = right, listGap = right, questPad = right,
-		questIndent = right }) do
-		T.near(row(ns, field):GetParent():GetLeft(), x, TOL, field)
-	end
-	T.ok(left < right)
+	T.SettingsPage(ns, "List size", "Zone bars")
 	local high = row(ns, "headHeight")
-	T.eq(high.words:GetText(), "20", "Height is the height drawn")
+	T.eq(high.words:GetText(), "20", "Bar height is the height drawn")
 	tile(size, "roomy"):Click()
 	T.eq(high.words:GetText(), "24")
 	T.near(ns.Layout.zone.h, 24, 0.5)
 end)
 
-T.test("a quest's size pointed at with every zone shut opens one to see it on; then as it was", function()
-	local ns = open()
-	for _, zone in ipairs(ns.M.zones) do
-		ns.cdb.closed[zone] = true
-	end
-	ns.RenderList()
-	part(ns, "Size and spacing")
-	T.ok(not shown(ns):find("- ", 1, true), "fixture: every zone folded")
-	local gap = row(ns, "listGap")
-	enter(gap)
-	T.ok(shown(ns):find("- ", 1, true), "a zone open")
-	leave(gap)
-	WOW.RunScript(gap:GetParent(), "OnLeave")
-	WOW.Advance(0.1)
-	T.ok(not shown(ns):find("- ", 1, true), "folded again")
-	T.ok(ns.cdb.closed[ns.M.zones[1]], "nothing of it saved")
-end)
--- a quest's size pointed at with every zone shut shows nothing
-T.catches("\t\tns.PeekList(on.peek)\n", "")
-
-T.test("a size pointed at is lit in the list exactly where it is, follows it as it changes, and goes with the pointer", function()
-	local ns = open()
-	part(ns, "Size and spacing")
-	-- The lit pieces on frame `on`: { x, y, w, h } in the picture's pixels.
-	local function lit(on)
-		local out = {}
-		local function look(f)
-			for _, c in ipairs({ f:GetChildren() }) do
-				if c.boxes and c:IsShown() and c:GetAlpha() > 0.99 then
-					for _, b in ipairs(c.boxes) do
-						if b:IsShown() then
-							out[#out + 1] = T.box(ns, b, on)
-						end
-					end
-				end
-			end
-		end
-		look(on)
-		return out
-	end
-	local list = ns.F.list
-	T.eq(#lit(list), 0)
-	local high = row(ns, "headHeight"):GetParent()
-	enter(high)
-	local zones = {}
-	for _, r in ipairs(ns.F.rows) do
-		if r:IsShown() and r.data.kind == "zone" then
-			zones[#zones + 1] = T.box(ns, r, list)
-		end
-	end
-	local got = lit(list)
-	T.eq(#got, #zones, "each heading's bar")
-	for i, z in ipairs(zones) do
-		T.near(got[i].y, z.y, 0.02, "from its top")
-		T.near(got[i].h, z.h, 0.02, "as high")
-	end
-	WOW.RunScript(row(ns, "headHeight"), "OnMouseWheel", 1)
-	WOW.Advance(SOON)
-	T.near(lit(list)[1].h, zones[1].h + ns.SETTINGS.headHeight.step, 0.6, "higher with it")
-	leave(high)
-	T.eq(#lit(list), 0, "gone")
-	for _, field in ipairs({ "headText", "zoneGap", "questText", "listGap", "questPad", "questIndent" }) do
-		local r = row(ns, field):GetParent()
-		enter(r)
-		T.ok(#lit(list) > 0, field .. ": lit")
-		leave(r)
-	end
-	-- the gap between zones: over each heading but the first, where one zone's ground ends and the next one's map begins
-	ns.KeepSettings({ zoneGap = 10 })
-	WOW.Advance(SOON)
-	ns.S.listPos = 0
-	ns.DrawRows()
-	local gap = row(ns, "zoneGap"):GetParent()
-	enter(gap)
-	zones = {}
-	for _, r in ipairs(ns.F.rows) do
-		if r:IsShown() and r.data.kind == "zone" then
-			zones[#zones + 1] = T.box(ns, r, list)
-		end
-	end
-	got = lit(list)
-	T.eq(#got, #zones - 1, "one before each heading but the first")
-	T.near(got[1].h, 10, 0.02, "as high as it is")
-	T.near(got[1].y + got[1].h, zones[2].y - ns.Layout.zone.over, 0.02, "down to the next heading's map")
-	leave(gap)
-	T.eq(#ns.errors, 0)
-end)
-
 T.test("the settings' pictures of the list aren't drawn while nobody sees them; as they come back they wear what was picked", function()
-	local ns = open()
-	part(ns, "Zone headings")
+	local ns = open(nil, { maps = true })
+	part(ns, "Zone bars")
 	local n, all = nil, {}
 	for _, f in ipairs(WOW.frames) do
 		if f.still and f.map then
@@ -536,7 +443,7 @@ T.test("the settings' pictures of the list aren't drawn while nobody sees them; 
 	WOW.Advance(1)
 	T.eq(painted(), 0, "unseen: not drawn")
 	ns.ToggleOptions()
-	part(ns, "Zone headings")
+	part(ns, "Zone bars")
 	WOW.Advance(1)
 	T.eq(painted(), #all, "in the new look as they come")
 	T.eq(#ns.errors, 0)

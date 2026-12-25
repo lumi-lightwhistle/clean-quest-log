@@ -24,9 +24,9 @@ local function look()
 	local row, V = fold.row, L.chainFold
 	local k = row.over and L.chainRow.lit or 1
 	local c = K.Lit(C.rowTitle.done, k)
-	row.label:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(row.label, c)
 	c = K.Lit(C.placeName.done, row.over and L.chainFold.lit or 1)
-	row.where:SetTextColor(c[1], c[2], c[3])
+	ns.Ink(row.where, c)
 	row.light:SetColorTexture(C.rowLight[1], C.rowLight[2], C.rowLight[3], V.hot)
 	row.light:SetShown(row.over or false)
 end

@@ -100,21 +100,3 @@ function ns.HeadKind(zone)
 	local p = ns.HeadPlace(zone)
 	return p and p.k
 end
-
-----------------------------------------
--- For the settings
-----------------------------------------
--- A heading for a settings picture: `zone`'s, as with `look` (Logic.TEX_HEADS) picked, without
--- its words; `row`: the one made before, for another zone. Placed by its owner.
-function ns.HeadingPicture(on, look, zone, row)
-	if not row then
-		row = K.MakeRow(on)
-		row.heads = look
-		row:EnableMouse(false)
-	end
-	K.FillRow(row, { kind = "zone", zone = zone, open = true, h = L.zone.base }, L.ls.w)
-	for _, part in ipairs({ row.name, row.fold, row.foldShade }) do
-		part:Hide()
-	end
-	return row
-end

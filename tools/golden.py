@@ -1,12 +1,12 @@
 """The golden files: each state's frame tree (tests/golden/<state>.txt, built by tests/test_golden.lua: the first state
-whole, each other as what differs from it), the dispatch trace (dispatch.trace, built by tests/test_dispatch.lua) and what
-each area says it is made of (parts.txt, built by tests/test_parts.lua). Those three suites compare every byte on every run.
+whole, each other as what differs from it) and the dispatch trace (dispatch.trace, built by tests/test_dispatch.lua). Those two
+suites compare every byte on every run.
 
 Usage: python tools/golden.py [name ...]            print what differs between the files and today's code
        python tools/golden.py --update [name ...]   rewrite the files from today's code: only for a deliberate new
                                                     baseline (say so in docs/STATUS.md), never to make a step pass.
                                                     `git diff tests/golden` then says what the change did, part by part
-No names = all of them: the states, then "dispatch" and "parts". A change to a part every state has shows once, in the first state.
+No names = all of them: the states, then "dispatch". A change to a part every state has shows once, in the first state.
 Exit 0 when everything matches (or was written), 1 otherwise, 77 when lupa is missing.
 """
 import argparse
@@ -18,8 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = ROOT / "tests" / "golden"
 NO_LUA = 77
 MAX_DIFF = 60  # diff lines printed per file
-RECORDS = {"dispatch": ("dispatch.trace", "test_dispatch.lua", b"DISPATCH.Trace"),  # besides the states: file, suite, what writes it
-           "parts": ("parts.txt", "test_parts.lua", b"PARTS.Record")}
+RECORDS = {"dispatch": ("dispatch.trace", "test_dispatch.lua", b"DISPATCH.Trace")}  # besides the states: file, suite, what writes it
 
 
 def runtime(suite):
@@ -47,7 +46,7 @@ def diff(path, old, new):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Compare or rewrite the golden frame trees, the dispatch trace and the areas' parts.")
+    ap = argparse.ArgumentParser(description="Compare or rewrite the golden frame trees and the dispatch trace.")
     ap.add_argument("names", nargs="*")
     ap.add_argument("--update", action="store_true", help="rewrite the files from today's code")
     a = ap.parse_args()

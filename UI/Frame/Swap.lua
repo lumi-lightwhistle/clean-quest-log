@@ -32,7 +32,7 @@ local function turn(all)
 	end
 	ns.AsOne("view", function()
 		ns.PlaceSwap()
-		ns.Redraw({ chain = all or "turn", buttons = true, list = all, page = all })
+		ns.Redraw({ chain = all or "turn", buttons = true, list = all and "after", page = all })
 	end)
 	return true
 end
@@ -71,7 +71,7 @@ function ns.SwapBack()
 end
 
 -- The window shut on a page: it reopens on the list, as Back leaves it (the user, 21 Dec 2026, as Blizzard's log
--- does); not drawn, the next show draws. What the settings or Edit mode showed goes first: the player's own view, shut as it
+-- does); not drawn, the next show draws. What the settings showed goes first: the player's own view, shut as it
 -- would be.
 function ns.ShutSwapWithWindow()
 	ns.Lend(nil)

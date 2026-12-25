@@ -27,7 +27,7 @@ local L = {
 -- Header: the close box, the cog beside it, the book and its ring, the title; the pane headers
 ----------------------------------------
 	-- The title bar's buttons: red squares in the middle of the bar between its two gold lines (rounds 68 and 76, 24 Dec 2026,
-	-- docs/decisions/edit-mode.md; how they look: L.redSquare); `glyph`: the gold icon. From the right, the close box `r` in from the
+	-- docs/decisions/header.md; how they look: L.redSquare); `glyph`: the gold icon. From the right, the close box `r` in from the
 	-- window's edge (the fold button under it clears the frame's rail, 15 Dec): close, maximise (L.mm.max), lock, cog.
 	close = { r = 8.87, y = px(12), w = px(30), h = px(30), glyph = px(16) },
 	cog = { y = px(12), w = px(30), h = px(30), glyph = px(20) },
@@ -50,8 +50,8 @@ local L = {
 		tab = { pad = px(12), light = 0.12 }, topLine = 25.88, mid = 13.125, ink = 0.03 },
 	-- The list's header: the search glass starts at `tabX`, `ring` in when the book's ring is over it, else head.pad; the fold button
 	-- ends `endGap` from the edge, and from it leftwards all is `foldGap` apart; under the close box (the header reaching the window's
-	-- right: the map at the left) it shares that box's right edge (the user, 14 Dec 2026).
-	listHead = { ring = 56.01, foldGap = 3.3, endGap = 6.67 },
+	-- right: the map at the left) it shares that box's right edge (the user, 14 Dec 2026). `faint`: All and Ready over the settings' example quests.
+	listHead = { ring = 56.01, foldGap = 3.3, endGap = 6.67, faint = 0.5 },
 	-- The search (UI/Header/Search.lua): its field from the glass's square to `foldGap` before the pin. Words `textL` in, `textR`
 	-- kept free at the right, the count ends `count.r` from it, the X its last square (`clear`: alpha at rest); what is in it is
 	-- cut off `inR` short of its end. `open`, `shut`: `dur` seconds, and from when to when each part fades.

@@ -120,11 +120,11 @@ local function build()
 		ask:Hide()
 	end)
 	later:SetScript("OnEnter", function(self)
-		self.label:SetTextColor(1, 1, 1, 1)
+		ns.Ink(self.label, C.white)
 	end)
 	later:SetScript("OnLeave", function(self)
 		local c = C.askLater
-		self.label:SetTextColor(c[1], c[2], c[3], 1)
+		ns.Ink(self.label, c)
 	end)
 	ask.later = later
 	ns.Paint(function()
@@ -160,7 +160,7 @@ local function layout()
 		card.desc:SetText(c.desc)
 		card.warn:SetText(c.warn)
 		local w = c.hot and C.askWarn or C.askDesc
-		card.warn:SetTextColor(w[1], w[2], w[3], 1)
+		ns.Ink(card.warn, w)
 		for _, fs in ipairs({ card.name, card.desc, card.warn }) do
 			fs:SetWidth(U(S.w))
 		end

@@ -1,5 +1,5 @@
--- Clean Quest Log: what a player's picks (Core/LookRules.lua) make of every colour in ns.C (Logic.LookColors), of the
--- game's own art (Logic.LookArt) and of the quests' difficulty colours (Logic.QuestTone); pure. The numbers are the
+-- Clean Quest Log: what a player's picks (Core/LookRules.lua) make of every colour in ns.C (Logic.LookColors), and of the
+-- game's own art (Logic.LookArt); pure. The numbers are the
 -- round's prototype's (docs/decisions/colours.md).
 local _, ns = ...
 local Logic = ns.Logic
@@ -232,12 +232,8 @@ function Logic.LookArt(o, J)
 end
 
 ----------------------------------------
--- Quest names (the "names" part): the game's difficulty colours, the same said softer, or only on the level
+-- A quest's difficulty (its colours: Core/QuestKinds.lua)
 ----------------------------------------
-Logic.SOFT_TONES = { normal = hex("eccf87"), easy = hex("86bf78"), hard = hex("e2a067"), deadly = hex("e0705c"),
-	grey = hex("99938a") }
-Logic.NAME_CREAM = hex("e6dfcf")
-
 -- Which difficulty one of the game's colours says.
 function Logic.DifficultyTone(r, g, b)
 	if math.abs(r - g) < 0.08 and math.abs(g - b) < 0.08 then
@@ -250,13 +246,4 @@ function Logic.DifficultyTone(r, g, b)
 		return "hard"
 	end
 	return "normal"
-end
-
--- The colour as the picks say it: the game's own, or its softer tone.
-function Logic.QuestTone(names, r, g, b)
-	if names == nil or names == "game" then
-		return r, g, b
-	end
-	local c = Logic.SOFT_TONES[Logic.DifficultyTone(r, g, b)]
-	return c[1], c[2], c[3]
 end

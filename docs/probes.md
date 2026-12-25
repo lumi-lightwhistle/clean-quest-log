@@ -50,14 +50,12 @@ Set on 24 Dec 2026 for the rework: the log in every state worth comparing. Type 
 
 | Region | Scenes |
 |---|---|
-| closed | S1 list, S2 list end, S3 search, S4 search none, S5 ready, S10 area quest, S11 item rewards, S13 edit mode, S14 list hidden |
+| closed | S1 list, S2 list end, S3 search, S4 search none, S5 ready, S10 area quest, S11 item rewards, S13 list hidden |
 | open | S6 page, S8 step |
 | rewards | S7 chain rewards |
 | long | S9 long chain |
 | popup | S12 abandon popup |
-| settings | S15 general, S16 theme, S17 quest names, S19 background, S20 zone headings, S21 sizes, S22 quest page |
-| steps | S18 chain steps, S23 quest chain |
-| low | S24 map |
+| settings | S14 theme, S15 theme colours, S16 quest names, S17 background, S18 zone bars, S19 list size, S20 quest page, S21 quest chain, S22 map, S23 window & sound |
 
 ```
 /run local N=CleanQuestLog._internal N.SwapBack()N.DropSearch()N.SelectQuest(5243)N.SetFilter("all")N.S.listPos=0 N.RenderList()
@@ -72,18 +70,18 @@ Set on 24 Dec 2026 for the rework: the log in every state worth comparing. Type 
 /run CleanQuestLog._internal.PickQuest(93422,true)
 /run CleanQuestLog._internal.PickQuest(5243,true)
 /run local N=CleanQuestLog._internal N.Abandon.Open(N.S.sel)
-/run local N=CleanQuestLog._internal N.Abandon.Close()N.SwapBack()N.ToggleEdit()
-/run local N=CleanQuestLog._internal N.ToggleEdit()N.SetListHidden(true)
-/run local N=CleanQuestLog._internal N.SetListHidden(false)N.OpenOptions("General")
-/run CleanQuestLog._internal.OpenOptions("Theme",1)
-/run CleanQuestLog._internal.OpenOptions("Theme",2,"normal")
-/run CleanQuestLog._internal.OpenOptions("Theme",3)
-/run CleanQuestLog._internal.OpenOptions("Quest list",1)
-/run CleanQuestLog._internal.OpenOptions("Quest list",2)
-/run CleanQuestLog._internal.OpenOptions("Quest list",3)
+/run local N=CleanQuestLog._internal N.Abandon.Close()N.SwapBack()N.SetListHidden(true)
+/run local N=CleanQuestLog._internal N.SetListHidden(false)N.OpenOptions("Theme")
+/run CleanQuestLog._internal.OpenOptions("Theme colours")
+/run CleanQuestLog._internal.OpenOptions("Quest names")
+/run CleanQuestLog._internal.OpenOptions("Background")
+/run CleanQuestLog._internal.OpenOptions("Zone bars")
+/run CleanQuestLog._internal.OpenOptions("List size")
 /run CleanQuestLog._internal.OpenOptions("Quest page")
 /run CleanQuestLog._internal.OpenOptions("Quest chain")
 /run CleanQuestLog._internal.OpenOptions("Map")
+/run CleanQuestLog._internal.OpenOptions("Window")
+/run CleanQuestLog._internal.OpenOptions("Sound")
 ```
 Then this line leaves Settings, and P11 prints the newest error kept (any area; `/cql check` lists them): nil.
 ```

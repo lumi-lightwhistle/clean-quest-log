@@ -342,7 +342,7 @@ end
 -- select, no page; the user, 15 Dec 2026).
 local function clickAction(row, button)
 	local r = row.data
-	if not r or K.Sampled() then -- (the settings' example does nothing)
+	if not r or ns.ListSampled() then -- (the settings' example does nothing)
 		return
 	end
 	if button == "RightButton" then
@@ -362,7 +362,7 @@ local function clickAction(row, button)
 		ns.Redraw({ list = true })
 		K.clicked = nil
 		K.ShowZone(r.zone) -- ListPane.lua
-	elseif r.kind == "quest" and not ns.Opt.PicksKind(r.q) then -- (its colours' page: UI/Options/PageNames.lua)
+	elseif r.kind == "quest" then
 		ns.PickQuest(r.q.id) -- with Swap, its page takes the list's place (UI/Frame/Swap.lua)
 	end
 end

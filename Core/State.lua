@@ -7,7 +7,6 @@ local _, ns = ...
 --   sel                       UI/List (the selected quest)
 --   q, qRaw, qShut, listPos   UI/List (the search, the zones shut for it, how far the list is scrolled, in units)
 --   flt                       UI/List (the list header's tab: "all" or "ready", quests ready to turn in)
---   peek                      UI/List (what the list shows for a setting pointed at: ListPeek.lua)
 --   want                      ns.WantChain only (UI/Drawer/Pane/ChainState.lua: whether the quest chain is to show)
 --   panel                     UI/Drawer (where the chain's panel stands: a table of its own for each quest, ChainState.lua says what
 --                             is in it; the picked step and place in it by ns.SetPick only)
