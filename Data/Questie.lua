@@ -375,6 +375,6 @@ function Q.Forget()
 		wipe(kept)
 	end
 	api = nil
-	Q.ResetItems()
+	Q.ResetIndexes()
 	Q.ResetPlaces()
 end

@@ -96,6 +96,22 @@ Superseded parts: `docs/history/decisions-archive.md`, The chain pane: the whole
   open it in every place; "Show on map" in Map mode selects only (the map is in view). The drawer's wish is Lumi's
   (saved); the tab opens on Quest. The panel's tabs close their gaps on the narrower panel.
 
+## The quests you did, yours, what comes next (25 Dec 2026, round 81)
+- The ask: is a step "done" by its number, or only when you did it, and does a quest you skipped then look like a gap? Tested on every quest in
+  Questie: by its number, 1 list in 12 called a quest done that you had skipped, and 486 lists held quests of another branch.
+- The user's pick, "Stick with G", then "Yes, keep it simple". One rule: **the list shows the quests you did, the one you're on, and what comes
+  next.** No new mark, line or word. Every other branch is left out, done or not, and so is a quest you can no longer do (`exclusiveTo`).
+- Turned down: skipped ones below yours, in their place in grey, or under "Side quests"; a line for each other road ("it feels overdone and
+  too complicated"). Parked for a round of its own, the user's idea: a tab that lays every road out over the whole map ("interesting, even
+  though it's only very niche").
+- Done is the game's word (`IsQuestFlaggedCompleted`); one in your log isn't. A quest needed for yours that the game doesn't call done isn't
+  listed. A quest with parts (The Green Hills of Stranglethorn) comes after them; the finished ones stand before yours (II, IV, III, I).
+- What comes next: the quest yours names; when it names none, the one quest that asks for it; when several do, none (Brotherhood of Thieves,
+  whom three follow: Garrick is on the list once you have him). The steps are numbered in the list's order, so below yours is done.
+- Built: `Data/ChainRoad.lua`; who asks for a quest is read from Questie once for each build of its database, as its items are
+  (`Data/QuestieIndex.lua`, saved as `questLinks`). In game 25 Dec, a level 60's 30 chains: all 196 steps as the game has them (before, five
+  quests not done were called done in two of them); a chain takes 0.3 ms.
+
 ## Auto-open chains; the map's chain button gone; the Back bar's tip (17 Dec 2026)
 - The question: can a player browse a quest's chain without digging into its page? Research round and playground:
   https://claude.ai/artifact/NDoiefWAarUMiAymBAQGss (the user's picks below; every other idea there not taken).

@@ -79,9 +79,11 @@ local function validate(db)
 	ns.ValidSettings(db) -- Picks.lua
 	-- The first-time help tip seen (account-wide; the user, 17 Dec 2026)
 	db.tipRightBack = db.tipRightBack == true or nil
-	local kept = db.questItems
-	if type(kept) ~= "table" or type(kept.made) ~= "string" or type(kept.text) ~= "string" then
-		db.questItems = nil
+	for _, key in ipairs({ "questItems", "questLinks" }) do
+		local kept = db[key]
+		if type(kept) ~= "table" or type(kept.made) ~= "string" or type(kept.text) ~= "string" then
+			db[key] = nil
+		end
 	end
 end
 
@@ -156,10 +158,10 @@ function ns.SaveDrawerWant(on)
 	ns.cdb.drawerWant = on
 end
 
--- The items each quest gives, as text, and the build of QuestieDB it was made from (Data/QuestieRewards.lua); made nil:
--- not known, nothing kept.
-function ns.SaveQuestItems(made, text)
-	ns.db.questItems = made and { made = made, text = text } or nil
+-- An index of Questie's data as text (key: "questItems", the items each quest gives; "questLinks", what comes after and before it), and
+-- the build of QuestieDB it was made from (Data/QuestieIndex.lua); made nil: not known, nothing kept.
+function ns.SaveQuestIndex(key, made, text)
+	ns.db[key] = made and { made = made, text = text } or nil
 end
 
 function ns.SaveChecks(record)

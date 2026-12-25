@@ -44,9 +44,8 @@ Add one here (the cause, where, the fix) when you find it and can't fix it there
 - A hidden UI: the game shuts every window as the UI comes back (`docs/agents/quirks/drawing.md`), so what keeps the log open through it
   (`shut` in `App/Lifecycle.lua`, the ask in `App/Keys.lua`, their tests) is for nothing: to stage 5.
 
-**A design round of its own, before any code:** a chain's step is "done" by its number, not by what you did (6-6). By the game's own word a
-branch you left out stands among the finished steps: the user (25 Dec) asked whether that looks like a gap, "it looks broken", and how best
-to show it. Pictures first: the steps, "9 steps done" folded over one that isn't, the page's word, Rewards' sums.
+**A design round of its own (81):** a chain's step was "done" by its number, not by what you did (6-6). The user's pick, 25 Dec, "keep it
+simple": the quests you did, yours, what comes next (`docs/decisions/chain.md`). Built, checked in the game 25 Dec, committed.
 
 **Not decided here:** a page first opened in a fight has no text or rewards (6-12): out of a fight the game gives a quest's money and items by ID
 with another quest selected (25 Dec), so the rewards could be read without selecting; the text not tried. After a /reload in a fight, whether

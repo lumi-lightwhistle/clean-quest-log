@@ -101,9 +101,8 @@ function Logic.ChainParts(rows, placesOf)
 			part.name, part.k, part.z = name, p.k or 0, p.z
 		end
 		part.last = i
-		local n = r.step < 999 and r.step or i
-		if part.steps[#part.steps] ~= n then
-			part.steps[#part.steps + 1] = n
+		if part.steps[#part.steps] ~= r.step then
+			part.steps[#part.steps + 1] = r.step
 		end
 		if r.state == "current" then
 			part.state = "cur"

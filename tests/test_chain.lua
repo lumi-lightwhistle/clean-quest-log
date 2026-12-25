@@ -58,6 +58,15 @@ local function chainOf(ns, id)
 	return c and mockRows(c)
 end
 
+-- The New Frontier's first step has versions from two other givers, whose XP the mock counted too: one you didn't take isn't listed
+-- (the user, 25 Dec 2026).
+for _, q in ipairs(MOCK.quests) do
+	if q.id == 1015 then
+		local r = q.chain.rows[1]
+		r.count, r.xp = r.count - 2, r.xp - 1120
+	end
+end
+
 local FIELDS = { "range", "lo", "hi", "title", "level", "levelHi", "req", "xp", "zone", "obj", "state", "count" }
 
 -- The object a step starts or ends at when it has no NPC (startedBy / finishedBy = { npcs, objects, items }), or nil.
@@ -130,6 +139,9 @@ T.test("every chained quest in data.js (objects where the mock has no NPC)", fun
 	T.eq(checkAll(ns), OBJECT_ROWS, "object places shown where the mock has none")
 	T.ok(T.reads.public > 0 and T.reads.internal == 0, "every read through the public API")
 end)
+
+-- Egg Freezing beside Tinkee Steamboil, which names it as its next, for all that it doesn't ask for it
+T.catches("on[n][#on[n] + 1] = { id }", "on[n] = on[n]")
 
 T.test("the same rows through Questie's internal module (old QuestieDB, or a contract we no longer fit)", function()
 	for _, opts in ipairs({ { api = "internal" }, { contract = 4 }, { minContract = 6 }, { contract = 4, old = true } }) do
@@ -238,8 +250,10 @@ local function graph()
 	}
 end
 
-T.test("faction masks: Horde drops the Alliance-only step, unknown filters nothing", function()
-	T.FakeQuestie({ quests = graph() })
+T.test("faction masks: the other side's step is left out, unknown filters nothing", function()
+	local g = graph() -- 30 can be had after 10 too, 40 after 20 or 30
+	g[30].preQuestSingle, g[40].preQuestSingle = { 10, 20 }, { 20, 30 }
+	T.FakeQuestie({ quests = g, done = { 10, 20, 30 } })
 	local ns = T.Load()
 	local Logic = ns.Logic
 	local db = ns.Questie.accessor
@@ -256,11 +270,126 @@ T.test("faction masks: Horde drops the Alliance-only step, unknown filters nothi
 	T.eq(titles(ally), "One,Three,Four")
 	T.eq(titles(horde), "One,Two,Four")
 	T.eq(titles(none), "One,Two,Three,Four")
-	T.eq(ally.total, 3, "dense renumbering")
+	T.eq(ally.total, 3, "dense numbering")
 	T.eq(none.total, 4)
 	WOW.player.faction = "Horde"
 	T.eq(titles(ns.Questie.Chain(40)), "One,Two,Four", "the player's own faction")
 end)
+
+-- "1d:10 2c:20 3n:30 4f:40 of 4": each row's step, state and quest.
+local function steps(c)
+	local t = {}
+	for i, r in ipairs(c and c.rows or {}) do
+		t[i] = r.step .. r.state:sub(1, 1) .. ":" .. r.id
+	end
+	return c and table.concat(t, " ") .. " of " .. c.total or "none"
+end
+
+-- The village (Elwynn Forest) and the jungle (Stranglethorn Vale) as QuestieDB has them, in small. 1 leads to the kobolds (2, 3, 4) and
+-- to the thieves (5), whom 6 follows; 7 names 6 as its next, 6 doesn't ask for it. 10 leads to 20, whose parts are 11 to 14,
+-- and 20 to 21. 42 needs both 40 and 41 (which 39 leads to), 45 either of 46 and 47.
+local function stories()
+	local g = {}
+	for id, r in pairs({ [1] = { nextQuestInChain = 2 }, [2] = { preQuestSingle = { 1 }, nextQuestInChain = 3 },
+		[3] = { preQuestSingle = { 2 }, nextQuestInChain = 4 }, [4] = { preQuestSingle = { 3 } }, [5] = { preQuestSingle = { 1 } },
+		[6] = { preQuestSingle = { 5 } }, [7] = { nextQuestInChain = 6 }, [10] = {},
+		[20] = { preQuestSingle = { 10 }, childQuests = { 11, 12, 13, 14 } }, [11] = { parentQuest = 20 }, [12] = { parentQuest = 20 },
+		[13] = { parentQuest = 20 }, [14] = { parentQuest = 20 }, [21] = { preQuestSingle = { 20 } },
+		[39] = {}, [40] = { nextQuestInChain = 42 }, [41] = { preQuestSingle = { 39 } }, [42] = { preQuestGroup = { 40, 41 }, nextQuestInChain = 45 },
+		[45] = { preQuestSingle = { 46, 47 } }, [46] = {}, [47] = {} }) do
+		r.name, r.questLevel, r.requiredLevel, r.zoneOrSort, r.xp = "Quest " .. id, 10, 5, 12, 100
+		g[id] = r
+	end
+	return g
+end
+
+T.test("the quests you did, yours, what comes next (the user, 25 Dec 2026: \"keep it simple\"): done is what you did, no other branch", function()
+	local function list(id, done, links)
+		T.FakeQuestie({ quests = stories(), done = done, links = links })
+		local ns = T.Load()
+		ns.Questie.Chain(id)
+		WOW.NextFrame() -- (the links read)
+		local c = ns.Questie.Chain(id)
+		T.eq(ns.Questie.HasChain(id), c ~= nil, "the list's mark")
+		return steps(c), ns, c
+	end
+	for _, case in ipairs({
+		{ 6, { 1, 5 }, "1d:1 2d:5 3c:6 of 3", "the kobolds never done: not listed, not green" },
+		{ 6, { 1, 2, 3, 4, 5 }, "1d:1 2d:5 3c:6 of 3", "done: another story all the same" },
+		{ 4, { 1, 2, 3 }, "1d:1 2d:2 3d:3 4c:4 of 4", "the very last step, the thieves skipped" },
+		{ 2, { 1 }, "1d:1 2c:2 3n:3 4f:4 of 4", "what comes next" },
+		{ 1, {}, "1c:1 2n:2 3f:3 4f:4 of 4", "at the fork: the way it names" },
+		{ 13, { 10, 12, 14 }, "1d:10 2d:12 2d:14 3c:13 4n:11 5f:20 of 5", "a part: those done before it, the quest they are parts of last" },
+		{ 20, { 10, 11, 12, 13, 14 }, "1d:10 2d:11 2d:12 2d:13 2d:14 3c:20 of 3", "that quest: its parts before it" },
+		{ 20, { 10, 12 }, "1d:10 2d:12 3c:20 4n:11 4f:13 4f:14 of 4", "its parts still to do after it" },
+		{ 21, { 10, 11, 12, 13, 14, 20 }, "1d:10 2d:11 2d:12 2d:13 2d:14 3d:20 4c:21 of 4", "after that quest: its parts are listed still" },
+		{ 40, {}, "1c:40 2n:39 2f:46 3f:41 4f:42 5f:45 of 5", "what comes next needs others too: any one of them, or all" },
+		{ 40, { 47 }, "1d:47 2c:40 3n:39 4f:41 5f:42 6f:45 of 6", "the one of them you did, not the other" },
+		{ 40, { 41, 47 }, "1d:41 1d:47 2c:40 3n:42 4f:45 of 4", "one you did needs nothing more" },
+		{ 45, {}, "none", "nor does yours" },
+		{ 6, { 1, 5, 7 }, "1d:1 1d:7 2d:5 3c:6 of 3", "one that leads to yours, which yours doesn't name", true },
+		{ 5, { 1 }, "1d:1 2c:5 3n:6 of 3", "names no next one, one quest asks for it: that comes next", true },
+		{ 5, { 1 }, "1d:1 2c:5 of 2", "not known without Questie's whole list" },
+		{ 10, {}, "none", "several ask for it: none is the next", true },
+	}) do
+		T.eq(list(case[1], case[2], case[5]), case[3], case[4])
+	end
+	local _, ns, c = list(13, { 10, 12, 14 })
+	T.eq(ns.Logic.XPLeft(c), 300, "still to earn: yours and those to come")
+end)
+-- a step counted as done by its place in the chain
+T.catches("local to = had(id) == 1 and done or ahead", "local to = done")
+T.catches("if had(p) == 1 then\n\t\t\t\t\tdone[", "if true then\n\t\t\t\t\tdone[")
+-- a quest's parts listed after it
+T.catches("\t\teach(L.parts(id), add)\n\t\teach(ids(rec(id).parentQuest), own)", "\t\teach(ids(rec(id).parentQuest), own)")
+-- a quest you did still asking for what comes before it
+T.catches("if all or had(p) == 1 then", "if true then")
+-- what comes next, without what it needs
+T.catches("\t\t\tneed(L.all(id))\n", "")
+T.catches("\t\t\tneed({ one })\n", "")
+-- at a fork that names no next one, the first is taken for it
+T.catches("if not nxt[1] and not L.lone(queue[at])[2] then", "if not nxt[1] then")
+
+T.test("one you can no longer do is left out: Questie's \"only one of these\", said by either", function()
+	local g = stories()
+	g[30] = { name = "Thirty", preQuestSingle = { 4 } }
+	g[31] = { name = "Thirty-one", preQuestGroup = { 30 }, exclusiveTo = { 5 } }
+	g[4].nextQuestInChain, g[30].nextQuestInChain = 30, 31
+	T.FakeQuestie({ quests = g, done = { 1, 2 } })
+	local Q = T.Load().Questie
+	T.eq(steps(Q.Chain(3)), "1d:1 2d:2 3c:3 4n:4 5f:30 6f:31 of 6")
+	WOW.done[5] = true
+	Q.Reset()
+	T.eq(steps(Q.Chain(3)), "1d:1 2d:2 3c:3 4n:4 5f:30 of 5", "you did the other")
+	g[31].exclusiveTo, g[2].exclusiveTo = nil, { 31 }
+	Q.Reset(true)
+	T.eq(steps(Q.Chain(3)), "1d:1 2d:2 3c:3 4n:4 5f:30 of 5", "one you did says so")
+end)
+T.catches("if x == qid or had(x) then", "if x == qid then")
+T.catches("if has(ids(L.rec(x).exclusiveTo), id) then", "if false then")
+
+T.test("what comes after a quest is read once for each build of QuestieDB, a slice a frame; the chains are drawn again", function()
+	local function login(db)
+		T.FakeQuestie({ quests = stories(), done = { 1 }, links = true })
+		WOW.addonMeta.QuestieDB = { Version = "1.1.16", ["X-BUILD-COMMIT"] = "a1" }
+		local ns, told = T.Load({ db = db or {} }), 0
+		local real = ns.DataChanged
+		ns.DataChanged = function(what, ...)
+			told = told + (what == "questie" and 1 or 0)
+			return real(what, ...)
+		end
+		local first = steps(ns.Questie.Chain(5))
+		WOW.NextFrame()
+		return first, steps(ns.Questie.Chain(5)), told, CleanQuestLogDB, ns
+	end
+	local first, then_, told, db, ns = login()
+	T.eq(first .. " / " .. then_ .. " / " .. told, "1d:1 2c:5 of 2 / 1d:1 2c:5 3n:6 of 3 / 1")
+	T.eq(ns.Questie.LinksState(), "ready")
+	first, then_, told = login(db)
+	T.eq(first .. " / " .. told, "1d:1 2c:5 3n:6 of 3 / 0", "the next login: from the save, at once")
+end)
+-- the chains made before the links were read stay
+T.catches("told = function()\n\t\tQ.Reset()", "told = function()")
 
 T.test("other classes' quests are left out (24 Dec 2026): your version alone; for several classes, for all; never the quest itself", function()
 	-- 10 has a priest's (11), a mage's (12) and a mage's or warlock's (13) version, all leading to 20; 30 is the druid's alone
@@ -273,10 +402,12 @@ T.test("other classes' quests are left out (24 Dec 2026): your version alone; fo
 		g[id] = { name = "Version", questLevel = 10, requiredLevel = 5, requiredClasses = classes, nextQuestInChain = 20,
 			startedBy = { { 900 } }, finishedBy = { { 900 } }, zoneOrSort = 12, xp = 100 }
 	end
-	g[20].preQuestSingle, g[30].requiredClasses = { 11, 12, 13 }, 1024
-	T.FakeQuestie({ quests = g })
+	g[20].preQuestSingle, g[30].requiredClasses, g[40].preQuestSingle = { 11, 12, 13 }, 1024, { 20, 30 }
+	T.FakeQuestie({ quests = g, done = { 11, 12, 13 }, links = true })
 	local ns = T.Load()
 	local Logic, db = ns.Logic, ns.Questie.accessor
+	ns.Questie.Chain(20)
+	WOW.NextFrame() -- (the links read)
 	local function rows(qid, class)
 		local c, t = Logic.Chain(qid, db, nil, class), {}
 		for i, r in ipairs(c and c.rows or {}) do
@@ -288,8 +419,11 @@ T.test("other classes' quests are left out (24 Dec 2026): your version alone; fo
 	T.eq(rows(20, 9), "1:13 2:20 3:40 of 3", "one for two classes, a warlock's too")
 	T.eq(rows(20, 11), "1:20 2:30 3:40 of 3", "a druid's")
 	T.eq(rows(20), "1:11 1:12 1:13 2:20 3:30 4:40 of 4", "class unknown: all")
-	T.eq(rows(12, 5), "1:11 1:12 2:20 3:40 of 3", "the quest itself stays, whatever Questie says of its class")
 	T.eq(Logic.ChainXP(Logic.Chain(20, db, nil, 5)), 300, "the experience is yours alone")
+	local done = WOW.done
+	WOW.done = {}
+	T.eq(rows(12, 5), "1:12 2:20 3:40 of 3", "the quest itself stays, whatever Questie says of its class")
+	WOW.done = done
 	UnitClass = function()
 		return "Priest", "PRIEST", 5
 	end
@@ -299,11 +433,11 @@ T.test("other classes' quests are left out (24 Dec 2026): your version alone; fo
 	T.eq(#c.rows, 3, "the player's own class")
 end)
 -- a quest Questie calls another class's drops out of its own chain
-T.catches("(s.id == qid or Logic.ClassOK(s.rec, class)", "Logic.ClassOK(s.rec, class")
+T.catches("return id == qid or next(r) ~= nil and", "return next(r) ~= nil and")
 -- other classes' quests in the chain
-T.catches("FactionOK(s.rec, mask) and", "FactionOK(s.rec, mask) or")
+T.catches("FactionOK(r, mask) and Logic.ClassOK(r, class)", "FactionOK(r, mask)")
 
-T.test("a quest's versions are one row (24 Dec 2026): yours, else the one done, else the first; one name alone isn't a version", function()
+T.test("a quest's versions are one row (24 Dec 2026): the one done, else the first; one name alone isn't a version", function()
 	-- 30 has two more versions (31, 32: Questie marks them "only one of these", 32 from its own side alone); 33 has its name, unmarked
 	local g = graph()
 	for _, r in pairs(g) do
@@ -313,38 +447,27 @@ T.test("a quest's versions are one row (24 Dec 2026): yours, else the one done, 
 		g[id] = { name = "Three", questLevel = 10, requiredLevel = 5, preQuestSingle = { 20 }, exclusiveTo = not_with or nil,
 			startedBy = { { 900 } }, finishedBy = { { 900 } }, zoneOrSort = 12, xp = 100 }
 	end
-	g[30].exclusiveTo, g[20].childQuests = { 31 }, { 31, 32, 33 }
-	T.FakeQuestie({ quests = g })
+	g[30].exclusiveTo, g[40].preQuestSingle, g[40].childQuests = { 31 }, { 20 }, { 30, 31, 32, 33 }
+	for id = 30, 33 do
+		g[id].parentQuest = 40
+	end
+	T.FakeQuestie({ quests = g, done = { 10 } })
 	local ns = T.Load()
-	local Logic, db, had = ns.Logic, {}, {}
-	for k, v in pairs(ns.Questie.accessor) do
-		db[k] = v
-	end
-	db.had = function(id)
-		return had[id]
-	end
 	local function rows(qid)
-		local c, t = Logic.Chain(qid, db), {}
-		for i, r in ipairs(c.rows) do
-			t[i] = r.step .. ":" .. r.id
-		end
-		return table.concat(t, " ") .. " of " .. c.total, c
+		ns.Questie.Reset()
+		return steps(ns.Questie.Chain(qid))
 	end
-	local got, c = rows(20)
-	T.eq(got, "1:10 2:20 3:30 3:33 4:40 of 4", "the first, when you've had none; quests of their own")
-	T.eq(Logic.ChainXP(c), 500, "the experience is counted once")
-	had[31] = 1
-	T.eq(rows(40), "1:10 2:20 3:31 3:33 4:40 of 4", "the one you have done")
-	had[32] = 2
-	T.eq(rows(40), "1:10 2:20 3:32 3:33 4:40 of 4", "the one in your log before it")
-	T.eq(rows(30), "1:10 2:20 3:30 3:33 4:40 of 4", "yours before one you have done")
+	g[20].nextQuestInChain = 40
+	T.eq(rows(20), "1d:10 2c:20 3n:30 3f:33 4f:40 of 4", "the first, when you've had none; quests of their own")
+	T.eq(ns.Logic.ChainXP(ns.Questie.Chain(20)), 500, "the experience is counted once")
+	WOW.done[20], WOW.done[31] = true, true
+	T.eq(rows(40), "1d:10 2d:20 3d:31 4c:40 5n:33 of 5", "the one you have done")
+	T.eq(rows(33), "1d:10 2d:20 3d:31 4c:33 5n:40 of 5", "from beside it")
 end)
 -- a quest's versions each a row
-T.catches("\tsteps = oneVersion(steps, qid, db)\n", "")
+T.catches("add(oneVersion(inOrder(ahead, L, stepOf)), ", "add(inOrder(ahead, L, stepOf), ")
 -- quests of one name taken for versions
-T.catches("and (marks(o.rec, s.id) or marks(s.rec, o.id)) ", "")
--- your quest gives way to its other version
-T.catches("return id == qid and 3 or ", "return ")
+T.catches(" and (marks(o, s) or marks(s, o))", "")
 
 T.test("the game says which version you've had: in your log, done, neither", function()
 	T.FakeQuestie({ quests = graph() })
@@ -366,34 +489,13 @@ T.test("the game says which version you've had: in your log, done, neither", fun
 	T.eq(c, nil, "neither")
 end)
 
-T.test("a same-step sibling ordered before the current quest is marked next", function()
-	local g = graph()
-	for _, r in pairs(g) do
-		r.requiredRaces = 0
-	end
-	-- Quest 25 is a sibling of 30 (both follow 20), so it shares step 3 and sorts before 30 by ID (gen_data.py 82-84).
-	g[25] = { name = "Sibling", questLevel = 10, requiredLevel = 5, requiredRaces = 0, preQuestSingle = { 20 },
-		startedBy = { { 900 } }, finishedBy = { { 900 } }, zoneOrSort = 12, xp = 50 }
-	g[20].childQuests = { 25 }
-	T.FakeQuestie({ quests = g })
-	local ns = T.Load()
-	local c = ns.Logic.Chain(30, ns.Questie.accessor, nil)
-	local states = {}
-	for i, r in ipairs(c.rows) do
-		states[i] = r.title .. ":" .. r.state
-	end
-	T.eq(table.concat(states, ","), "One:done,Two:done,Sibling:next,Three:current,Four:future")
-end)
--- a step on the current step counted as done
-T.catches("elseif step < curStep", "elseif step <= curStep")
-
 T.test("same-titled steps stay apart: a row per quest (Crown of the Earth is 8 rows, not one 4-11)", function()
 	local g = graph()
 	for _, r in pairs(g) do
 		r.requiredRaces = 0
 	end
 	g[20].name, g[30].name = "Crown", "Crown" -- two steps with one title, the current one the first
-	T.FakeQuestie({ quests = g })
+	T.FakeQuestie({ quests = g, done = { 10 } })
 	local ns = T.Load()
 	local t = {}
 	for i, r in ipairs(ns.Questie.Chain(20).rows) do

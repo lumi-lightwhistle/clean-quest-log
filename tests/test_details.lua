@@ -700,7 +700,7 @@ T.test("Questie's items not to be had after all: the page stops waiting and keep
 	T.ok(D.cache[ID] and D.cache[ID].final, "kept: there is nothing to wait for")
 end)
 -- the page waits for ever for items that failed to read
-T.catches('index.state, index.ids = "none", nil\n\t\tns.DataChanged("index")', 'index.state, index.ids = "none", nil')
+T.catches('index.state, index.ids = "none", nil\n\t\t\tspec.told()', 'index.state, index.ids = "none", nil')
 
 T.test("a choice from Questie the client has no name for yet: asked for, and shown once it comes", function()
 	local ns, D = short({ cached = false }, { "Manacle Cuffs", "Whipping Belt" })

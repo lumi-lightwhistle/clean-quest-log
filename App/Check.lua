@@ -118,9 +118,9 @@ local function checkClient(line, f)
 	probe:Hide()
 
 	local Q = ns.Questie
-	line(nil, ("Questie %s (ready %s, data from %s, contract %d, reward items %s), Spoken %s; failed calls %s"):format(
+	line(nil, ("Questie %s (ready %s, data from %s, contract %d, reward items %s, quest links %s), Spoken %s; failed calls %s"):format(
 		tostring(Q.Source() ~= nil), tostring(Q.Ready()),
-		Q.Source() == "public" and "QuestieDB's API" or tostring(Q.Source() or "nothing"), Q.CONTRACT, Q.ItemsState() or "not asked for",
+		Q.Source() == "public" and "QuestieDB's API" or tostring(Q.Source() or "nothing"), Q.CONTRACT, Q.ItemsState() or "not asked for", Q.LinksState() or "not asked for",
 		tostring(rawget(_G, "Spoken") ~= nil or rawget(_G, "VoiceOver") ~= nil), outsideFails()))
 	if Q.refusal then
 		line(false, "QuestieDB: " .. Q.refusal)

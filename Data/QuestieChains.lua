@@ -6,6 +6,33 @@ local Logic, Q = ns.Logic, ns.Questie
 ----------------------------------------
 -- What a chain is made from
 ----------------------------------------
+-- What a quest doesn't say of itself, by the quests that name it: under its ID those that ask for it and that it doesn't name as its next;
+-- under "b" and its ID those it comes next after and doesn't ask for.
+local links = Q.NewIndex({ name = "quest links", kind = "Quest", save = "questLinks",
+	read = function(get, id, add)
+		local ids = Logic.Ids
+		local function asks(q)
+			return ids(get(q, "preQuestGroup"), ids(get(q, "preQuestSingle")))
+		end
+		for _, p in ipairs(asks(id)) do
+			if ids(get(p, "nextQuestInChain"))[1] ~= id then
+				add(p, id)
+			end
+		end
+		local nxt = ids(get(id, "nextQuestInChain"))[1]
+		for _, p in ipairs(nxt and asks(nxt) or {}) do
+			nxt = p ~= id and nxt or nil
+		end
+		if nxt then
+			add("b" .. nxt, id)
+		end
+	end,
+	told = function()
+		Q.Reset()
+		ns.DataChanged("questie")
+	end })
+Q.LinksState = links.State -- for /cql check
+
 Q.accessor = {
 	quest = Q.Quest,
 	place = Q.Place,
@@ -13,6 +40,10 @@ Q.accessor = {
 	xp = Q.QuestXP,
 	had = function(id)
 		return C_QuestLog.IsOnQuest(id) and 2 or C_QuestLog.IsQuestFlaggedCompleted(id) and 1 or nil
+	end,
+	after = links.For,
+	before = function(id)
+		return links.For("b" .. id)
 	end,
 }
 
@@ -25,7 +56,7 @@ end
 ----------------------------------------
 -- Kept till the log's quests or your level are others (Data/SnapshotLive.lua). A read that failed stays FAILED till the next Q.Reset or
 -- Q.Recheck.
-local chainCache, FAILED = {}, {}
+local chainCache, hasCache, FAILED = {}, {}, {}
 -- fn (one of Logic's) of quest id, for your side and class; an error is kept, not only "no chain".
 local function read(fn, id)
 	return ns.Try("chain", fn, id, Q.accessor, Q.FactionMask(), (select(3, UnitClass("player"))))
@@ -43,8 +74,7 @@ function Q.Chain(id)
 	return ok and res or nil
 end
 
--- Whether quest id is on a chain (the list's mark): kept until Questie becomes ready, never filled before.
-local hasCache = {}
+-- Whether quest id is on a chain (the list's mark): kept as long as the chains, never filled before Questie is ready.
 function Q.HasChain(id)
 	local h = hasCache[id]
 	if h == nil then
@@ -82,8 +112,8 @@ end
 -- The chains dropped; all: whatever was read from Questie too.
 function Q.Reset(all)
 	wipe(chainCache)
+	wipe(hasCache)
 	if all then
-		wipe(hasCache)
 		Q.Forget()
 	end
 end

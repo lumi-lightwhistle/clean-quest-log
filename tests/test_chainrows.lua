@@ -318,7 +318,7 @@ T.catches("\t\t\tns.GrooveLight(g, p[1], p[2])\n", "")
 -- every step green, done or not
 T.catches("+ N.top, to, r.state", '+ N.top, to, "done"')
 -- two quests of one step as two pieces
-T.catches("last and r.step == last and last < 999", "false")
+T.catches("if r.step == last then", "if false then")
 -- the steps to come lit again
 T.catches("c and C[c] or BLACK,", "c and C[c] or C.chainEmpty,")
 
@@ -590,8 +590,8 @@ T.test("Logic.ChainParts: a stretch each time the place changes; an unknown plac
 	T.eq(part({ row(1, 1, "current"), row(2, 2, "next") }, {}), "- 1-2 cur k0 znil [1,2]", "nothing known: one, no name")
 	T.eq(part({ row(1, 1, "current", "Durotar"), row(2, 2, "next", "Durotar") }, {}),
 		"Durotar 1-2 cur k0 znil [1,2]", "the quest's own zone when Questie has no place")
-	T.eq(part({ row(1, 4, "done"), row(2, 4, "done"), row(3, 999, "current") }, { A, A, A }),
-		"Ashenvale 1-3 cur k0 z331 [4,3]", "two quests on one step count once; no number: the row's")
+	T.eq(part({ row(1, 4, "done"), row(2, 4, "done"), row(3, 5, "current") }, { A, A, A }),
+		"Ashenvale 1-3 cur k0 z331 [4,5]", "two quests on one step count once")
 end)
 
 T.test("the whole chain, scrolled to your step whenever it comes into view; an ordinary redraw leaves the scroll", function()

@@ -865,7 +865,7 @@ end)
 -- the last build's answer used for a new one
 T.catches("if kept and kept.made == now then", "if kept then")
 -- quest 187 given what 6187 gives
-T.catches('find(";" .. qid .. ":", 1, true)', 'find(qid .. ":", 1, true)')
+T.catches('find(";" .. key .. ":", 1, true)', 'find(key .. ":", 1, true)')
 
 T.test("reward icons take the game's modified click (Shift links, Ctrl tries on); an item not loaded yet is asked for", function()
 	local got, held = {}, true

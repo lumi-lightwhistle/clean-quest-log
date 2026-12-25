@@ -768,6 +768,8 @@ end
 -- { field = value } } laid over the fixture's quests (reputationReward, build 2); opts.items = { [itemID] = { field =
 -- value } } offers its .Item (with GetAllIds) for the tray's item index (and QuestieDB.QueryItemSingle for the
 -- map's item drops); opts.ready = false: Questie loading, till T.QuestieReady(); opts.mute: it can't say when it is ready.
+-- opts.links: its .Quest has GetAllIds, for what comes after a quest (Data/QuestieChains.lua's links).
+-- opts.done = { questID, ... }: the quests you did (default: all that lead to the fixture's).
 -- opts.zones = { ui = { [areaID] = uiMapID }, dungeons = { [areaID] = { name, { { zoneID, x, y } } } } } offers Questie's
 -- ZoneDB (the map, build 3).
 ----------------------------------------
@@ -792,6 +794,25 @@ function T.FakeQuestie(opts)
 			end
 			return out
 		end })
+	end
+	-- The quests that the mock's lead on from are done (they couldn't be in its log else); opts.done: these instead.
+	WOW.done = {}
+	local function lead(id)
+		local q = quests[id] or {}
+		for _, field in ipairs({ "preQuestSingle", "preQuestGroup" }) do
+			for _, p in ipairs(type(q[field]) == "table" and q[field] or {}) do
+				if not WOW.done[p] then
+					WOW.done[p] = true
+					lead(p)
+				end
+			end
+		end
+	end
+	for _, id in ipairs(opts.done or {}) do
+		WOW.done[id] = true
+	end
+	for _, id in ipairs(opts.done and {} or F.chained) do
+		lead(id)
 	end
 	local api = opts.api or "both"
 	T.reads = { public = 0, internal = 0 }
@@ -837,6 +858,16 @@ function T.FakeQuestie(opts)
 			end,
 			Quest = entity(quests), Npc = entity(F.npcs), Object = entity(F.objects),
 		}
+		if opts.links then
+			function lib.Quest.GetAllIds()
+				local ids = {}
+				for id in pairs(quests) do
+					ids[#ids + 1] = id
+				end
+				table.sort(ids)
+				return ids
+			end
+		end
 		F.lib, F.asked = lib, {}
 		LibQuestieDB = not opts.gone and lib or nil -- the old global (opts.gone: a QuestieDB without it)
 		GetLibQuestieDB = not opts.old and function(n, by) -- (opts.old: one too old to be asked by name)

@@ -23,7 +23,7 @@ function K.BarPieces(chain, parts, p)
 			local at, r = p.rows[k], chain.rows[k]
 			if at then -- (none: folded away)
 				local to = at.y + at.h - p.apart / 2 - N.foot
-				if last and r.step == last and last < 999 then
+				if r.step == last then
 					local s = steps[#steps]
 					s[2], s[3] = to, r.state == "current" and r.state or s[3]
 				else

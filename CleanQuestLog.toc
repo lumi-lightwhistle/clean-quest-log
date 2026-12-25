@@ -60,11 +60,13 @@ Data\Details.lua
 Data\QuestGold.lua
 Data\Faction.lua
 Data\Questie.lua
+Data\QuestieIndex.lua
 Data\QuestieChains.lua
 Data\QuestieRewards.lua
 Data\QuestiePlaces.lua
 Data\ExampleChain.lua
 Data\ChainRules.lua
+Data\ChainRoad.lua
 Data\Spoken.lua
 Data\Party.lua
 Data\QuestActions.lua

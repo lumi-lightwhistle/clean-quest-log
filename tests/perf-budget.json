@@ -6,8 +6,8 @@
  },
  "Warm-up after login (pre-draws the closed window)": {
   "widget": 2213,
-  "api": 453,
-  "raised": "24 Dec 2026: 24 Dec 2026: no new call: the stand-in game now has functions the add-on always asked in the real one (C_QuestLog.IsFailed, QuestUtil.CanRemoveQuestWatch), so they count"
+  "api": 537,
+  "raised": "25 Dec 2026: a chain asks the game once for each quest on it whether you did it (docs/decisions/chain.md): two calls a quest, no more widget work"
  },
  "Idle 1 s, window closed": {
   "widget": 0,
@@ -71,15 +71,15 @@
  },
  "Select another quest (click its row)": {
   "widget": 1223,
-  "api": 47,
+  "api": 160,
   "unseen": 11,
-  "raised": "24 Dec 2026: the list has 27 pooled rows, not 28 (the boxes from the sizes in use, stage 3): its rows make their quest parts at other moments, 51 fewer in all"
+  "raised": "25 Dec 2026: a chain asks the game once for each quest on it whether you did it (docs/decisions/chain.md): two calls a quest, no more widget work"
  },
  "Select back (chain quest, drawer content)": {
   "widget": 744,
-  "api": 29,
+  "api": 43,
   "unseen": 7,
-  "raised": "24 Dec 2026: the list has 27 pooled rows, not 28 (the boxes from the sizes in use, stage 3): its rows make their quest parts at other moments, 51 fewer in all"
+  "raised": "25 Dec 2026: a chain asks the game once for each quest on it whether you did it (docs/decisions/chain.md): two calls a quest, no more widget work"
  },
  "QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)": {
   "widget": 35,
@@ -124,9 +124,9 @@
  },
  "Wheel one notch on the list (+0.25 s glide)": {
   "widget": 296,
-  "api": 24,
+  "api": 29,
   "unseen": 0,
-  "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
+  "raised": "25 Dec 2026: a chain asks the game once for each quest on it whether you did it (docs/decisions/chain.md): two calls a quest, no more widget work"
  },
  "Wheel one notch on the page (+0.25 s glide)": {
   "widget": 25,
@@ -259,8 +259,8 @@
  },
  "Map: warm-up after login": {
   "widget": 2213,
-  "api": 453,
-  "raised": "24 Dec 2026: 24 Dec 2026: no new call: the stand-in game now has functions the add-on always asked in the real one (C_QuestLog.IsFailed, QuestUtil.CanRemoveQuestWatch), so they count"
+  "api": 537,
+  "raised": "25 Dec 2026: a chain asks the game once for each quest on it whether you did it (docs/decisions/chain.md): two calls a quest, no more widget work"
  },
  "Map: open the window (the map docks: 2 deliveries)": {
   "widget": 917,
@@ -276,9 +276,9 @@
  },
  "Map: select another quest (the map follows)": {
   "widget": 1229,
-  "api": 51,
+  "api": 164,
   "unseen": 11,
-  "raised": "24 Dec 2026: the list has 27 pooled rows, not 28 (the boxes from the sizes in use, stage 3): its rows make their quest parts at other moments, 51 fewer in all"
+  "raised": "25 Dec 2026: a chain asks the game once for each quest on it whether you did it (docs/decisions/chain.md): two calls a quest, no more widget work"
  },
  "Map: relayout once (the panel re-placed, as Swap's open and Back)": {
   "widget": 150,

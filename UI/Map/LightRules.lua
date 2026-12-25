@@ -140,12 +140,8 @@ function Logic.LabelAt(x, top, foot, w, h, B, gap, side)
 	return max(B.x0 + side, min(B.x1 - side - w, x - w / 2)), max(side, min(B.h - side - h, y))
 end
 
--- What the label says of who a chain step names: how step i of the chain's n stands, and the note's kind (C.note). One
--- outside the count (a loop's) has no number.
+-- What the label says of who a chain step names: how step i of the chain's n stands, and the note's kind (C.note).
 function Logic.StepNote(state, i, n)
 	local done = state == "done"
-	if not i or i > n then
-		return done and "Done" or "A later step", done and "past" or "not"
-	end
 	return (done and "Step %d: done" or "Step %d of %d: later"):format(i, n), done and "past" or "not"
 end

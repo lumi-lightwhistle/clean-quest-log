@@ -1343,8 +1343,9 @@ function C_QuestLog.IsFailed(id)
 	local q = WOW.quests[id]
 	return q and q.failed or false
 end
-function C_QuestLog.IsQuestFlaggedCompleted()
-	return false
+-- WOW.done: { [questID] = true }, the quests you did; one in your log isn't.
+function C_QuestLog.IsQuestFlaggedCompleted(id)
+	return WOW.done ~= nil and WOW.done[id] == true and WOW.quests[id] == nil
 end
 function C_QuestLog.ReadyForTurnIn(id)
 	return (C_QuestLog.IsComplete(id)) -- not a tail call, so the profiler doesn't count it as the add-on's own call

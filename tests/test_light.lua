@@ -1258,7 +1258,6 @@ T.test("a step's note", function()
 	local note = T.Load().Logic.StepNote
 	T.same({ note("done", 2, 10) }, { "Step 2: done", "past" })
 	T.same({ note("ahead", 7, 10) }, { "Step 7 of 10: later", "not" })
-	T.same({ note("ahead", 12, 10) }, { "A later step", "not" }, "one outside the count")
 end)
 
 ----------------------------------------

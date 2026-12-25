@@ -34,11 +34,11 @@ Decisions: `page.md`, `page-head.md`, `page-links.md`, `page-rewards.md`, `medal
 lime. Decisions: `xp-bar.md`.
 
 **Chain** (`UI/Drawer/Pane/`, `UI/Drawer/Chain/`): the drawer over the map: title, Steps | Rewards, by place; its band and the
-page's chain header: `UI/Frame/ChainBand.lua`; `Data/QuestieChains.lua`, `ChainRules.lua`, `Party.lua`. Kit `ns.DrawerKit`. Owns
+page's chain header: `UI/Frame/ChainBand.lua`; `Data/QuestieChains.lua`, `ChainRules.lua`, `ChainRoad.lua`, `Party.lua`. Kit `ns.DrawerKit`. Owns
 `S.want` (`ns.WantChain`), `S.panel` (its pick and place: `ns.SetPick`): `ChainState.lua`. Suites chain*, mapchain. In game: a
 chain; a place, a step, Esc. Decisions: `chain.md`, `chain-panel.md`, `chain-tabs.md`.
 
-**Chain rewards** (`UI/Drawer/Panel/`): the drawer's Rewards view and its foot; `Data/QuestieRewards.lua`.
+**Chain rewards** (`UI/Drawer/Panel/`): the drawer's Rewards view and its foot; `Data/QuestieRewards.lua`, `QuestieIndex.lua`.
 Suite chainpanel. In game: a chain's Rewards. Decisions: `chain-overview.md`, `quest-gold.md`.
 
 **Popup** (`UI/Popups/`): the abandon popup. Suite abandon. In game: Cancel; Esc order; abandon a quest, read chat.
@@ -88,7 +88,7 @@ Decisions: `process.md`, `readme.md`.
 - Row height: Layout `row.h`. The list's right column: `Logic.RightText`, list.
 - The XP bar's numbers and tooltip: `Logic.XPBar` / `XPTip5`, xp; its boxes: Layout `xpf`.
 - Button greying: `ns.RenderButtons`, abandon. Popup place: Layout `pop.top`; its rules: `A.Accept`, abandon.
-- Chain rules: `Data/ChainRules.lua`, chain. Rows: `ChainRows.lua` (`fillRow`, `rowH`), `ChainRender.lua`
+- Chain rules: `Data/ChainRules.lua` (which quests: `ChainRoad.lua`), chain. Rows: `ChainRows.lua` (`fillRow`, `rowH`), `ChainRender.lua`
   (`layoutChain`), Layout `chainRow`, chainrows; bars, fold: `ChainBar`/`Fold.lua`; text: `Logic.StepLine`.
 - A place's name and order: `Logic.ChainParts`, chainrows. The Rewards view: `OverviewRules.lua`, `GainRules.lua`, chainpanel.
 - The place on the map: `MapRules.lua`, maprules.

@@ -55,3 +55,5 @@ ns.pageOpening     2026-12-24  the rework, stage 3: who asks for a draw says how
 ns.Reveal          2026-12-24  as above: ns.Redraw({ list = "reveal" })
 ns.RedButtonAtlases 2026-12-24  the rework, stage 3: /cql check's list is made from the code (App/GameNames.lua), art told as it is asked for
 ns.fallbackButtons 2026-12-24  as above: the game's red button art is on this client, its stand-in template gone
+Logic.ChainWalk    2026-12-25  the chain's list is your road (the user: "keep it simple", docs/decisions/chain.md), no walk over every branch
+Logic.CHAIN_LIMIT  2026-12-25  as above

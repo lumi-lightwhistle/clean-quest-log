@@ -150,7 +150,7 @@ end
 local function draw(b, chain)
 	local S, W = ns.S, L.page.w
 	local r = ns.StepOnPage()
-	local shown = r and r.step <= chain.total and r.step or nil -- a step outside the count (a loop's): none
+	local shown = r and r.step or nil
 	local at, open = shown or chain.current, ns.MapChainOpen()
 	ns.Place(b, F.page, 0, 0, W, B.h)
 	local key = table.concat({ tostring(chain), chain.current, chain.total, tostring(shown), tostring(open), W, ns.Pixel(),

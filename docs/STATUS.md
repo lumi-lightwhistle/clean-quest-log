@@ -14,7 +14,7 @@
 
 ## Open rounds: `29-map-mode`,`38-dividers`,`43-links-reimagined`,`45-panel-texture`,`46-textures-explore`,`48-textures-settings`,
   `49-chain-header`,`50-list-spacing`,`56-open-zone`,`64-card-button-chain`,`66-settings-simplify`,`67-faction-foot`,
-  `69-chain-colours`,`70-zone-lines`,`81-steps-not-done`
+  `69-chain-colours`,`70-zone-lines`
 
 ## 21 Dec: in game, committed
 - a27ba60 (`map-view.md`): not in game: Blizzard's pins. Hide the list (40, `frame.md`): not:
@@ -24,6 +24,7 @@
 ## Missing choose-one items (22 Dec; `quirks/quests.md`): in game; not yet: login
 
 ## Next
+- 81 (`chain.md`): in game, committed, closed.
 - Page links (43): a star chart awaits a pick. https://claude.ai/artifact/6ZgMxYYXoKyZoTjXvJseVU
 - Polish (44): committed. Not in game: the log on the left, combat, a failed quest.
 - In game: 46 (`panel-texture.md`; 45's zipped there), 47, 50, 51, the defaults (`settings.md`), gaps (`list-left.md`), 57 (`page.md`),
