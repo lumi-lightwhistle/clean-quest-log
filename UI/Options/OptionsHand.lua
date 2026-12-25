@@ -162,13 +162,6 @@ function K.Change(spec, fn, by)
 	K.Changed(spec, before, by)
 end
 
--- The run is over: the next nudge is a change of its own.
-function K.EndRun()
-	if last then
-		last.by = nil
-	end
-end
-
 function K.CanUndo()
 	return last ~= nil
 end

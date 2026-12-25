@@ -19,18 +19,8 @@ local ZONE = 3 -- Enum.UIMapType.Zone
 
 -- The zone-level map's name (a town's or a cave's map climbs to its zone), as Clean Quest Tracker's TrackerZones.lua.
 local function mapZone()
-	local id = C_Map.GetBestMapForUnit("player")
-	for _ = 1, 8 do
-		local info = id and C_Map.GetMapInfo(id)
-		if not info then
-			return ""
-		end
-		if info.mapType == ZONE then
-			return info.name or ""
-		end
-		id = info.parentMapID
-	end
-	return ""
+	local info = ns.MapOfType(C_Map.GetBestMapForUnit("player"), ZONE)
+	return info and info.name or ""
 end
 
 -- Where the player stands, town first: the sub-zone (Booty Bay), the zone (Stranglethorn Vale; a dungeon's own name

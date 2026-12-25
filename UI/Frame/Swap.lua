@@ -72,11 +72,8 @@ end
 
 -- The window shut on a page: it reopens on the list, as Back leaves it (the user, 21 Dec 2026, as Blizzard's log
 -- does); not drawn, the next show draws. What the settings or Edit mode showed goes first: the player's own view, shut as it
--- would be. A hidden UI (Alt+Z, a cinematic) leaves the window shown: the page stays.
+-- would be.
 function ns.ShutSwapWithWindow()
-	if ns.frame:IsShown() then
-		return
-	end
 	ns.Lend(nil)
 	if ns.S.swapOpen then
 		ns.S.swapOpen = false

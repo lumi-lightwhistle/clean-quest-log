@@ -20,11 +20,6 @@ local hovered, hoverKey -- the row under the pointer; what it showed when entere
 local pressed, pressKey, lifted, carried -- Swap's pressed row; its quest; slid off it while held; riding out with the list
 local onPillPress -- the press began on the row's party pill (its click comes only if let go there, and the body's there)
 
--- What a row stands for, as a key: its kind and quest or zone.
-local function key(r)
-	return r and (r.kind .. ":" .. tostring(r.q and r.q.id or r.zone or r.text)) or nil
-end
-
 -- A cut title's whole name, in the game's tooltip, in the title's colour; a title that fits gets none.
 local function fullName(row)
 	local q = row.data and row.data.q
@@ -130,7 +125,7 @@ end
 -- After a row's refill: in what light it had; if it shows something else now (the wheel brought it round), in none.
 function K.KeepLight(row)
 	if (row.glow or 0) > 0 then
-		if row ~= hovered and key(row.data) ~= row.glowKey then
+		if row ~= hovered and Logic.RowKey(row.data) ~= row.glowKey then
 			set(row, 0)
 		else
 			paint(row)
@@ -189,7 +184,7 @@ local function rowDown(row, button)
 	local r = row.data
 	if button == "LeftButton" and r and r.kind == "quest" and ns.SwapRowPress() then
 		ns.SwapPressDone() -- a press still riding out with the last list goes now
-		pressed, pressKey, lifted, carried = row, key(r), nil, nil
+		pressed, pressKey, lifted, carried = row, Logic.RowKey(r), nil, nil
 		onPillPress = onPill(row)
 		pressLook(row, true)
 	end
@@ -239,7 +234,7 @@ local function jumped(row)
 	end
 	for _, r in ipairs(ns.F.rows) do
 		if r.data and r.data.kind == "zone" and (r.y - a) * (r.y - b) < 0 then
-			r.glowKey = key(r.data)
+			r.glowKey = Logic.RowKey(r.data)
 			set(r, 1)
 			go(r)
 		end
@@ -255,7 +250,7 @@ local function rowEnter(row, viaButton)
 			release(hovered) -- one hovered row, whatever order the client's leave and enter come in
 		end
 	end
-	hovered, hoverKey, row.glowKey, row.waits = row, key(r), key(r), nil
+	hovered, hoverKey, row.glowKey, row.waits = row, Logic.RowKey(r), Logic.RowKey(r), nil
 	if not r then
 		return
 	end
@@ -287,7 +282,7 @@ function release(row)
 	if GameTooltip:IsOwned(row) then
 		GameTooltip:Hide()
 	end
-	if row:IsVisible() and key(row.data) == row.glowKey then
+	if row:IsVisible() and Logic.RowKey(row.data) == row.glowKey then
 		go(row)
 	else
 		set(row, 0)
@@ -322,7 +317,7 @@ end
 -- tooltip follows); gone from under the pointer (hidden, or the wheel moved it), it is let go.
 function K.Rehover()
 	local p = pressed
-	if p and not carried and not (p.data and p:IsVisible() and key(p.data) == pressKey) then
+	if p and not carried and not (p.data and p:IsVisible() and Logic.RowKey(p.data) == pressKey) then
 		ns.DropRowPress() -- another quest in the pressed row (the wheel, the log changed), or it has gone
 	end
 	local row = hovered
@@ -332,7 +327,7 @@ function K.Rehover()
 	-- (the client's answer leaves out the hit area's: K.FitMouse)
 	if not (row.data and row:IsVisible() and row:IsMouseOver(row.past or 0, -(row.under or 0), 0, 0)) then
 		release(row)
-	elseif key(row.data) ~= hoverKey then
+	elseif Logic.RowKey(row.data) ~= hoverKey then
 		rowEnter(row)
 	else
 		paint(row)

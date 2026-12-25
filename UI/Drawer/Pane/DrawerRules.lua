@@ -127,8 +127,7 @@ end
 ----------------------------------------
 -- What a step gives
 ----------------------------------------
--- What a quest gives (it: Q.PanelItems) -> choose, fixed and the words after "... gives": "" (all, or one), " one of",
--- " one of 2, plus 1" or " one or more of" (database items can't tell a choice from a reward). A lone choice is given.
+-- What a quest gives (it: Q.PanelItems): the items to choose from, and those given whatever is chosen. A lone choice is given.
 function Logic.GiveSplit(it)
 	local items = it and it.items or {}
 	local nc = (it and it.choose) and (it.nChoice or #items) or 0

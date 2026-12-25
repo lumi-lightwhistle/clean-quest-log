@@ -86,8 +86,8 @@ function ns.MapQuest()
 end
 
 -- The selected quest's map context (the settings' example chain in its place: your step's place, and no `sel`, so nothing of
--- the player's is marked for it): { sel, q, chain, pl, z (zone shown), zName, ui, stepZ (the picked step's), none,
--- dungeon, obj, chips }; also drops a picked place or chosen zone the quest no longer has.
+-- the player's is marked for it): { sel, q, chain, pl, z (zone shown), zName, ui, artZ, stepZ (the picked step's), obj,
+-- chips }; also drops a picked place or chosen zone the quest no longer has.
 function ns.MapContext()
 	local S, made, q = ns.S, ns.ExampleChain(), ns.MapQuest()
 	if not q then
@@ -98,14 +98,13 @@ function ns.MapContext()
 	local turnin = Q.Turnin(q.id)
 	local home = questZone(q)
 	local pl = ns.QuestPlaces(q)
-	local ctx = { sel = not made and S.sel or nil, q = q, chain = chain, pl = pl, none = Logic.NoPlaces(pl) }
+	local ctx = { sel = not made and S.sel or nil, q = q, chain = chain, pl = pl }
 	local at = S.panel.pick or made and made.current -- (a row a step)
 	local r = chain and at and chain.rows[at]
 	ctx.stepZ = r and stepZone(r) or nil
 	ctx.z = Logic.MapZone(pl, S.panel.mapZ, ctx.stepZ, home or (turnin and turnin.zoneID))
 	ctx.zName = ctx.z and Q.ZoneName(ctx.z) or q.zone
-	ctx.dungeon = ctx.z and Q.Dungeon(ctx.z)
-	ctx.ui, ctx.artZ, ctx.door = ns.ZoneMap(ctx.z) -- artZ: a dungeon on its entrance's map, its door marked
+	ctx.ui, ctx.artZ = ns.ZoneMap(ctx.z) -- artZ: a dungeon on its entrance's map
 	ctx.obj = S.panel.obj == "end" and pl["end"] and S.panel.obj or nil
 	ctx.chips = Logic.MapZones(pl)
 	return ctx
@@ -139,26 +138,7 @@ end
 ----------------------------------------
 -- The breadcrumbs
 ----------------------------------------
--- The continent map ui lies on (its GetMapInfo), or nil.
-local function continent(ui)
-	if not ui then
-		return nil
-	end
-	for _ = 1, 8 do
-		local ok, info = pcall(C_Map.GetMapInfo, ui)
-		if not (ok and type(info) == "table") then
-			return nil
-		end
-		if info.mapType == 2 then
-			return info
-		end
-		ui = info.parentMapID
-		if not ui or ui == 0 then
-			return nil
-		end
-	end
-	return nil
-end
+local CONTINENT = 2 -- Enum.UIMapType.Continent
 
 -- Map mode's breadcrumbs (UI/Frame/Mode.lua) after World: the continent, a dungeon's entrance zone, the zone shown;
 -- with no ctx, where the player stands.
@@ -166,10 +146,9 @@ function ns.MapCrumbs(ctx)
 	local Q = ns.Questie
 	local ui, names = ctx and ctx.ui, {}
 	if not ui then
-		local ok, best = pcall(C_Map.GetBestMapForUnit, "player")
-		ui = ok and best or nil
+		ui = C_Map.GetBestMapForUnit("player")
 	end
-	local cont = continent(ui)
+	local cont = ns.MapOfType(ui, CONTINENT)
 	if cont and cont.name then
 		names[#names + 1] = cont.name
 	end
@@ -179,8 +158,8 @@ function ns.MapCrumbs(ctx)
 		end
 		names[#names + 1] = ctx.zName
 	elseif ui then
-		local ok, info = pcall(C_Map.GetMapInfo, ui)
-		if ok and type(info) == "table" and info.mapType ~= 2 then
+		local info = ns.MapInfo(ui)
+		if info and info.mapType ~= CONTINENT then
 			names[#names + 1] = info.name
 		end
 	end

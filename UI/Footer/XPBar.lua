@@ -37,12 +37,6 @@ local function inFill(region, x, y, w, h)
 	region:Show()
 end
 
--- The level 60 stone on t, `w` units wide (the chain panel's XP bar wears it too).
-function ns.XPStone(t, w)
-	t:SetTexture(DIR .. "xp_stone60", "REPEAT", "CLAMP")
-	t:SetTexCoord(0, w / L.xpf.stone, 0, 1)
-end
-
 local function showText(Y)
 	Y.text:SetShown(Y.hover and true or false)
 end
@@ -121,23 +115,10 @@ local function buildHit(Y, top)
 	Y.readyHit = ready
 	ready:Hide()
 	ready:EnableMouse(false)
-	ns.XPHover(hit, {
-		spans = function()
-			return { ns.XPSpan("ready", ready) }
-		end,
-		show = function(self, key)
-			ns.XPTooltip5(self, key == "bar" and "cur" or key)
-		end,
-		enter = function()
-			Y.hover = true
-			showText(Y)
-		end,
-		leave = function()
-			Y.hover = false
-			showText(Y)
-			ns.XPTipHiHide()
-		end,
-	})
+	ns.XPHover(hit, ready, function(on)
+		Y.hover = on
+		showText(Y)
+	end)
 	return hit, ready
 end
 
@@ -238,7 +219,8 @@ function ns.RenderXPF()
 			inFill(Y.glass, x, G.y * px, w, G.h * px)
 		end
 	else
-		ns.XPStone(Y.stone, bw + 2 * k)
+		Y.stone:SetTexture(DIR .. "xp_stone60", "REPEAT", "CLAMP") -- (not before: most never see it)
+		Y.stone:SetTexCoord(0, (bw + 2 * k) / L.xpf.stone, 0, 1)
 		inFill(Y.stone, -k, 0, bw + 2 * k, P.h)
 	end
 	local s = {}

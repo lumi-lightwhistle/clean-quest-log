@@ -75,12 +75,11 @@ local function makeView(body, key, field, wheel)
 	thumb:Hide()
 	v.top, v.foot = makeFade(body, true), makeFade(body, false)
 	function v.set(off)
-		off = ns.SlimScroll(content, area, thumb, nil, off, v.total, K.ChainAreaH())
+		off = ns.SlimScroll(content, area, thumb, off, v.total, K.ChainAreaH(), L.lbar.r, 0, 0)
 		ns.S.panel[field] = off
 		if v == K.StepsView then
 			K.DrawRest(off, off + K.ChainAreaH())
 		end
-		ns.CentreSlimThumb(thumb)
 		placeFade(v.top, off)
 		placeFade(v.foot, v.total - v.air - K.ChainAreaH() - off)
 		return off

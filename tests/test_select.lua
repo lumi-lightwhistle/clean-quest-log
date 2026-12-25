@@ -281,7 +281,7 @@ end)
 -- a scroll bar still there for a moment as its pane comes back
 T.catches("acc = first and HOVER_EVERY or acc + dt", "acc = acc + dt")
 -- the list's bar against the frame
-T.catches('TOPRIGHT", -U(L.thumb.r)', 'TOPRIGHT", 0')
+T.catches("contentH(), H, L.thumb.r,", "contentH(), H, 0,")
 
 T.test("a quest row click selects it; a header click shuts and opens its zone for this character", function()
 	local ns = open(6184)
@@ -402,13 +402,14 @@ local function noSearch(ns, what)
 	T.eq(n, all, what .. ": every quest listed, but a folded zone's")
 end
 
-T.test("shutting the log drops the search, by every route; a hidden UI (Alt+Z) keeps it", function()
+T.test("shutting the log drops the search, by every route", function()
 	local ns = open(6184)
 	local routes = {
 		{ "L", function() WOW.PressKey("L") end },
 		{ "Esc", function() WOW.PressEscape() end },
 		{ "the X", function() ns.F.close:Click() end },
 		{ "/cql", function() SlashCmdList.CLEANQUESTLOG("") end },
+		{ "Alt+Z", function() UIParent:Hide() UIParent:Show() end },
 	}
 	for _, r in ipairs(routes) do
 		for _, typing in ipairs({ false, true }) do
@@ -425,11 +426,6 @@ T.test("shutting the log drops the search, by every route; a hidden UI (Alt+Z) k
 			T.ok(visible(ns, 6184), "the selected quest in view")
 		end
 	end
-	search(ns, "azshara")
-	UIParent:Hide()
-	T.eq(ns.S.q, "azshara", "the UI hidden: the log never shut, the search kept")
-	UIParent:Show()
-	T.ok(ns.SearchOpen(), "and its well")
 end)
 -- the log shut keeps its search
 T.catches('try("search dropped", ns.DropSearch)', "-- search kept")

@@ -1,8 +1,8 @@
 -- Clean Quest Log: the chain's rows (round 49, the approved pictures, 23 Dec 2026, docs/decisions/chain-panel.md): a step's
 -- "[60] Name", edge to edge, yours in the gold of its piece of the line with what to do under it, from the level on (round 73),
 -- on one line, cut short (round 59: the page has it whole); the step on the page (S.panel.pick) is lit between two thin lines; a row under the pointer
--- lights up. A click shows the step on the page (ns.PickStep). Settings: which rows have the second line and what it says, the
--- XP number. The bars beside them: ChainBar.lua.
+-- lights up. A click shows the step on the page (ns.PickStep). Settings: which rows have the second line and what it says.
+-- The bars beside them: ChainBar.lua.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C

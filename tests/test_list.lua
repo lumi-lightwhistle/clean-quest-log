@@ -827,7 +827,7 @@ end)
 -- each row the wheel slides under the pointer lights
 T.catches("hovered and K.Moving()", "false")
 -- a row brought round by the wheel keeps the last quest's light
-T.catches("row ~= hovered and key(row.data) ~= row.glowKey", "false")
+T.catches("row ~= hovered and Logic.RowKey(row.data) ~= row.glowKey", "false")
 
 T.test("hover: onto the row's own focus icon or tick box it stays as it is; off the row it goes; one row at a time",
 	function()

@@ -20,9 +20,7 @@ One stage per session. Each ends with a working add-on, every check run, and the
    `..\CQL-rework-pictures\full-read\` (outside git; it goes when the rework is done). "2-5" below is part 2's find 5; look a
    find up in the code before you act on it (those of stage 3 were, but not all of stages 4 and 5).
 4. **Speed.** Done, 25 Dec 2026, timed and looked at in the game: "Stage 4" below. Left: the user's fight test.
-5. **Slim it down.** Dead code and repeats (`tools/shotdiff.py burst` checks a shimmer that stands still now); the
-   textures as DXT BLP, looked at in game (the tracker's session, 25 Dec: this client loads DXT1 and DXT5; the tracker's `tools/pictures.py` writes them); the released copy without
-   comments (`tools/release.py`). Aim: about a quarter of today's size.
+5. **Slim it down.** Made, 25 Dec 2026, timed and looked at in the game: "Stage 5" below.
 6. **Make it last.** A check that names files that keep needing fixes, limits that only go down, a short guide; the tests' three
    stand-in maps (`T.FakeMap`, `game()` in `test_redirect.lua`, `test_marks.lua`'s own) made one; the art names the game knows, read
    from the game once, so that a name it hasn't fails offline.
@@ -39,10 +37,10 @@ medium for the pictures and the released copy; 6 medium. A fresh session each.
 
 ## Causes still to fix
 Add one here (the cause, where, the fix) when you find it and can't fix it there and then; take it out in the change that fixes it.
+- Where two headings meet (S20, Molten Core over Warsong Gulch) the line is a little lighter or darker from one /reload to the next (25 Dec, stages 3 to 5).
+  Likely each row draws a line at the same place and the game picks which lies on top. Not looked into.
 - The log opened while the game's menu is up (Esc, then L; in game 25 Dec, the released add-on's rule too): the game refuses to open its map
   then, and "The game's map can't open here" stays until the log is shut. `D.at` "broken" (`UI/Map/MapDock.lua`): tried again once the menu is gone.
-- A hidden UI: the game shuts every window as the UI comes back (`docs/agents/quirks/drawing.md`), so what keeps the log open through it
-  (`shut` in `App/Lifecycle.lua`, the ask in `App/Keys.lua`, their tests) is for nothing: to stage 5.
 
 **A design round of its own (81):** a chain's step was "done" by its number, not by what you did (6-6). The user's pick, 25 Dec, "keep it
 simple": the quests you did, yours, what comes next (`docs/decisions/chain.md`). Built, checked in the game 25 Dec, committed.
@@ -51,9 +49,54 @@ simple": the quests you did, yours, what comes next (`docs/decisions/chain.md`).
 with another quest selected (25 Dec), so the rewards could be read without selecting; the text not tried. After a /reload in a fight, whether
 the L key can be set up at once (6-21): only a fight shows it.
 
-**For stage 5** (size): dead code (1-16, 1-17, 1-19, 2-23, 3-11, 3-12, 3-21, 4-15, 5-21, 6-24); repeats (1-11, 1-18, 2-18, 2-19, 2-20, 2-22,
-3-16 to 3-20, 4-12, 4-14, 4-16, 4-21, 4-22, 5-19, 5-20, 6-22, 6-23; three drags ask by hand whether the button is still down); names
-and guides that mislead (2-24, 5-22, 6-25); `L.k`, always 1, in about 25 keys of drawn parts for nothing.
+## Stage 5: the size
+25 Dec, on f2c1d7a; in the game the same day. The 159 old files are still in its folder (the user's word).
+
+| | Before | Now | |
+|---|---|---|---|
+| What players download (zip) | 3.4 MB | 1.4 MB | 43% |
+| The add-on unpacked | 11.7 MB | 3.7 MB | 31% |
+| of it pictures (82) | 10.3 MB | 2.8 MB | |
+| of it Lua | 1.4 MB | 0.85 MB released, 1.38 MB in the repo and in your game | |
+| The installed folder | 27.8 MB, 466 files | 4.2 MB, 309 files, once the old files go | 15% |
+| The repo's working files | 33.5 MB | 26 MB: README pictures 5.0 and their sources 4.4, art sources 5.6, history 2.9, tests 2.2 | |
+
+- **Pictures** (`tools/pictures.py`): 51 exact, to the pixel, as a BLP of 256 colours (2 bytes a pixel for 4); 2 within 1 of 255; 11 packed for
+  the graphics card (½ or 1 byte a pixel), looked at beside the exact ones at the size they are drawn; 18 stay TGA (more than 256 colours and small, or
+  smaller so). None is unused, none larger than it is drawn.
+- **Released without comments** (`tools/strip.py`, `docs/RELEASING.md`): no line moves, so a player's error still names our line.
+- **Why not a quarter:** what is left is 11 packed pictures, 1.8 MB, and the program itself. Less would show: pictures at half their size are soft.
+- **The tests:** 977 compared line by line, two and two: 111 pairs have over half their lines alike. The closest were read: what they share is how
+  the scene is set (a fight, a map), not what is checked. None merged.
+
+**In the game**, 25 Dec, the last commit against this, one sitting, 115 frames a second; ms of our own work, first the call, then the frames after it:
+
+| | Before (one run) | Now (one run) |
+|---|---|---|
+| The first open | 20.6 + 5.7 | 17.6 + 6.2 |
+| "Fragments of the Past", from the list | 6.0 to 7.4 + 8.6 to 11.9 | 4.4 to 6.0 + 8.5 to 11.2 |
+| "An Earnest Proposition", again | 3.8 to 4.1 + 42 to 50 | 4.1 to 4.3 + 36 to 38 |
+| Opening again; closing | 6.4 to 7.6; 2.2 to 2.8 | 6.4 to 7.1; 2.2 to 2.8 |
+| At rest, a second: the list; a page | 10.1; 12.1 | 10.4; 12.4 |
+| Memory, all used once | 8.4 MB | 8.1 MB |
+
+About the same: one run each can't show a small gain. Loading time and the pictures' memory weren't measured.
+- **Found there, fixed:** a picture of 256 colours with nothing see-through (the list's stone, the page's edge, the XP bar) drew bright green: its header
+  named the wrong format. `make_art.py --check` fails on it now. Then all 64 on one sheet: none green.
+- **The look:** two passes of the 24 scenes. The panels are the same to the noise floor, but for two things that change at each /reload with the same code too:
+  a quest's choose-one items (`quirks/quests.md`), and in S20 the thin line where two headings meet ("Causes still to fix").
+- Alt+Z twice, on a page and with the settings open: shut, no map left, the list at the next L. `/cql check`: all pass, no error.
+
+**Finds done:** 1-16, 1-17, 1-18, 1-19, 2-22, 2-23, 2-24, 3-12, 3-16, 3-21, 4-15, 4-16 (a test), 5-19, 5-20, 5-21, 5-22 and 6-25 (the comments), 6-22,
+6-24; in part 3-11, 3-18 (the wrong note), 3-19 (Standard's sizes), 3-20 (`hex`). And what kept the log open through a hidden UI.
+**Left, with why:**
+- The user's word: names the tests froze (`ns.U`, with `L.k` always 1, 2-19; `Logic.SearchHit`, `Logic.DefaultStep`, `ns.SplitFirstLetter`,
+  `ns.ScrollPage`); two that change what is seen: the colour swatches in Edit mode answer as the button goes down (4-12), its four small heading
+  pictures as Settings has them (4-14).
+- Moves code about and saves next to nothing; for the change that next needs it: 1-11, 2-18, 2-20 (15 lines, on what draws each heading), 4-21,
+  4-22, 6-23, the four tables a zone stands in (3-18), the panel's names "tray" and "tab" (5-22, 6-25).
+- 3-17 (a kind of quest read off the game's colour): more code, against a patch nobody has seen. 3-19's swatches: colours of their own, of the same name.
+  3-20's mixes by hand: a call each, in what draws. Three drags that ask if the button is down: each lets go another way.
 
 ## Stage 4: what was fixed, timed in the game
 25 Dec, stage 3 and stage 4 in one sitting: two runs each by a script, 115 frames a second, your zone's card on. ms of our own work in the slowest

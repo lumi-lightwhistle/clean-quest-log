@@ -4,4 +4,5 @@
 
 # Textures and images
 *.tga binary
+*.blp binary
 *.png binary

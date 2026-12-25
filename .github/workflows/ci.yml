@@ -70,6 +70,10 @@ jobs:
           VERSION: ${{ steps.next.outputs.version }}
         run: |
           sed -i "s/^## Version: .*/## Version: $VERSION/" CleanQuestLog.toc
+      - name: Install lupa
+        run: pip install lupa==2.8
+      - name: Take the comments out of the Lua, as a release does
+        run: python tools/strip.py --in-place
       - name: Build the zip (uploads nothing)
         uses: BigWigsMods/packager@v2
         with:

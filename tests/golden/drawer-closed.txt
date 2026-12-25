@@ -65,9 +65,9 @@ F.drawerArea Frame parent=F.drawerBody level=5 strata=MEDIUM size=236x436.111 po
 F.drawerContent Frame parent=F.drawerArea level=6 strata=MEDIUM size=236x1 points=TOPLEFT@^.TOPLEFT(0,0)
 F.tabArea Frame parent=F.drawerBody hidden level=5 strata=MEDIUM size=236x436.111 points=TOPLEFT@^.TOPLEFT(0,-28.889) SetClipsChildren(true)
 F.tray Frame parent=F.drawerBody hidden level=5 strata=MEDIUM mouse
-F.tray/Texture2 layer=ARTWORK:0 texture="Interface\\Buttons\\WHITE8X8"
-F.tray/Texture3 layer=ARTWORK:0 texture="Interface\\Buttons\\WHITE8X8"
-F.tray/Texture4 layer=ARTWORK:0 texture="Interface\\Buttons\\WHITE8X8"
+F.tray/Texture2 layer=ARTWORK:0 texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.2,b=0.31,g=0.467,r=0.545},{a=0.75,b=0.31,g=0.467,r=0.545})
+F.tray/Texture3 layer=ARTWORK:0 texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.75,b=0.31,g=0.467,r=0.545},{a=0.75,b=0.31,g=0.467,r=0.545})
+F.tray/Texture4 layer=ARTWORK:0 texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.75,b=0.31,g=0.467,r=0.545},{a=0.2,b=0.31,g=0.467,r=0.545})
 F.drawerSurf.top Texture parent=F.drawerBody layer=BACKGROUND:-8 size=236x195.3 points=TOPLEFT@^.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=1,b=0.098,g=0.106,r=0.11},{a=1,b=0.125,g=0.137,r=0.141})
 F.drawerSurf.foot Texture parent=F.drawerBody layer=BACKGROUND:-8 size=236x269.7 points=TOPLEFT@^.TOPLEFT(0,-195.3) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=1,b=0.067,g=0.071,r=0.075},{a=1,b=0.098,g=0.106,r=0.11})
 F.drawerSurf.tile Texture parent=F.drawerBody layer=BACKGROUND:-6 size=236x465 points=TOPLEFT@^.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetGradient("VERTICAL",{a=1,b=0.119,g=0.162,r=0.191},{a=1,b=0.119,g=0.162,r=0.191}) SetTexCoord(0.26,1.182,0.13,1.946)

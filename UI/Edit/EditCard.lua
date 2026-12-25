@@ -37,11 +37,10 @@ local function part(on, text, click)
 	return b
 end
 
-local function well(w)
+local function well()
 	local f = CreateFrame("Frame", nil, card)
 	A.Field(f)
 	f.lit = A.Lit(f)
-	f.w = w
 	return f
 end
 
@@ -111,7 +110,6 @@ function E.LayCard()
 	local w = at + math.ceil(width(all.part)) + S.segPad
 	K.Put(all, card, x, top, w, S.seg)
 	K.Put(all.part, card, x, top, w, S.seg)
-	card.lit = all.lit
 	all.lit:SetAllPoints(all)
 	return x + w + S.right
 end

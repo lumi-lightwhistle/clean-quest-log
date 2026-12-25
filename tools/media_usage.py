@@ -81,7 +81,7 @@ def main():
     lua = "\n".join(re.sub(r"--.*", "", p.read_text(encoding="utf-8", errors="replace"))  # comments don't count
                     for d in ("Core", "Settings", "Data", "UI", "App") for p in (ROOT / d).rglob("*.lua"))
     unused, by_name = [], []
-    for f in sorted((ROOT / "Media").rglob("*.tga")):
+    for f in sorted(f for f in (ROOT / "Media").rglob("*") if f.is_file()):
         rel = f.relative_to(ROOT).as_posix()
         if norm(rel) in loaded:
             continue

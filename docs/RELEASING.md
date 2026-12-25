@@ -17,7 +17,7 @@ How a change reaches players. The user's pick: `docs/decisions/process.md`, "Rel
    green. Dependabot's monthly PR (the actions the workflows use) is the user's to merge, once its checks pass.
 4. **Release.** Actions > Release > Run workflow (or `gh workflow run release.yml`, optionally with
    `-f kind=beta`, `-f version=1.0.0` or `-f dry_run=true`). `release.yml` runs `tools/prereview.py`,
-   `tools/release.py` (the version and changelog), puts the version in the `.toc`, builds and checks the zip,
+   `tools/release.py` (the version and changelog), puts the version in the `.toc`, takes the comments out of the Lua, builds and checks the zip,
    uploads to CurseForge, pushes the tag `vX.Y.Z` and makes the GitHub release with the zip. Nothing is committed:
    the repo's `.toc` says `Version: dev`, so a copy from the repo shows "dev" in the settings window.
 
@@ -46,6 +46,10 @@ How a change reaches players. The user's pick: `docs/decisions/process.md`, "Rel
 - `BigWigsMods/packager@v2`, config `.github/pkgmeta.yml`. Interface 16001 is WoW Forever, game version 1.60.1.
 - `tools/zipcheck.py ZIP`: one `CleanQuestLog/` folder; a real version; every file the `.toc` names, every Lua file
   named; nothing but the `.toc`, `CHANGELOG.md`, `Core`, `Data`, `UI`, `App`, `Settings`, `Media`.
+- Players get the Lua without its comments (`tools/strip.py`; the repo and the copy in your game keep them): 40% less to load from disk.
+  Every line stays where it is, so a player's error (`UI/List/ListRows.lua:120`) is that line of the release's tag:
+  `git show v1.2.3:UI/List/ListRows.lua | sed -n 120p`. Both are compiled and must come out the same, or the run stops.
+  To see it here: `python tools/strip.py --out FOLDER`.
 - Locally: the packager is a bash script, and Git Bash has no `zip` (the 17 Dec dry run used a stand-in that calls
   Python's zipfile). CI's `zip` job is the real check.
 

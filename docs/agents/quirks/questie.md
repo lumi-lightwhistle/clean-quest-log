@@ -13,7 +13,7 @@ What they do that you wouldn't guess (BUILD-NOTES, M3 and "After M3"; later fact
   object is in The Barrens; the log files the quest under Westfall).
 - `Questie.Turnin` returns nil until Questie is ready (nothing half-loaded is cached). Questie says when it is
   (`Questie.API.RegisterOnReady`, asked at login: `Q.WhenReady`): `Q.BecameReady` drops every cache and has it all drawn once.
-- "A Dark Threat Looms": all 7 steps share the title, so they merge into one "1-7." row (PLAN 4.11 line 400).
+- "A Dark Threat Looms": all 7 steps share the title; each still has a row of its own.
 - Questie knows a dungeon quest's floor (ZoneDB), never its spot: in BRD 0 of 104 NPC spawns have x, y (all -1, -1)
   (12 Dec).
 - QuestieDB gives the header faction 469 "Alliance" a share of every capital's reputation: leave out header factions

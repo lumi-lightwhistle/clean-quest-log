@@ -1,5 +1,5 @@
--- Clean Quest Log: puts every part of the window where it lies (ns.Relayout, after ns.Arrange). The tests check it
--- against a fresh build.
+-- Clean Quest Log: puts every part of the window where it lies (ns.Relayout, after ns.Arrange): as the build ends, and after each
+-- change of what is shown or of its side.
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F

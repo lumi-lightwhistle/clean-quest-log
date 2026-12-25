@@ -538,12 +538,13 @@ T.test("the shots are in the add-on at the size the layout says (1.8 px a unit)"
 	local ns = load(nil, nil)
 	local L = ns.Layout.mm.ask
 	for _, file in pairs(ns.MapAskArt.FILE) do
-		local fh = assert(io.open(CQL_ROOT .. "/Media/" .. file .. ".tga", "rb"), file)
-		local head = fh:read(18)
-		fh:close()
-		local w = head:byte(13) + 256 * head:byte(14)
-		local h = head:byte(15) + 256 * head:byte(16)
+		local w, h = T.PictureSize(file)
 		T.eq(w, math.floor(L.card.w * 1.8 + 0.5), file .. " wide")
-		T.eq(h, math.floor(L.card.h * 1.8 + 0.5), file .. " high")
+		T.near(h * L.shot.used, math.floor(L.card.h * 1.8 + 0.5), 1e-6, file .. " high, but for the rows added under it")
 	end
+	ns.Show()
+	ns.ShowMapAsk()
+	T.near(cardOf(ns.F.mapAsk, "bz").pic._calls.SetTexCoord[4], L.shot.used, 1e-6, "those never shown")
 end)
+-- the rows added under a shot drawn with it
+T.catches("card.pic:SetTexCoord(0, 1, 0, L.mm.ask.shot.used)", "")

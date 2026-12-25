@@ -146,14 +146,12 @@ end
 
 -- Each step guarded, as in onShow: the docked map always goes back to its place.
 local function onHide()
-	local shut = not ns.frame:IsShown() -- else out of sight with the whole UI (Alt+Z, a cinematic): as it was once that is back
+	ns.frame:Hide() -- gone with the whole UI (Alt+Z, a cinematic): shut for good, as the game shuts every window then
 	if I.ticker then
 		I.ticker:Cancel()
 		I.ticker = nil
 	end
-	if shut then
-		I.esc:Hide()
-	end
+	I.esc:Hide()
 	try("arrows", I.ClearArrows)
 	if ns.Abandon.id then
 		try("abandon", ns.Abandon.Close)
@@ -161,9 +159,7 @@ local function onHide()
 	if F.search and F.search:HasFocus() then
 		F.search:ClearFocus()
 	end
-	if shut then -- reopened with no search (the user, 22 Dec 2026)
-		try("search dropped", ns.DropSearch)
-	end
+	try("search dropped", ns.DropSearch) -- reopened with no search (the user, 22 Dec 2026)
 	try("docked map", ns.MapDock.Close) -- back in its place, shut (UI/Map/MapDock.lua)
 	try("list again", ns.ShutSwapWithWindow) -- reopened on the list, never a page left open
 	ns.Sound("IG_QUEST_LOG_CLOSE", true)

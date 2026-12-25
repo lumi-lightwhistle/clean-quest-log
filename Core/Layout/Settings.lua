@@ -28,7 +28,7 @@ L.opt = {
 		cell = { w = 572, out = 16, seg = 40, track = 196, gap = 22, value = 74 } },
 	head = { gap = 16, down = 1 },
 	parts = { y = 36, h = 44, line = 56, thick = 2, gap = 40, note = 38 },
-	rows = 8, first = { head = 38, rows = 62, apart = 48, after = 24 }, -- General and Quest page: their groups, one under the other
+	rows = 8, first = { head = 38, apart = 48, after = 24 }, -- General and Quest page: their groups, one under the other
 	seg = { h = 44, line = 2, pad = 16 },
 	toggle = { w = 54, h = 30, inset = 4 },
 	slider = { h = 40, line = 7, knob = 28, ring = 3, boxH = 38, gapS = 18 },

@@ -48,12 +48,9 @@ local function setQuestieIcons(on)
 		return
 	end
 	prof.enableMapIcons = on
-	local loader = rawget(_G, "QuestieLoader")
-	if type(loader) == "table" and type(loader.ImportModule) == "function" then
-		local ok, qq = ns.CallOut("Questie", loader.ImportModule, loader, "QuestieQuest")
-		if ok and type(qq) == "table" and type(qq.ToggleNotes) == "function" then
-			ns.CallOut("Questie", qq.ToggleNotes, qq, on)
-		end
+	local qq = ns.Questie.Module("QuestieQuest")
+	if qq and type(qq.ToggleNotes) == "function" then
+		ns.CallOut("Questie", qq.ToggleNotes, qq, on)
 	end
 end
 

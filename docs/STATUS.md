@@ -2,10 +2,10 @@
 
 3 KB, lines of 160.
 
-## The rework (`docs/rework.md`): 1 to 4 (speed) made, in game and timed 25 Dec; committed
-- Next: the user's fight test; 5 (size), in a fresh session.
-- Left to see: "To see in the game" (a fight, moving, a group).
-- Before a copy into the game: 159 old files there (16 MB) go only when the user says; after it, a /reload.
+## The rework (`docs/rework.md`): 1 to 4 (speed) in game, committed; 5 (size) in game and committed 25 Dec
+- Next: the user's fight test; "To see in the game"; 6.
+- In the game's folder: 159 old files (16 MB) go only when the user says.
+- The user's word: frozen names; 4-12, 4-14 ("Stage 5").
 
 ## Map mode: on `main` (#2 5d40adc; 71e0242 the maximise arrow). Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
 - In game: all but the settings' map at 120%.

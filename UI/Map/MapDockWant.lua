@@ -12,18 +12,7 @@ local D = ns.MapDock
 -- game's own open does (MapUtil.GetDisplayableMapForPlayer); none (an instance with no map here): nil, the game's
 -- own pick (C_Map.OpenWorldMap with no map: its OnShow shows the player's map, else its fallback).
 function D.PlayerMap()
-	local ui = C_Map.GetBestMapForUnit("player")
-	for _ = 1, 8 do -- a map's parents: a few levels at most
-		if not ui or ui == 0 then
-			break
-		end
-		if C_Map.MapHasArt(ui) then
-			return ui
-		end
-		local info = C_Map.GetMapInfo(ui)
-		ui = info and info.parentMapID
-	end
-	return nil
+	return (ns.MapAbove(C_Map.GetBestMapForUnit("player"), C_Map.MapHasArt))
 end
 
 -- A view, what is asked for: { ui (a map's ID; nil: none known, the map stays as it is) }, or one of these two.
@@ -158,7 +147,7 @@ end
 local WORLD = 1 -- Enum.UIMapType.World
 
 local function another(ui)
-	local info = C_Map.GetMapInfo(ui)
+	local info = ns.MapInfo(ui)
 	local p = info and info.mapType ~= WORLD and info.parentMapID
 	if p and p ~= 0 and p ~= ui then
 		return p

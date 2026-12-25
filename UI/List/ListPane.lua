@@ -201,23 +201,11 @@ local function placeRows()
 			row:SetPoint("TOPLEFT", F.listArea, "TOPLEFT", 0, y)
 		end
 	end
-	local thumb, last = F.listThumb, maxPos()
-	local on = last > 0
-	if on then
-		local top, run = K.Track()
-		local th = max(L.thumb.minH, run * H / contentH())
-		thumb:ClearAllPoints()
-		thumb:SetPoint("TOPRIGHT", F.listArea, "TOPRIGHT", -U(L.thumb.r), -U(top + min(pos / last, 1) * (run - th)))
-		thumb:SetHeight(U(th))
-		thumb:Show()
-	else
-		thumb:Hide()
-	end
-	ns.ShowGrip(thumb, on)
+	ns.PlaceThumb(F.listThumb, F.listArea, pos, contentH(), H, L.thumb.r, K.Track())
 	ns.Try("list picture", K.PlaceCard, pos) -- your zone's card (ListHere.lua)
 	ns.Try("list picture", K.PlaceBeds, pos) -- what lies behind an opened zone's quests (OpenZone.lua)
 	placeFade(F.listFadeTop, pos)
-	placeFade(F.listFade, last - pos)
+	placeFade(F.listFade, maxPos() - pos)
 end
 K.CutArt = cut
 

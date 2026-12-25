@@ -166,7 +166,7 @@ function I.BuildKeys()
 	esc:Hide()
 	UISpecialFrames[#UISpecialFrames + 1] = "CleanQuestLogEscCatcher"
 	esc:SetScript("OnHide", function(self)
-		if not self:IsShown() then -- (else the whole UI is hidden: Alt+Z)
+		if not self:IsShown() then -- (else the whole UI is hidden, Alt+Z: the window's own OnHide shuts it)
 			ns.Hide() -- Esc: the whole window, in one press
 		end
 	end)

@@ -223,8 +223,7 @@ T.test("Collections, a picture worked into it and Smooth on the list; the chain 
 	end
 	T.eq(#names, 11, "the book and six engravings")
 	for _, name in ipairs(names) do
-		local f = io.open(CQL_ROOT .. "/Media/" .. name .. ".tga", "rb")
-		T.ok(f and f:close(), name)
+		T.ok(T.PictureSize(name), name)
 	end
 end)
 -- a picture in the stone without its light

@@ -1,7 +1,7 @@
 -- theme: the window's frame and its XP bar. The painted Default theme (Full / Trimmed, T1) went at the user's word
 -- (13 Dec 2026): an old save's theme fields are dropped and Classic is drawn; the XP bar FINAL rebuilt to fill the
 -- footer's section (the channel the whole section, the fill flush to its border, the crest's centre on C2's, the marks'
--- teeth in whole pixels); the ring and the headers on Classic's lines; and the TGAs the bar names.
+-- teeth in whole pixels); the ring and the headers on Classic's lines; and the pictures the bar names.
 local function open(db, cdb)
 	T.MockLog()
 	T.FakeQuestie()
@@ -117,7 +117,7 @@ T.catches('footer:SetShown(ns.Setting("xpShow")', "footer:Show(")
 -- a plate drawn under the XP bar again (never seen)
 T.catches("foot:EnableMouse(true)\n", 'foot:EnableMouse(true)\n\tfoot:CreateTexture(nil, "BACKGROUND")\n')
 
-T.test("the TGAs the bar names exist and are powers of two", function()
+T.test("the pictures the bar names exist and are powers of two", function()
 	local names = {}
 	for _, n in ipairs({ "xp_stone60", "xp_bar" }) do
 		names[n] = true
@@ -126,15 +126,9 @@ T.test("the TGAs the bar names exist and are powers of two", function()
 		return n >= 1 and n <= 2048 and math.floor(math.log(n) / math.log(2) + 0.5) == math.log(n) / math.log(2)
 	end
 	for n in pairs(names) do
-		local fh = io.open(CQL_ROOT .. "/Media/Themes/default/" .. n .. ".tga", "rb")
-		T.ok(fh, n .. ".tga exists")
-		if fh then
-			local hdr = fh:read(18)
-			fh:close()
-			local w = hdr:byte(13) + hdr:byte(14) * 256
-			local h = hdr:byte(15) + hdr:byte(16) * 256
-			T.ok(pow2(w) and pow2(h), n .. " is " .. w .. "x" .. h)
-		end
+		local w, h = T.PictureSize("Themes/default/" .. n)
+		T.ok(w, n .. " exists")
+		T.ok(pow2(w) and pow2(h), n .. " is " .. w .. "x" .. h)
 	end
 end)
 

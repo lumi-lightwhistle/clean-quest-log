@@ -6,6 +6,7 @@ local _, ns = ...
 local L, F = ns.Layout, ns.F
 local K = ns.ListKit
 local same = ns.ListSame
+local Logic = ns.Logic
 local MOST = 3 -- copies: pointing goes on to a third choice before the second is whole
 
 ----------------------------------------
@@ -294,7 +295,7 @@ function ns.MeetLists()
 	for _, s in ipairs(still) do
 		live(s, function(f)
 			if f.kind and f.data then
-				had[same.Key(f)] = f
+				had[Logic.RowKey(f.data)] = f
 			end
 		end)
 	end
@@ -303,7 +304,7 @@ function ns.MeetLists()
 	end)
 	eachRow(now, function(row, held)
 		row.at = held and K.heldTops[row.idx] or row.y
-		local old = row.on and had[same.Key(row)]
+		local old = row.on and had[Logic.RowKey(row.data)]
 		if not old then
 			return
 		elseif same.Row(old, row) then

@@ -47,15 +47,12 @@ local function where(k)
 	return k.from + (k.s - k.from) * p
 end
 
--- Squeezes f to s, held until let go; around its centre, or (ox, oy) from it.
-function ns.SwapSqueeze(f, s, ox, oy)
+-- Squeezes f to s, held until let go; around its centre.
+function ns.SwapSqueeze(f, s)
 	local k = kit(f)
 	k.give:Stop()
 	k.s = s
 	k.from = 1
-	k.ox, k.oy = ox or 0, oy or 0
-	k.down:SetOrigin("CENTER", k.ox, k.oy)
-	k.up:SetOrigin("CENTER", k.ox, k.oy)
 	k.down:SetDuration(L.mm.swapMotion.press)
 	k.down:SetScaleFrom(1, 1)
 	k.down:SetScaleTo(s, s)
@@ -212,16 +209,12 @@ end
 -- goes on to its end as the page leaves, so the press still finishes, and Back starts on the release (the user, 15 Dec:
 -- waiting for the press made a quick click feel slower than it is). True when it goes Back (Swap.lua's right-click
 -- then leaves Back to it).
-local function backOnRelease(self)
+function ns.SwapPressTakesBack(self)
 	if not (held and ns.SwapSideOver(self) and ns.SwapOpen()) then
 		return false
 	end
 	goBack()
 	return true
-end
-
-function ns.SwapPressTakesBack(self)
-	return backOnRelease(self)
 end
 
 -- The right button down on the quest's side (Swap.lua's hooks, ns.ArmRightBack: the page, strip, header row and their
@@ -235,33 +228,28 @@ function ns.SwapPressDown(self, button)
 	end
 end
 
--- Over the frame with the page still open, Swap.lua's hook has gone Back and the motion took the squeeze; anywhere
--- else it is given back (Swap.lua's hook calls this after its own).
-local function giveBack(self)
+-- The press given back; `taken`: its squeeze is the motion's.
+local function giveBack(taken)
 	held = nil
 	pageLook(false)
 	backLook(false)
-	if not (ns.SwapSideOver(self) and ns.SwapOpen()) and not ns.SwapMoving() then
+	if not taken and not ns.SwapMoving() then
 		letGoPage()
 	end
 end
 
+-- Over the frame with the page still open, Swap.lua's hook has gone Back and the motion took the squeeze; anywhere
+-- else it is given back (Swap.lua's hook calls this after its own).
 function ns.SwapPressUp(self, button)
-	if button ~= "RightButton" or not held or backOnRelease(self) then
-		return
+	if button == "RightButton" and held and not ns.SwapPressTakesBack(self) then
+		giveBack(ns.SwapSideOver(self) and ns.SwapOpen())
 	end
-	giveBack(self)
 end
 
 -- The frame holding the press hid before the release (a page redraw): it is given back, as let go off the page.
 function ns.SwapPressLost(self)
 	if held == self then
-		held = nil
-		pageLook(false)
-		backLook(false)
-		if not ns.SwapMoving() then
-			letGoPage()
-		end
+		giveBack()
 	end
 end
 

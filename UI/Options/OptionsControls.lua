@@ -103,7 +103,6 @@ function K.Toggle(r, spec, right, mid)
 		x:Go(self.on and 1 or 0, snap)
 		draw()
 	end
-	r.sw = b
 	return K.Add(b, spec)
 end
 

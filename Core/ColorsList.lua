@@ -3,10 +3,7 @@
 -- Alphas: Core/Layout/List.lua, L.mm.path.
 local _, ns = ...
 local C = ns.C
-
-local function hex(h)
-	return { tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255 }
-end
+local hex = ns.Logic.HexRGB
 
 ----------------------------------------
 -- The list's rows (UI/List/)

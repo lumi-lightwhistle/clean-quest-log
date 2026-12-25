@@ -65,9 +65,9 @@ L.headCarve = { groove = px(2), dark = 0.7, lip = px(1), light = 0.2, least = 11
 	marks = { w = px(1024), h = px(256), over = px(400), rows = 6, row = px(42), a = 0.95 }, shade = 0.35, count = { 0.94, 1 } }
 -- Where each map's slice starts on your zone's card and in the quest chain (the list's own: L.headSpots, List.lua), by the
 -- client's map ID, in the page's pixels of a map 1004 wide: every zone's picked by eye for what a player knows it by, 60 to 85%
--- across (round 51, the user, 23 Dec 2026). One not here: its middle. The third: how light the map is where your card shows it
--- (its mean, of 255; measured on the explored maps, round 53). The fourth: how bright the chain draws it, so all look alike
--- (round 55, docs/decisions/zone-headings.md, "One light": how to work out a new one).
+-- across (round 51, 23 Dec 2026). One not here: its middle. The third: how light the map is where your card shows it
+-- (its mean, of 255; measured on the explored maps, round 53). The fourth: how bright it is drawn in the sort
+-- panel, the settings (the list, the chain: L.headSpots; round 55, docs/decisions/zone-headings.md, "One light": working out a new one).
 L.headMap.at = {
 	-- Eastern Kingdoms
 	[1416] = { 0, 326, 123, 0.46 }, -- Alterac Mountains: Ruins of Alterac, in snow

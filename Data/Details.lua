@@ -79,7 +79,6 @@ end
 local function read(id)
 	local e = { id = id, choices = {}, rewards = {}, money = 0 }
 	if ns.InCombat() then
-		e.combat = true
 		return e
 	end
 	local idx = C_QuestLog.GetLogIndexForQuestID(id)

@@ -26,7 +26,7 @@ end
 function Logic.XPBar(p, readyXP, readyN, BW, rad, fw)
 	local MAX, CUR = p.max or 0, p.xp or 0
 	local R, N = readyXP or 0, readyN or 0
-	local o = { R = R, N = N, BW = BW, rad = rad }
+	local o = { R = R, N = N }
 	if MAX <= 0 or p.atMax then
 		o.capped, o.c, o.r = true, 0, 0
 		return o

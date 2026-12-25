@@ -28,7 +28,7 @@ T.test("L toggles once per press, on the half ActionButtonUseKeyDown names", fun
 	noKeyboard()
 end)
 -- shut by L, the log takes the next Esc for itself
-T.catches("\tif shut then\n\t\tI.esc:Hide()\n\tend\n", "")
+T.catches("\tI.esc:Hide()\n\ttry(", "\ttry(")
 
 T.test("L bindings: a rebind in combat waits for its end, and the old binding works through combat", function()
 	local ns = load()

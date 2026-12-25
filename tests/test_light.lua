@@ -1227,6 +1227,7 @@ T.test("the small map's explored areas over its art, each on its own layer; othe
 	C_MapExplorationInfo = { GetExploredMapTextures = function(ui)
 		return lists[ui]
 	end }
+	WOW.Fire("MAP_EXPLORATION_UPDATED")
 	local host = CreateFrame("Frame", nil, UIParent)
 	local function drawn()
 		local out = {}

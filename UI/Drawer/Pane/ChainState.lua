@@ -15,7 +15,7 @@ function ns.HasChain()
 	return ns.SelectedChain() ~= nil
 end
 
--- The one gate for the pane: Questie is ready and a quest is selected (a quest with no chain opens it too).
+-- The one gate for the pane: Questie is ready and a quest is selected (or an example chain lent).
 function ns.PaneCan()
 	return ns.Questie.QuestieReady() and (ns.S.sel or ns.ExampleChain()) ~= nil
 end

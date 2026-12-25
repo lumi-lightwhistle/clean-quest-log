@@ -113,7 +113,7 @@ def sync(root, dest, apply=None, verify=None, remove=None):
         copy = changed + absent
         print("sync: %d changed, %d missing, %d extra (dry run; --apply PATH ... copies)" % (len(changed), len(absent),
                                                                                          len(extra)))
-    art = any(f.endswith(".tga") for f in copy)
+    art = any(f.startswith("Media/") for f in copy)
     if copy:
         print("then: /reload" + (" (a picture that still looks old: a full game restart)" if art else ""))
     return 0

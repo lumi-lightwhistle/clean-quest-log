@@ -1,6 +1,6 @@
 # Decisions: Carved lines, the zone headings of plain stone (round 70, 24 Dec 2026)
 The fourth choice of Settings > Quest list > Zone headings (`carve`), "a new option": Zone map stays the default, Thin line as it was (now "Simple": `simple-headings.md`).
-Colours `Logic.CarvedGround`, sizes `L.headCarve`, drawing `K.DrawCarved` (`UI/List/HeadPlace.lua`). The others: `zone-headings.md`.
+Colours `Logic.CarvedGround`, sizes `L.headCarve`, drawing `K.DrawCarved` (`UI/List/Carved.lua`). The others: `zone-headings.md`.
 
 ## What the user asked for
 - Of the plain headings: "it can be quite hard to discern them sometimes". First built "1f": the list's own stone, a little lighter, a groove

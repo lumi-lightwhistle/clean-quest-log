@@ -66,7 +66,6 @@ end
 local want, on, waits = {}, {}, {}
 local triedAt = -1
 local stillX, stillY -- where the pointer was as a question closed (K.Still)
-K.want = want
 
 local show = {}
 

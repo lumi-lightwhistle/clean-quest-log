@@ -14,9 +14,6 @@ local BASE = { row = L.row.h, text = L.row.font, more = 1.4, head = L.zone.h, pa
 	name = L.quest.x, count = L.zone.font - L.zone.countFont, top = L.listPad.top }
 L.zone.base = BASE.head -- a heading in a picture or the sort panel stays so high
 
--- The lowest a quest's row gets: how many rows the list may need (UI/List/ListPane.lua).
-L.row.least = BASE.row - 2 * BASE.more
-
 -- "Simple" (L.simple): each heading a row as high as its name's middle needs, whole and even pixels, so that is one; the rows meet, half of
 -- `zoneGap` in each zone's own room over its name and under its last quest. From 9 (as it comes) up `questPad` is more room to the
 -- quests, pixel for pixel; from there down it goes slower: there is little to take.

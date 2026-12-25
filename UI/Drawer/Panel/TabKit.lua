@@ -7,6 +7,14 @@ local K = ns.DrawerKit
 
 local U = ns.U
 
+local function hitEnter(self) -- a hover box's (K.Hit)
+	if self.tip then
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		self.tip(self)
+		GameTooltip:Show()
+	end
+end
+
 ----------------------------------------
 -- Pools: what a body draws, made as needed and hidden when a draw doesn't use it
 ----------------------------------------
@@ -32,6 +40,7 @@ local MAKE = {
 	hit = function(parent)
 		local h = CreateFrame("Frame", nil, parent)
 		h:EnableMouse(true)
+		h:SetScript("OnEnter", hitEnter)
 		h:SetScript("OnLeave", GameTooltip_Hide)
 		h:SetScript("OnHide", ns.ShutTip)
 		ns.LevelNew(h)
@@ -72,33 +81,19 @@ end
 ----------------------------------------
 -- Drawing helpers (units in the pool's parent)
 ----------------------------------------
--- A line of text at `top` (a smaller font on a line of `rowFont` shares its baseline), from `left` or ending at
--- `right`; cut to `room`. Returns the font string and its width.
-function K.Put(p, s, size, c, top, rowFont, left, right, room)
+-- A line of text, its capitals' middle at y, from `left` or ending at `right`; cut to `room`. Returns the font string and
+-- its width.
+function K.PutMid(p, s, size, c, y, left, right, room)
 	local fs = K.Get(p, "text")
 	fs:SetJustifyH(right and "RIGHT" or "LEFT")
 	fs:SetAlpha(1)
-	return fs, K.PlaceText(fs, p.parent, s, size, c, top, rowFont, left, right, room)
-end
-
--- The same, its capitals' middle at y.
-function K.PutMid(p, s, size, c, y, left, right, room)
-	return K.Put(p, s, size, c, y + (L.head.ink - 0.5) * size, nil, left, right, room)
-end
-
-local function hitEnter(self)
-	if self.tip then
-		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		self.tip(self)
-		GameTooltip:Show()
-	end
+	return fs, K.PlaceText(fs, p.parent, s, size, c, y + (L.head.ink - 0.5) * size, left, right, room)
 end
 
 function K.Hit(p, x, y, w, h, tip)
 	local f = K.Get(p, "hit")
 	ns.Place(f, p.parent, x, y, w, h)
 	f.tip = tip
-	f:SetScript("OnEnter", hitEnter) -- set each time: a pooled hit may have had another
 	ns.Retip(f)
 	return f
 end

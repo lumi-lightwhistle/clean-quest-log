@@ -113,7 +113,7 @@ end)
 
 T.test("saved keys nothing reads are cleared, the ideas with them (round 66)", function()
 	local dead = { "chars", "rewardStyle", "markOnMapClick", "useQuestLogKey", "showLevels", "mapInPage", "width",
-		"listXP", "mapPage" } -- (the list's XP and Page style: 17 Dec 2026)
+		"listXP", "mapPage", "aNewerOne" } -- (the list's XP and Page style: 17 Dec 2026)
 	for _, was in ipairs({ true, false }) do
 		local db = { ideas = { goneIdea = false, dropcap = false } }
 		for _, k in ipairs(dead) do
@@ -125,9 +125,24 @@ T.test("saved keys nothing reads are cleared, the ideas with them (round 66)", f
 		end
 		T.eq(CleanQuestLogDB.ideas, nil, "every idea: the drop cap is always on")
 	end
+	-- what is no setting and kept beside them
+	local index = { made = "1", text = "a" }
+	local kept = { schema = 3, point = { "CENTER", "CENTER", 1, 2 }, tipRightBack = true, mapChoice = "both", mapChoiceN = 2, mapAsked = true,
+		listHidden = true, look = "slate", lookTweaks = { slate = { names = "soft" } }, lookDraft = { btn = "forest" }, checks = { {} },
+		questItems = index, questLinks = index }
+	local want = {}
+	for k, v in pairs(kept) do
+		want[k] = v
+	end
+	T.Load({ db = kept })
+	for k, v in pairs(want) do
+		T.ok(type(CleanQuestLogDB[k]) == type(v), k .. " kept")
+	end
 end)
 -- an old save's dead keys kept (no migrate)
 T.catches("\tmigrate(db)", "")
+-- what isn't a setting lost at each login
+T.catches("(KEPT[key] or ns.SETTINGS[key])", "ns.SETTINGS[key]")
 
 -- Round 66 (docs/decisions/settings.md): a save from before the settings were redone, carried over once.
 T.test("the settings redone: an old save's picks said the new way, once; what is the same for everyone now is dropped", function()

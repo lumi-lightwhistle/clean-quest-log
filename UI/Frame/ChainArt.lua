@@ -134,9 +134,9 @@ end
 ----------------------------------------
 -- A place's map, and its painting
 ----------------------------------------
-local cuts, art = {}, {} -- art: each map's files and size, asked of the game once: a cut is made again as its steps take more room
+local cuts = {}
 ns.On("MAP_EXPLORATION_UPDATED", function()
-	cuts, art, A.seen = {}, {}, A.seen + 1
+	cuts, A.seen = {}, A.seen + 1
 end)
 
 -- The middle of what a map's slice was picked for, in the page's pixels (of 1004) right of where the list's starts, and a map
@@ -154,8 +154,7 @@ local function cutOf(p, o)
 	local key = table.concat({ p.ui, o.w, o.h, o.size, o.at, o.mid or "-" }, ":")
 	local cut = cuts[key]
 	if cut == nil then
-		art[p.ui] = art[p.ui] or { ns.MapFiles(p.ui) }
-		local files, mw, mh = unpack(art[p.ui])
+		local files, mw, mh = ns.MapFiles(p.ui)
 		cut = false
 		if files then
 			local at, page, k = o.spot or p.at or PLAIN, mw / L.headMap.px, o.size / mw

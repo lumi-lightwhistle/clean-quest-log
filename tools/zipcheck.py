@@ -4,6 +4,7 @@ Usage: python tools/zipcheck.py ZIP [--summary FILE] [--self-test]
 
 - One folder, CleanQuestLog/, holding the .toc; its Version line is a real version (not "dev").
 - Every file the .toc names is in the zip, and every Lua file in the zip is named by the .toc.
+- No comments in the Lua: tools/strip.py was run.
 - Only the add-on's own parts: the .toc, CHANGELOG.md and the folders Core, Data, UI, App, Settings and Media.
   Anything else (tools, tests, docs, notes, a stray file) is an error.
 - --summary appends a Markdown report (size, file counts, the file list folded) for the run's page.
@@ -14,6 +15,8 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+import strip
 
 PACKAGE = "CleanQuestLog"
 TOP_FILES = {"CleanQuestLog.toc", "CHANGELOG.md"}
@@ -27,6 +30,8 @@ def check(zpath):
         names = sorted(n for n in z.namelist() if not n.endswith("/"))
         toc_name = "%s/%s.toc" % (PACKAGE, PACKAGE)
         toc = z.read(toc_name).decode("utf-8-sig") if toc_name in names else None
+        lua = {n: z.read(n).decode("utf-8") for n in names if n.endswith(".lua")}
+    problems += ["comments left in %s (tools/strip.py)" % n for n, text in lua.items() if strip.strip(text) != text]
     if toc is None:
         return ["no %s in the zip" % toc_name], names, None, Path(zpath).stat().st_size
     for n in names:
@@ -75,6 +80,7 @@ def self_test():
              ("stray", {"Core/Core.lua": "", "UI/A.lua": "", "tools/x.py": ""}, "0.2.0", 1),
              ("missing", {"Core/Core.lua": ""}, "0.2.0", 1),
              ("unlisted", {"Core/Core.lua": "", "UI/A.lua": "", "UI/B.lua": ""}, "0.2.0", 1),
+             ("comments", {"Core/Core.lua": "-- why\n", "UI/A.lua": ""}, "0.2.0", 1),
              ("dev", {"Core/Core.lua": "", "UI/A.lua": ""}, "dev", 1)]
     fails = []
     with tempfile.TemporaryDirectory() as d:

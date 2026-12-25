@@ -368,18 +368,11 @@ function K.FadeIn(dur)
 	F.pageFade:Play()
 end
 
--- The page's slim scroll (ns.SlimScroll), its bar moved to its own place (L.ps.bar); then the foot's fade.
+-- The page's slim scroll, then the foot's fade.
 local function drawScroll()
-	local S, H = ns.S, K.ViewH()
+	local S, H, B = ns.S, K.ViewH(), L.ps.bar
 	local total = F.pageHeight or H
-	S.pageOff = ns.SlimScroll(F.pageContent, F.pageArea, F.pageThumb, nil, S.pageOff, total, H)
-	if F.pageThumb:IsShown() then
-		local B = L.ps.bar
-		local run = H - B.top - B.foot
-		local th = math.max(L.thumb.minH, run * H / total)
-		F.pageThumb:SetHeight(U(th))
-		F.pageThumb:SetPoint("TOPRIGHT", F.pageArea, "TOPRIGHT", -U(B.right), -U(B.top + S.pageOff / (total - H) * (run - th)))
-	end
+	S.pageOff = ns.SlimScroll(F.pageContent, F.pageArea, F.pageThumb, S.pageOff, total, H, B.right, B.top, B.foot)
 	placeFade(H, total - H - S.pageOff > 0.5)
 end
 

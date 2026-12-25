@@ -34,8 +34,14 @@ local function fileSize(n)
 end
 
 -- Map ui's files in its art's own pixels, and its art's size: { file, sub, x, y, w, h, u, v } each, u and v the shares of the
--- file its art fills, sub its layer (0 the base, 1 and 2 what you have explored, over it; base: the base alone). Or nil.
-function ns.MapFiles(ui, base)
+-- file its art fills, sub its layer (0 the base, 1 and 2 what you have explored, over it; base: the base alone). Or nil. Asked of the game
+-- once a map, and again once you explore more: not to be changed by who asks.
+local kept = {}
+ns.On("MAP_EXPLORATION_UPDATED", function() -- (before the ones that draw again: this file loads first)
+	kept = {}
+end)
+
+local function mapFiles(ui, base)
 	local info, tex = ns.MapArt(ui)
 	if not info then
 		return nil
@@ -64,6 +70,21 @@ function ns.MapFiles(ui, base)
 		end
 	end
 	return out, info.layerWidth, info.layerHeight
+end
+
+function ns.MapFiles(ui, base)
+	if base then
+		return mapFiles(ui, base)
+	end
+	local k = ui and kept[ui]
+	if not k then
+		k = { mapFiles(ui) }
+		if not k[1] then
+			return nil
+		end
+		kept[ui] = k
+	end
+	return unpack(k)
 end
 
 ----------------------------------------

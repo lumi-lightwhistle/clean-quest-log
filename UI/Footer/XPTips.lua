@@ -173,48 +173,18 @@ end
 ----------------------------------------
 -- One owner for the bar's tooltips
 ----------------------------------------
--- The bar's hit frame owns its tooltips; the pointer's x picks the part. opt.spans() lists { key, left, right } (screen
--- x; nil when not shown), opt.show(hit, key) draws a key's tooltip ("bar": no part), opt.enter / opt.leave run as the
--- pointer comes and goes. Leaving a part takes EDGE units of slack, so edges don't flicker. Parts nest: narrowest wins.
--- A still pointer over a bar not redrawn since (hit.spansMoved, set by the redraw) picks nothing new: skipped.
+-- The bar's hit frame owns its tooltip, lit by the part under the pointer's x: "ready" over the box `ready` (a frame with no
+-- mouse), else "cur". Leaving the ready part takes EDGE units of slack, so its edges don't flicker. told(on) runs as the pointer
+-- comes and goes. A still pointer over a bar not redrawn since (hit.spansMoved, set by the redraw) picks nothing new: skipped.
 local EDGE = 1.5
-local list = {} -- reused by pick
-local function byLeft(a, b)
-	return a[2] < b[2]
+
+local function pick(hit, ready, was, cx)
+	local x, l, r = cx / hit:GetEffectiveScale(), ready:GetLeft(), ready:GetRight()
+	local slack = was == "ready" and ns.U(EDGE) or 0
+	return ready:IsShown() and l and r and x >= l - slack and x <= r + slack and "ready" or "cur"
 end
 
-local function pick(hit, spans, was, cx)
-	local x = cx / hit:GetEffectiveScale()
-	for i = #list, 1, -1 do
-		list[i] = nil
-	end
-	for _, s in pairs(spans()) do -- a part not shown is nil: pairs, not ipairs, keeps the ones after it
-		list[#list + 1] = s
-	end
-	table.sort(list, byLeft)
-	for _, s in ipairs(list) do
-		if s[1] == was and x >= s[2] - ns.U(EDGE) and x <= s[3] + ns.U(EDGE) then
-			return was
-		end
-	end
-	local best
-	for _, s in ipairs(list) do
-		if x >= s[2] and x <= s[3] and (not best or s[3] - s[2] < best[3] - best[2]) then
-			best = s
-		end
-	end
-	return best and best[1] or "bar"
-end
-
--- A box frame (no mouse) as a part: nil when it isn't shown or placed.
-function ns.XPSpan(key, box)
-	local l, r = box:GetLeft(), box:GetRight()
-	if box:IsShown() and l and r then
-		return { key, l, r }
-	end
-end
-
-function ns.XPHover(hit, opt)
+function ns.XPHover(hit, ready, told)
 	local on, lastX
 	local function follow()
 		local cx = GetCursorPosition()
@@ -222,18 +192,16 @@ function ns.XPHover(hit, opt)
 			return
 		end
 		lastX, hit.spansMoved = cx, nil
-		local now = pick(hit, opt.spans, on, cx)
+		local now = pick(hit, ready, on, cx)
 		if now ~= on then
 			on = now
-			opt.show(hit, now)
+			ns.XPTooltip5(hit, now)
 		end
 	end
 	local following = ns.Watch("xp tooltip", follow) -- an error stops the follow; the leave still hides (ST1)
-	hit:SetScript("OnEnter", function(self)
+	hit:SetScript("OnEnter", function()
 		on, lastX = nil, nil
-		if opt.enter then
-			opt.enter(self)
-		end
+		told(true)
 		ns.Try("xp tooltip", follow)
 		following:Go()
 	end)
@@ -241,9 +209,8 @@ function ns.XPHover(hit, opt)
 		following:Stop()
 		on = nil
 		ns.ShutTip(self)
-		if opt.leave then
-			opt.leave(self)
-		end
+		told(false)
+		ns.XPTipHiHide()
 	end
 	hit:SetScript("OnLeave", left)
 	hit:SetScript("OnHide", left) -- the log shut under the pointer: no leave is told

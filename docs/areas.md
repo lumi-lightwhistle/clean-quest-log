@@ -23,6 +23,10 @@ layout, list, select, theme, ideas. In game: `/cql check` "list header", "cog". 
 focus, ideas, live. In game: Up / Down; fold; sort; row menu; focus; party pill (`Party.fake`).
 Decisions: `list.md`, `list-left.md`, `list-sort.md`, `list-hover.md`, `open-zone.md`, `zone-first.md`, `zone-headings.md`,
 `simple-headings.md`, `carved-lines.md`, `party.md`.
+A zone heading, by file: `HeadPlace` what its picture is of, `HeadMap` drawing it, `HeadMark` its kind's mark, `HeadRules` its pure
+rules, `Carved` and `Simple` the looks with no picture, `HereArt` / `HereMap` / `ListHere` your zone's card, `OpenZone` what lies behind
+an opened zone's quests. Around the rows: `ListFoot` the list's end, `ListTwin` and `ListSame` one list going over into the next, `ListPiece` /
+`ListSample` / `ListPeek` the settings' pictures of it, `KindLight` a kind of quest lit from Edit mode.
 
 **Page** (`UI/Page/`): the chain's header, title, level line, goals, turn-in, text, rewards, ink rules, drop cap, Read aloud
 (`Data/Spoken.lua`); a chain step. Kit `ns.PageKit`. Owns `S.pageOff`, `S.goalsOpen`. Suites questpage, pagefx, pagemap,

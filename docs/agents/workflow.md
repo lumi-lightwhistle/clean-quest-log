@@ -59,7 +59,7 @@ they are. Too big for the session, or a stage of `docs/rework.md` covers it: add
 - Don't press Enter while a game popup is up (`docs/agents/quirks/quests.md`).
 - Dismissing the menu by clicking the list selects a quest: click the page instead (the spot on this screen is in
   `CLAUDE.local.md`).
-- `/reload` loads a file newly named in the `.toc` (12 and 15 Dec) and new and changed TGAs (14-24 Dec).
+- `/reload` loads a file newly named in the `.toc` (12 and 15 Dec) and new and changed pictures (TGA 14-24 Dec; BLP 25 Dec).
 - `Screenshot()` in a `C_Timer` callback saves nothing; in `/run`, `format('%s', bool)` fails silently: print 1 or 0
   (15 Dec).
 - Zooms blur thin lines and can be stale: measure rows at native size in the saved JPG (15 Dec).

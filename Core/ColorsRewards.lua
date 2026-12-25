@@ -2,10 +2,7 @@
 -- the size lint): on the parchment, on the plate they stand pinned on, and the items' slots.
 local _, ns = ...
 local C = ns.C
-
-local function hex(h)
-	return { tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255 }
-end
+local hex = ns.Logic.HexRGB
 
 ----------------------------------------
 -- The rewards round (14 Dec 2026): item names in quality ink on the parchment (the playground's QI), the labels

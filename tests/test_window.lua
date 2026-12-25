@@ -199,7 +199,7 @@ T.catches("\t\tF.cog.Light(true)\n", "")
 -- the cog still lit once a hidden UI (Alt+Z) shut the settings
 T.catches('f:HookScript("OnHide", W.Shut)', 'f:HookScript("OnHide", function() panel:Hide() end)')
 
-T.test("the whole UI hidden (Alt+Z, a cinematic): the log as it was once that is back, its map in it, and Esc shuts it", function()
+T.test("the whole UI hidden (Alt+Z, a cinematic): the log shut, its map with it; it opens on the list, its map in it", function()
 	for _, nested in ipairs({ "after", "at once" }) do
 		WOW.nested = nested
 		for _, view in ipairs({ "list", "page" }) do
@@ -219,21 +219,19 @@ T.test("the whole UI hidden (Alt+Z, a cinematic): the log as it was once that is
 			T.eq(w:IsShown(), false, what .. ": no map of the game's left")
 			UIParent:Show()
 			WOW.Advance(1)
-			T.eq(tostring(ns.frame:IsVisible()) .. " " .. ns.SwapView(), "true " .. view, what)
-			T.ok(ns.MapDock.Docked() and w:IsVisible(), what .. ": the map in it")
-			WOW.PressEscape()
-			WOW.NextFrame()
-			T.eq(ns.frame:IsShown(), false, what .. ": Esc")
+			T.eq(ns.frame:IsShown(), false, what .. ": the log shut")
+			T.eq(w:IsShown(), false, what .. ": the map not left open without it")
+			T.eq(CleanQuestLogEscCatcher:IsShown(), false, what .. ": Esc has nothing of ours to shut")
 			ns.Show()
 			WOW.Advance(1)
-			T.eq(ns.SwapView(), "list", what .. ": shut by the player, it opens on the list")
+			T.eq(ns.SwapView(), "list", what .. ": it opens on the list")
+			T.ok(ns.MapDock.Docked() and w:IsVisible(), what .. ": the map in it")
 			ns.Hide()
 		end
 	end
 end)
--- the log gone for good with the UI: shut by its own Esc catcher
-T.catches("\t\tif not self:IsShown() then -- (else", "\t\tif true then -- (else")
-T.catches("\tif shut then\n\t\tI.esc:Hide()", "\tif true then\n\t\tI.esc:Hide()")
+-- a hidden UI leaves a page for the next open
+T.catches('\ttry("list again", ns.ShutSwapWithWindow)', "\t")
 
 T.test("the padlock is lit while the window is unlocked; dim once locked, shut and opened, or after a reload", function()
 	local ns = open()

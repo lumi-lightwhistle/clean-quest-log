@@ -27,8 +27,8 @@ topics are beside this file.
   other ways to be hidden. A handler reads what is so now (`IsShown`, `IsVisible`), not what its name says. Ours must be right in both
   orders: `tests\wow.lua` runs them late, with `WOW.nested = "at once"` inside the call.
 - In its OnHide a frame that was hidden itself says `IsShown()` false; one that went with its parent, as all do with Alt+Z or a
-  cinematic, says true: only the first is shut (24 Dec; `App/Keys.lua`, `App/Lifecycle.lua`). But the game then shuts every window, ours by its
-  Esc catcher: Alt+Z calls `CloseAllWindows` itself, and `Blizzard_Game/Shared/Game.lua` does at "UI.TopLevelParentShown" (25 Dec).
+  cinematic, says true (24 Dec; `App/Keys.lua`). The game then shuts every window (Alt+Z calls `CloseAllWindows` itself,
+  `Blizzard_Game/Shared/Game.lua` does at "UI.TopLevelParentShown", 25 Dec): the log's OnHide shuts it for good too (`App/Lifecycle.lua`).
 - A button disabled under the pointer hears no OnLeave: put its light out by hand (`b.Rest`, `Core/Press.lua`; 24 Dec).
 
 ## Pictures
@@ -43,7 +43,8 @@ topics are beside this file.
 - `Frame:SetAlphaGradient`: none inside another (not drawn at first); a clip inside it isn't faded
   (24 Dec). Never `SetIsFrameBuffer`: it left false colours all over.
 - Short slanted `CreateLine` lines draw as specks or not at all: use Textures (`Logic.Stripe`, in git history).
-- Non-power-of-two TGAs draw (the 48 x 48 beads, 13 Dec); REPEAT-wrapped ones stay power of two.
+- Non-power-of-two pictures draw (TGA, 13 Dec; BLP, packed ones too, 25 Dec); REPEAT-wrapped ones stay power of two.
+- A BLP of 256 colours names format 8 in its header, see-through or not; with 0 it draws bright green, as a missing picture does (25 Dec).
 - A clear `SetCursor` texture shows as a black box; `UI_RESIZE_CURSOR` has no left-right twin; Edit Mode never
   changes the cursor (13 Dec).
 

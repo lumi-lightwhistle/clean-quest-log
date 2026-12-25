@@ -269,7 +269,7 @@ T.test("every box: the settings page it leads to is there; each setting is one t
 	local ns = open()
 	local pages = {}
 	for _, p in ipairs(ns.OPTION_PAGES) do
-		pages[p.name] = true
+		pages[p.name] = p
 	end
 	for key, def in pairs(ns.Edit.BOXES) do
 		T.ok(pages[def.page], key .. ": its page")
@@ -283,7 +283,18 @@ T.test("every box: the settings page it leads to is there; each setting is one t
 	T.ok(ns.F.options:IsShown() and not ns.Editing(), "More settings")
 	T.ok(ns.F.cog.lights[1]:IsShown(), "and the cog lit")
 	T.ok(T.SettingRow(ns, "questPad"):IsVisible(), "on the page of the list, at its sizes")
+	for key, def in pairs(ns.Edit.BOXES) do
+		ns.OpenOptions(def.page, def.part, def.kind)
+		local page
+		for i, p in ipairs(ns.OPTION_PAGES) do
+			page = p.name == def.page and ns.Opt.Win.body.box.leaves[i] or page
+		end
+		T.ok(page:IsVisible(), key .. ": its page opens")
+		T.ok(not def.part or page.box.leaves[def.part]:IsVisible(), key .. ": its part")
+	end
 end)
+-- a box that leads to a part its page hasn't got
+T.catches('page = "Theme", part = 3, kind = s.key', 'page = "Theme", part = 4, kind = s.key')
 
 T.test("a box's pictures: four in one row; nine in rows of three, none over another, all inside it", function()
 	local ns = edit()

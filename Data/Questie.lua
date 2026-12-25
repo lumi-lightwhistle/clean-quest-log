@@ -1,5 +1,5 @@
 -- Clean Quest Log: the Questie bridge: its quests, NPC and object places, the XP fallback. Every Questie call is pcall'd; without
--- Questie ready there is no turn-in line, no chain (Data/QuestieChains.lua) and a greyed tab.
+-- Questie ready there is no turn-in line and no chain (Data/QuestieChains.lua).
 --
 -- Data: QuestieDB's public versioned API first (GetLibQuestieDB), else Questie's internal module. Still internal only: zone ->
 -- uiMapID (ZoneDB) and quest XP (QuestXP).
@@ -266,8 +266,8 @@ Q.Once("ZoneName", function(zid)
 	local zdb = module("ZoneDB")
 	local ui = areaUiMap(zdb, zid)
 	if ui then
-		local ok2, info = pcall(C_Map.GetMapInfo, ui)
-		if ok2 and info and info.name then
+		local info = ns.MapInfo(ui)
+		if info and info.name then
 			return info.name
 		end
 	end
@@ -285,9 +285,9 @@ Q.Once("UiMap", function(zid)
 		return ui
 	end
 	-- no map in ZoneDB: try the area's ID as a map only when that map bears the area's name (the ID ranges overlap)
-	local ok, info = pcall(C_Map.GetMapInfo, zid)
+	local info = ns.MapInfo(zid)
 	local name = select(2, pcall(C_Map.GetAreaInfo, zid))
-	if ok and type(info) == "table" and info.name and (name == nil or info.name == name) then
+	if info and info.name and (name == nil or info.name == name) then
 		return zid
 	end
 	return nil

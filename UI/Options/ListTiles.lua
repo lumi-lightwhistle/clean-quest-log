@@ -63,7 +63,7 @@ local function sampleZone()
 			return zone
 		end
 	end
-	local info = C_Map.GetMapInfo(1450)
+	local info = ns.MapInfo(1450)
 	return info and info.name
 end
 

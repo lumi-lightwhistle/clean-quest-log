@@ -3,7 +3,8 @@ name: Release
 # The Release button: Actions > Release > Run workflow (or `gh workflow run release.yml`). See docs/RELEASING.md.
 # 1. The offline checks once more, on what ships.
 # 2. tools/release.py works out the next version and changelog from the PR titles on main since the last release.
-# 3. The version goes in the .toc, the packager builds the zip, tools/zipcheck.py checks it.
+# 3. The version goes in the .toc, the comments out of the Lua (tools/strip.py: no line moves), the packager builds the zip,
+#    tools/zipcheck.py checks it.
 # 4. Unless "dry run": the packager builds again and uploads to CurseForge (only once the .toc has
 #    ## X-Curse-Project-ID and the CF_API_TOKEN secret exists; until then it skips the upload), then the tag is
 #    pushed and the GitHub release made, with the zip and the changelog.
@@ -74,6 +75,8 @@ jobs:
           # take the others off this copy, or a release of a beta's commit would be filed as a beta.
           git tag --points-at HEAD | xargs -r git tag -d
           git tag "$TAG"
+      - name: Take the comments out of the Lua (here only)
+        run: python tools/strip.py --in-place
       - name: Build the zip
         uses: BigWigsMods/packager@v2
         with:

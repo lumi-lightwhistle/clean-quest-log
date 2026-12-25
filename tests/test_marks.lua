@@ -241,7 +241,7 @@ T.test("the list: no row under the pointer lights anything on the map it shows, 
 	end
 end)
 -- a list row under the pointer lights its quest on the map
-T.catches("hovered, hoverKey, row.glowKey, row.waits = row, key(r), key(r), nil\n",
+T.catches("hovered, hoverKey, row.glowKey, row.waits = row, Logic.RowKey(r), Logic.RowKey(r), nil\n",
 	"hovered, hoverKey, row.glowKey, row.waits = row, key(r), key(r), nil\n\tif r and r.q then ns.S.sel = r.q.id ns.S.swapOpen = true ns.F.mapCtx = ns.MapContext() end\n")
 
 T.test("the map locked in combat (a secure frame hung on it by someone): the dock moves nothing; the marks still follow", function()

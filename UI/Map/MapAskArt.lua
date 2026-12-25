@@ -1,7 +1,7 @@
 -- Clean Quest Log: the map-icons question's card pictures (UI/Map/MapAsk.lua; the user's plan and its prototype,
 -- 17 Dec 2026, docs/decisions/app.md): baked shots of one explored spot, the same for every player whatever their
 -- settings or map (the user, 17 Dec: a live crop showed fog, and no game pins with Quest Objectives off). Un'Goro
--- Crater round Marshal's Refuge: Questie's icons for a quest there, or the game's marker for it (Media/MapAsk*.tga,
+-- Crater round Marshal's Refuge: Questie's icons for a quest there, or the game's marker for it (Media/MapAsk*,
 -- tools/make_art.py), shown 1:1; the docked map's own ring on them (one drawing: they can't drift).
 local _, ns = ...
 local L = ns.Layout
@@ -20,6 +20,7 @@ function A.Draw(card, kind)
 	if not card.pic then
 		card.pic = card.art:CreateTexture(nil, "BACKGROUND")
 		card.pic:SetAllPoints()
+		card.pic:SetTexCoord(0, 1, 0, L.mm.ask.shot.used)
 	end
 	card.pic:SetTexture(ns.MEDIA .. A.FILE[kind])
 	A.Rings(card, kind, L.mm.ask.shot)

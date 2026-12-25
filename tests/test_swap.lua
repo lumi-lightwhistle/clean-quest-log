@@ -322,10 +322,6 @@ T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-cl
 		T.eq(ns.cdb.drawerWant, false, how .. ": saved")
 		T.eq(ns.S.sel, 6184, how .. ": the selection kept")
 	end
-	-- the whole UI hidden (Alt+Z, a cinematic): the window never shut, so the page stays
-	ns.PickQuest(6184)
-	WOW.RunScript(ns.frame, "OnHide")
-	T.eq(ns.SwapView(), "page", "a hidden UI keeps the page")
 end)
 
 T.test("swap: the hint after Back, 'or' and Blizzard's right-button mouse, their middles on Back's; none without the atlas", function()

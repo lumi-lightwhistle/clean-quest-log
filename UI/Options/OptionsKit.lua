@@ -14,7 +14,7 @@ K.controls = {} -- every built row and tile grid with a Refresh: all are redrawn
 local W8 = "Interface\\Buttons\\WHITE8X8"
 local CIRCLE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
 local BLACK, WHITE = { 0, 0, 0 }, C.white
-K.BLACK, K.WHITE = BLACK, WHITE
+K.BLACK = BLACK
 
 ----------------------------------------
 -- Placing, by the picture's pixels
@@ -310,20 +310,12 @@ function K.TryOf(spec, v)
 	elseif spec.click or spec.set then
 		return nil
 	end
-	local t = {}
-	for _, set in ipairs({ spec.also or {}, fields(spec, v) }) do
-		for field, value in pairs(set) do
-			t[field] = value
-		end
-	end
-	return { values = t }
+	return { values = fields(spec, v) }
 end
 
 -- Value v into the saved settings, or put to what holds it (spec.set).
 function K.Set(spec, v)
-	if not spec.also then -- else what is tried with it stays till the pointer goes
-		K.Kept()
-	end
+	K.Kept()
 	if spec.set then
 		spec.set(v)
 	else

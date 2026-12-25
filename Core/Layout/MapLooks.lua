@@ -86,13 +86,14 @@ L.meta.lamp = { side = px(6), h = px(30), round = px(8) }
 -- UI/Map/MapAskArt.lua), rimmed `rim` (picked: `rimOn`), its name and two lines (`name`,
 -- `desc`) `line` under it; the Recommended tag (`tag` font, `tagH` high, `tagPad` in, `tagUp` over the card's top);
 -- the buttons (`btnW` x `btnH`, `btnFont`) `btnGap` apart. The shots: the part of Un'Goro's map box they show from `shot`,
--- units from its top left, a card big, 1.8 px a unit in Media/MapAsk*.tga. The ring, the map's own (L.mm.light.around): round Questie's icons for the quest (4289, The Apes
+-- units from its top left, a card big, 1.8 px a unit in Media/MapAsk*, whose last rows are over
+-- (`used`: tools/make_art.py, `even`). The ring, the map's own (L.mm.light.around): round Questie's icons for the quest (4289, The Apes
 -- of Un'Goro; both read in game) or the game's pin (`pin`), in % of the zone, the box (L.mmBox.map) showing all of
 -- Un'Goro's canvas (`zone`, its art layer's units); it rests until `stay` s, gone over the last `gone` of them.
 L.mm.ask = { title = 17, help = 12, gap = 10, card = { w = 300, h = 190 }, cardGap = 12,
 	rim = 1, rimOn = 2, name = 13, desc = 11, line = 4, tag = 10, tagH = 14, tagPad = 5, tagUp = 8,
 	btnW = 130, btnH = 22, btnFont = 12, btnGap = 12,
-	shot = { x = 230, y = 0 },
+	shot = { x = 230, y = 0, used = 342 / 344 },
 	zone = { w = 1002, h = 668 }, pin = { 67.06, 15.78 }, ring = { stay = 2.4, gone = 0.6 },
 	icons = { { 60.4, 16.74 }, { 61.59, 18.14 }, { 62.63, 19.67 }, { 63.32, 16.82 }, { 64.87, 16.75 }, { 65.65, 14.68 },
 		{ 66.22, 17.32 }, { 67.66, 16.62 }, { 67.74, 13.77 }, { 68.78, 15.15 }, { 69.05, 17.64 } } }

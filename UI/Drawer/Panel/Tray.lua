@@ -21,7 +21,19 @@ function ns.BuildTray()
 	bg:SetTexture(K.WHITE)
 	bg:SetAllPoints(tray)
 	ns.Gradient(bg, "VERTICAL", 0, 0, 0, T.foot, 0, 0, 0, T.top)
-	tray.line = K.MakeLine(tray, C.chainLine)
+	-- its top edge: `mid` strong, fading to `ends` over the share `fade` of its width at each end (PlaceTray)
+	local N, line = T.line, {}
+	for i = 1, 3 do
+		line[i] = tray:CreateTexture(nil, "ARTWORK")
+		line[i]:SetTexture(K.WHITE)
+	end
+	ns.Paint(function()
+		local c = C.chainLine
+		for i, a in ipairs({ { N.ends, N.mid }, { N.mid, N.mid }, { N.mid, N.ends } }) do
+			ns.Gradient(line[i], "HORIZONTAL", c[1], c[2], c[3], a[1], c[1], c[2], c[3], a[2])
+		end
+	end)
+	tray.line = line
 	F.trayPool = K.Pool(tray)
 	ns.LevelNew(tray)
 	tray:Hide()
@@ -75,7 +87,10 @@ function K.PlaceTray()
 	F.tray:SetShown(h > 0)
 	if h > 0 then
 		ns.Place(F.tray, F.drawerBody, 0, L.wing.h - h, L.wing.w, h)
-		K.SetLine(F.tray.line, F.tray, 0, 0, L.wing.w, T.line.h, T.line.ends, T.line.mid, T.line.fade)
+		local w, f = L.wing.w, L.wing.w * T.line.fade
+		for i, at in ipairs({ { 0, f }, { f, w - 2 * f }, { w - f, f } }) do
+			ns.Place(F.tray.line[i], F.tray, at[1], 0, at[2], T.line.h)
+		end
 	end
 end
 

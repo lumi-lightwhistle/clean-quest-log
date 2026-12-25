@@ -95,8 +95,8 @@ L.chainPlace = { h = px(34), mid = px(23), after = px(8), under = px(6), x = px(
 -- A step (UI/Drawer/Chain/ChainRows.lua), edge to edge: `h` high, its "[60]" at `x`, the name `gap` after it, their middle `mid`
 -- down, `r` kept free at the right; under yours one line of what to do, `sub.lh` high, its middle
 -- `sub.y` under its name's (`more` under it), as far in as the level; another step's, when a setting shows it, the same.
--- `foot` under the last step. Under the pointer the light `hot`, its words `lit` as bright (yours as far to white); the step shown on the page `pick` and a line over and under it, `pickA` strong. `xp`: the XP
--- number at the right (its setting) with its icon, `gap` before it; `party`: the pill, before the XP; `clear` before both.
+-- `foot` under the last step. Under the pointer the light `hot`, its words `lit` as bright (yours as far to white); the step shown on the page `pick` and a line over and under it, `pickA` strong. `clear`: before the
+-- party pill at the right.
 L.chainRow = { h = px(30), x = px(45), gap = px(6), mid = px(15), r = px(20), font = TY.body, foot = px(2),
 	sub = { font = TY.small, lh = px(21), y = px(23), more = px(2) },
 	hot = 0.1, lit = 1.35, pick = 0.13, pickA = 0.55, pickLine = px(1),
@@ -115,11 +115,10 @@ L.chainFold = { h = px(36), mid = px(17), low = px(1), base = 0.2, line = 0.55, 
 -- The panel's foot, the final reward (UI/Drawer/Panel/Tray.lua): `h` high, black `top` to `foot` over the surface, a line on
 -- its top edge; the icons `icon` square from `padL` (up to `max`, `between` apart), `gap` to the words: the name `up` over the
 -- middle, "Final reward" `down` under it, ending `padR` in. No item at the end: what the chain gives, from `x`. The gold ends
--- `padR` in too, `clear` of the words beside it. `base`: per-unit
--- drop of a smaller font to share a baseline; `item`: an item button's edge, in its quality's colour, `rim`
+-- `padR` in too, `clear` of the words beside it. `item`: an item button's edge, in its quality's colour, `rim`
 -- wide outside the icon, `crop` of the icon's own cut away at each side, its count.
 L.tray = { h = px(60), top = 0.3, foot = 0.12, line = { h = px(1), ends = 0.2, mid = 0.75, fade = 0.2 }, padL = px(20), padR = px(20), icon = px(40), max = 4,
-	between = px(9), gap = px(14), up = px(12), down = px(10), x = px(45), word = px(7), clear = px(9), font = TY.small, base = 0.8,
+	between = px(9), gap = px(14), up = px(12), down = px(10), x = px(45), word = px(7), clear = px(9), font = TY.small,
 	item = { size = 30, rim = px(2), crop = 5 / 64, count = TY.tag, countIn = 1.5 } }
 -- The Rewards view (UI/Drawer/Panel/TrayLists.lua), scrolled `wheel` a notch: the headings the places' own, the first `top`
 -- under the strip, `under` to what is under one, `next` over the one after the items. They and what is

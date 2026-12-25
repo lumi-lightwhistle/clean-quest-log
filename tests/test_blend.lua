@@ -40,7 +40,7 @@ local function rows(ns)
 	local out = {}
 	for _, row in ipairs(ns.F.rows) do
 		if row:IsShown() and row.data then
-			out[ns.ListSame.Key(row)] = row
+			out[ns.Logic.RowKey(row.data)] = row
 		end
 	end
 	return out
@@ -82,7 +82,7 @@ T.test("the headings' look changes: quests hold still at full strength, only the
 	for frame = 1, 12 do
 		local best = {}
 		for _, row in ipairs(every(ns)) do
-			local key = ns.ListSame.Key(row)
+			local key = ns.Logic.RowKey(row.data)
 			best[key] = math.max(best[key] or 0, shows(row))
 		end
 		for key, row in pairs(before) do

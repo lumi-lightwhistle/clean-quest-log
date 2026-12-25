@@ -57,70 +57,32 @@ function K.Fit(fs, text, room)
 	return w
 end
 
--- Shows fs with `text` at line `top` in `anchor` (units): a smaller font on a line of `rowFont` (default: its own size)
--- shares its baseline; it ends at `right`, else starts at `left`; `room` (default 9999) cuts it. Returns its width.
--- A shown fs asked for the same again keeps what it has (fs.textMemo; K.Move, the one other mover, clears it).
-function K.PlaceText(fs, anchor, text, size, c, top, rowFont, left, right, room, family)
+-- Shows fs with `text` at line `top` in `anchor` (units): it ends at `right`, else starts at `left`; `room` (default 9999)
+-- cuts it. Returns its width. A shown fs asked for the same again keeps what it has (fs.textMemo).
+function K.PlaceText(fs, anchor, text, size, c, top, left, right, room)
 	local m = fs.textMemo
 	if m and m.anchor == anchor and m.text == text and m.size == size and m.c == c and m.r == c[1] and m.g == c[2]
-		and m.b == c[3] and m.top == top and m.rowFont == rowFont and m.left == left and m.right == right
-		and m.room == room and m.family == family and m.k == L.k and fs:IsShown() then
+		and m.b == c[3] and m.top == top and m.left == left and m.right == right
+		and m.room == room and m.k == L.k and fs:IsShown() then
 		if ns.Checks.Text then
 			ns.Checks.Text(fs, m)
 		end
 		return m.w
 	end
 	fs.textMemo = nil
-	ns.SetFontSize(fs, size, family)
+	ns.SetFontSize(fs, size)
 	fs:SetTextColor(c[1], c[2], c[3])
 	fs:ClearAllPoints()
-	local y = top + ((rowFont or size) - size) * L.tray.base
 	local w = K.Fit(fs, text, room or 9999)
 	local point, x = right and "TOPRIGHT" or "TOPLEFT", U(right or left)
-	fs:SetPoint(point, anchor, "TOPLEFT", x, -U(y))
+	fs:SetPoint(point, anchor, "TOPLEFT", x, -U(top))
 	fs:Show()
 	m = m or {}
 	fs.textMemo = m
-	m.anchor, m.text, m.size, m.c, m.top, m.rowFont, m.left, m.right = anchor, text, size, c, top, rowFont, left, right
-	m.room, m.family, m.k, m.w, m.point, m.x, m.y = room, family, L.k, w, point, x, -U(y)
+	m.anchor, m.text, m.size, m.c, m.top, m.left, m.right = anchor, text, size, c, top, left, right
+	m.room, m.k, m.w, m.point, m.x, m.y = room, L.k, w, point, x, -U(top)
 	m.r, m.g, m.b = c[1], c[2], c[3] -- a look changes the values inside c (Core/Paint.lua)
 	return w
-end
-
--- A thin line fading to both ends, in one of ns.C's colours: K.SetLine places it (units), `mid` strong between its
--- ends, `ends` strong at them, each end's fade the share `fade` of its width (`last`: the right end's strength when it
--- isn't the left's).
-function K.MakeLine(parent, c, layer, sub)
-	local l = { c = c }
-	for i = 1, 3 do
-		l[i] = parent:CreateTexture(nil, layer or "ARTWORK", nil, sub)
-		l[i]:SetTexture(WHITE)
-	end
-	ns.Paint(function()
-		if l.a then
-			K.ShadeLine(l, l.a[1], l.a[2], l.a[3])
-		end
-	end)
-	return l
-end
-
-function K.ShadeLine(l, ends, mid, last, c)
-	c = c or l.c
-	l.a = { ends, mid, last }
-	for i, a in ipairs({ { ends, mid }, { mid, mid }, { mid, last or ends } }) do
-		ns.Gradient(l[i], "HORIZONTAL", c[1], c[2], c[3], a[1], c[1], c[2], c[3], a[2])
-	end
-end
-
-function K.SetLine(l, parent, x, y, w, h, ends, mid, fade, last)
-	local f = w * fade
-	for i, at in ipairs({ { x, f }, { x + f, w - 2 * f }, { x + w - f, f } }) do
-		l[i]:SetShown(at[2] > 0.001) -- a size of 0 is no size to the client: hidden instead
-		if at[2] > 0.001 then
-			ns.Place(l[i], parent, at[1], y, at[2], h)
-		end
-	end
-	K.ShadeLine(l, ends, mid, last)
 end
 
 -- A reward's item button: its icon without the art's own edge, one in its quality's colour round it, count, hover light.

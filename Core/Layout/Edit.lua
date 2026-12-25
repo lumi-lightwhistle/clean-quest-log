@@ -23,11 +23,11 @@ local px = ns.Px
 L.edit = {
 	switch = { w = px(46), h = px(24), right = px(24), round = px(9), knob = px(16), inset = px(4), off = 0.6, words = px(9),
 		font = TY.small, line = { x = px(13), w = px(2), h = px(20), a = 0.45 } },
-	card = { x = 24, y = 12, h = 56, pad = 21, right = 15, seg = 30, segPad = 15, gap = 16, first = 30, round = px(9), title = 13,
+	card = { x = 24, y = 12, h = 56, pad = 21, right = 15, seg = 30, segPad = 15, gap = 16, first = 30, title = 13,
 		font = 10.5, chip = 11, chipGap = 3, chipPad = 9, colors = { "ffd100", "f4e8cb", "8e1d12" } },
 	box = { w = 540, x = 22, r = 20, head = 54, mid = 27, close = 40, note = 83, colour = 111, name = 19, swatch = 49, row = 52, pad = 6,
 		foot = 52, btnH = 33, undo = 92, save = 158, more = 183, reset = 218, between = 10, beside = 13, up = 66, under = 13, track = 200, value = 74,
-		tiles = 76, title = 14.5, say = 11.5, label = 12.5, picked = 12, btn = 11.5, line = 2 },
+		tiles = 76, title = 14.5, say = 11.5, label = 12.5, picked = 12, btn = 11.5 },
 	sw = { size = 40, gap = 12, most = 7, alike = 0.021, on = 2, out = 5, dot = 8, ring = 11, own = 122, edge = 0.12, chip = 24, chipEdge = 0.18 },
 	kind = { size = 30, gap = 6, font = 11, up = 2, step = 96 },
 	all = { group = 36, groupMid = 20, row = 38, open = 98, swatch = 45, top = 2, foot = 8, name = 61, groups = 11 },

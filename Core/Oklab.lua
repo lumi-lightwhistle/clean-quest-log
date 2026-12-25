@@ -101,13 +101,6 @@ function Logic.HexRGB(h)
 	return { tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255 }
 end
 
-function Logic.RGBHex(c)
-	local function byte(v)
-		return math.floor(math.max(0, math.min(1, v)) * 255 + 0.5)
-	end
-	return ("%02x%02x%02x"):format(byte(c[1]), byte(c[2]), byte(c[3]))
-end
-
 -- How bright a colour reads as grey (the weights of the client's own desaturation).
 function Logic.Grey(c)
 	return 0.299 * c[1] + 0.587 * c[2] + 0.114 * c[3]

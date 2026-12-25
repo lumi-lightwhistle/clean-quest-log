@@ -145,9 +145,6 @@ local function walk(base, fn)
 	end
 end
 
--- The names above, for the tests: { job = "...", ... }.
-Logic.LOOK_JOBS = JOBS
-
 -- The chain bar's finished green, deeper where a look's gold is less than `least` lighter: your step stands out from it.
 local function apart(green, gold, least)
 	local L, C, H = Logic.ToLCH(green)

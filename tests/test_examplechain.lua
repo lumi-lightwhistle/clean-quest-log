@@ -258,7 +258,7 @@ T.test("the maps are the example's places: the docked one, the path over it, the
 	T.eq(w:GetMapID(), 1422, "another step's")
 	ns.F.chainRows[4]:Click()
 	rest(w)
-	T.ok(w:GetMapID() == 1423 and ns.F.mapCtx.door, "the dungeon: its door's zone")
+	T.ok(w:GetMapID() == 1423 and select(3, ns.ZoneMap(ns.F.mapCtx.z)), "the dungeon: its door's zone")
 	ns.F.options:Hide()
 	rest(w)
 	T.eq(w:GetMapID(), own, "the player's own again")
@@ -475,8 +475,8 @@ T.test("the player's page is scrolled as they left it, its finished goals out, a
 		page(ns, name)
 		T.ok(ns.ExampleQuest() and ns.S.pageOff == 0, name .. ": the example at its top")
 		local h = ns.SlimScroll
-		ns.SlimScroll = function(content, area, thumb, x, off, total, H) -- (as long as it was)
-			return h(content, area, thumb, x, off, content == ns.F.pageContent and total + 400 or total, H)
+		ns.SlimScroll = function(content, area, thumb, off, total, ...) -- (as long as it was)
+			return h(content, area, thumb, off, content == ns.F.pageContent and total + 400 or total, ...)
 		end
 		page(ns, "General")
 		WOW.Advance(1)
@@ -495,13 +495,16 @@ end)
 T.catches("ns.PageBack(to.page and mine.left or nil)", "ns.PageBack()")
 T.catches("local as = not reset and left or nil", "local as = left")
 
-T.test("the log shut on it (Esc, its X, its key), or hidden with the whole UI: it opens as the player left it", function()
+T.test("the log shut on it (Esc, its X, its key, a hidden UI): it opens as the player left it", function()
 	for name, shut in pairs({ ["its X"] = function(ns)
 		ns.F.close:Click()
 	end, ["its key"] = function(ns)
 		ns.Toggle()
 	end, ["Esc"] = function(ns)
 		WOW.PressEscape()
+	end, ["Alt+Z"] = function()
+		UIParent:Hide()
+		UIParent:Show()
 	end }) do
 		for _, from in ipairs({ "list", "page" }) do
 			local ns = open({ want = from == "list" })
@@ -525,22 +528,9 @@ T.test("the log shut on it (Esc, its X, its key), or hidden with the whole UI: i
 			WOW.Advance(1)
 			T.ok(ns.F.pageBlocks.title:GetText() ~= nil and ns.F.pageFor == 6184)
 			T.eq(#ns.errors, 0)
+			ns.Hide() -- (each round's log is its own: none left open for the next one's Alt+Z)
 		end
 	end
-	-- Alt+Z, a cinematic: the log is only out of sight
-	local ns = mine("step")
-	local own = state(ns)
-	page(ns, "Quest chain")
-	UIParent:Hide()
-	WOW.Advance(1)
-	UIParent:Show()
-	WOW.Advance(1)
-	if ns.F.options:IsShown() then
-		ns.F.options:Hide()
-	end
-	WOW.Advance(1)
-	T.same(state(ns), own, "the whole UI hidden")
-	T.eq(#ns.errors, 0)
 end)
 
 T.test("a fight starting on it, and left in the fight: no error, the player's own back, the map turned once it ends", function()

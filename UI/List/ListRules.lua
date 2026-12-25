@@ -215,6 +215,11 @@ function Logic.RowIcons(q)
 	return {}
 end
 
+-- What a row stands for, as a key: its kind and quest or zone.
+function Logic.RowKey(r)
+	return r and (r.kind .. ":" .. tostring(r.q and r.q.id or r.zone or r.text)) or nil
+end
+
 function Logic.Order(rows)
 	local out = {}
 	for _, r in ipairs(rows) do

@@ -171,18 +171,6 @@ function Logic.MapClickQuest(hit, onQuest)
 	return id
 end
 
-function Logic.NoPlaces(pl)
-	if pl["end"] then
-		return false
-	end
-	for _, o in ipairs(pl.objs) do
-		if o.pts or o.why == "inside" then
-			return false
-		end
-	end
-	return true
-end
-
 -- The zones a quest touches in the order needed: objectives not done, then the turn-in.
 function Logic.MapZones(pl)
 	local out = {}

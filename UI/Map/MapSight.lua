@@ -40,11 +40,8 @@ end
 
 -- The name of map ui, or nil; the world's as the path over the map has it (UI/Map/MapPath.lua), not "Azeroth".
 function Li.MapName(ui)
-	local ok, info = pcall(C_Map.GetMapInfo, ui)
-	if not (ok and type(info) == "table") then
-		return nil
-	end
-	return info.mapType == 1 and WORLD or info.name -- Enum.UIMapType.World
+	local info = ns.MapInfo(ui)
+	return info and (info.mapType == 1 and WORLD or info.name) -- Enum.UIMapType.World
 end
 
 ----------------------------------------

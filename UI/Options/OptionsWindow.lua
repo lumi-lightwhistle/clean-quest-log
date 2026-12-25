@@ -175,7 +175,7 @@ local function hookShowHide(f)
 		ns.Stack(true)
 	end)
 	panel:SetScript("OnHide", W.Shut)
-	f:HookScript("OnHide", W.Shut) -- the log shut, or hidden with the whole UI (Alt+Z): this goes with it, and stays shut as it comes back
+	f:HookScript("OnHide", W.Shut) -- the log shut: this goes with it, and stays shut as it comes back
 end
 
 local function create()

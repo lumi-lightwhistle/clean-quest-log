@@ -130,7 +130,7 @@ T.test("a new quest drops the picked place and zone; a zone the quest no longer 
 	T.ok(q, "the model's quest")
 end)
 -- the map stays on one zone whatever the quest's place
-T.catches("door = ns.ZoneMap(ctx.z", "door = ns.ZoneMap(40")
+T.catches("artZ = ns.ZoneMap(ctx.z", "artZ = ns.ZoneMap(40")
 -- the pick's setter loses the zone
 T.catches(", P.mapZ = pick, obj, mapZ", " = pick, obj")
 

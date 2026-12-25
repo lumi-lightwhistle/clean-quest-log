@@ -262,6 +262,23 @@ function T.readFile(path)
 	return s
 end
 
+-- The size of the add-on's picture of that name in Media/, whichever kind it is (tools/pictures.py); nil: there is none.
+function T.PictureSize(name)
+	local path = CQL_ROOT .. "/Media/" .. name
+	local s = T.readFile(path .. ".blp")
+	local at, bytes = 13, 4
+	if not s then
+		s, bytes = T.readFile(path .. ".tga"), 2
+	end
+	if not s then
+		return nil
+	end
+	local function number(i)
+		return s:byte(i) + 256 * s:byte(i + 1)
+	end
+	return number(at), number(at + bytes)
+end
+
 -- What today's code gives (got) against what tests/golden/ keeps of it as `file`: the first line that differs, and under which
 -- "== " heading it is. name: tools/golden.py's for it.
 function T.Kept(file, got, name)

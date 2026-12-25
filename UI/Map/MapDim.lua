@@ -27,7 +27,6 @@ local MD = { on = nil, map = nil, due = 0, off = nil } -- on: the open quest dim
 ns.MapDim = MD
 
 local recs = {} -- icon -> { data (its draw), base (Questie's alpha), set (ours), lit (faded in); what `set` is for: id, lvl, faded }
-MD.recs = recs
 
 local function same(a, b)
 	return type(a) == "number" and type(b) == "number" and math.abs(a - b) < EPS

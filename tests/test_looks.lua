@@ -66,7 +66,7 @@ T.test("an old save's Blizzard list loads as ours (the style choice gone, 21 Dec
 	T.ok(ns.F.rwPin:IsShown(), "an old Blizzard and flow save: ours, pinned")
 end)
 -- an old Blizzard list save kept after the choice went
-T.catches("\tdb.mapList = nil\n", "")
+T.catches("\tmigrate(db)", "")
 
 ----------------------------------------
 -- Blizzard's details

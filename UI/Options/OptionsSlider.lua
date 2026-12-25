@@ -196,6 +196,5 @@ function K.Slider(r, spec, right, mid, track, box, gap)
 		end
 		draw()
 	end
-	r.track = r.track or b
 	return K.Add(b, spec)
 end

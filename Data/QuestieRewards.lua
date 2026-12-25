@@ -48,7 +48,7 @@ Q.ItemsPending = items.Pending
 Q.ItemsState = items.State -- for /cql check
 
 ----------------------------------------
--- The selection panel's items (UI/Drawer/Panel/Tray.lua)
+-- What the chain panel shows of a quest's items: its foot and its Rewards view (UI/Drawer/Panel/)
 ----------------------------------------
 local function copyItems(list, questID)
 	local out = {}

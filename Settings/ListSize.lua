@@ -9,9 +9,12 @@ local _, ns = ...
 ----------------------------------------
 ns.LIST_SIZES = {
 	compact = { headText = 11, headHeight = -2, zoneGap = 0, questText = 11, listGap = 0, questPad = 5, questIndent = 0 },
-	standard = { headText = 12, headHeight = 0, zoneGap = 0, questText = 12, listGap = 0, questPad = 9, questIndent = 0 },
+	standard = {}, -- as it comes: each one's own default
 	roomy = { headText = 14, headHeight = 4, zoneGap = 5, questText = 13, listGap = 4, questPad = 12, questIndent = 6 },
 }
+for field in pairs(ns.LIST_SIZES.roomy) do
+	ns.LIST_SIZES.standard[field] = ns.SETTINGS[field].default
+end
 
 ----------------------------------------
 -- The sizes in use

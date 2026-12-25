@@ -19,7 +19,7 @@ Read this whole file. Detail lives in `docs/`: open it when a task needs it.
    mistake under it (`T.catches`). Which change needs which test, and the lines no test would miss: `docs/testing.md`.
 4. **Copy** only your changed files to the installed add-on (path in `CLAUDE.local.md`); `python tools/sync_game.py`
    lists what differs (other sessions' work too); `--apply PATH ...` copies only those. Tell the user to **`/reload`**: it loads changed Lua,
-   new `.toc` files and new or changed TGAs (a picture that still looks old: a full game restart).
+   new `.toc` files and new or changed pictures (one that still looks old: a full game restart).
 5. **Check in game** (`docs/agents/workflow.md`) and say what was and wasn't checked there.
 6. **Hand over** in `docs/STATUS.md` (3 KB at most). One milestone per session.
 
@@ -35,13 +35,13 @@ Read this whole file. Detail lives in `docs/`: open it when a task needs it.
 - Commit, push or create a GitHub repo unless the user asks. Ask before deleting anything.
 - Start WoW or call `open_application` on it: it is always open. The `wow-ingame-check` skill drives it.
 - Hook or replace Blizzard frames' methods; in combat, change Blizzard's selected quest or make protected calls.
-- Open fixtures, golden files, PNG or TGA files. Read `docs/history/` (only a section a comment cites) and the mock's
+- Open fixtures, golden files, PNG, TGA or BLP files. Read `docs/history/` (only a section a comment cites) and the mock's
   `index.html` by line ranges only.
 
 ## Shape of the add-on
 - The root is the add-on: `CleanQuestLog.toc` is the load order. Lua in `Core/`, `Settings/`, `Data/`, `UI/` (a
   folder per screen area, its pure rules in its `*Rules.lua`) and `App/`: each area's card in `docs/areas.md`;
-  textures in `Media/`, made by `tools/make_art.py`. `tests/`, `tools/` and `docs/` are not installed.
+  textures in `Media/`, made by `tools/make_art.py`, stored as `tools/pictures.py` says. `tests/`, `tools/` and `docs/` are not installed.
 - Files share one table, `ns`: `ns.S` view state, `ns.F` frame registry, `ns.M` the model, `ns.db` / `ns.cdb` saved
   variables, `ns.Layout`, `ns.C` colours, `ns.Logic`. Cross-file calls go through `ns.X()` at call time. Tests and
   `/run` probes reach it as `CleanQuestLog._internal`.

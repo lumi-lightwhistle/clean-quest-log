@@ -26,6 +26,8 @@ Core\Layout\Textures.lua
 Core\Layout\PageMap.lua
 Core\Layout\OpenZone.lua
 Core\Layout\ListSize.lua
+Core\Rules.lua
+Core\Oklab.lua
 Core\Colors.lua
 Core\ColorsRewards.lua
 Core\ColorsList.lua
@@ -35,8 +37,6 @@ Core\Scroll.lua
 Core\Motion.lua
 Core\Draw.lua
 Core\Items.lua
-Core\Rules.lua
-Core\Oklab.lua
 Core\LookRules.lua
 Core\LookColors.lua
 Core\QuestKinds.lua
@@ -59,6 +59,7 @@ Data\SnapshotLive.lua
 Data\Details.lua
 Data\QuestGold.lua
 Data\Faction.lua
+Data\MapInfo.lua
 Data\Questie.lua
 Data\QuestieIndex.lua
 Data\QuestieChains.lua
@@ -132,6 +133,7 @@ UI\List\ListRows.lua
 UI\List\RowArt.lua
 UI\List\HeadRules.lua
 UI\List\HeadPlace.lua
+UI\List\Carved.lua
 UI\List\HeadMark.lua
 UI\List\HeadMap.lua
 UI\List\HereArt.lua

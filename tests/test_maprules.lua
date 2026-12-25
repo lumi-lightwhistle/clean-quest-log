@@ -80,11 +80,10 @@ T.test("MapPlaces: the quest's zone first, else the zone with most points; a dun
 	T.eq(Logic.MapPlaces(q, { raw[1] }, {}).objs[1].icon, 5, "Questie's own icon for it kept")
 end)
 
-T.test("NoPlaces, MapZones and MapZone: what the map shows when nothing is chosen", function()
+T.test("MapZones and MapZone: what the map shows when nothing is chosen", function()
 	local Logic = logic()
 	local pl = { objs = { { i = 1, z = 12, pts = { { 1, 1 } } }, { i = 2, z = 1581, why = "inside" },
 		{ i = 3, z = 40, pts = { { 2, 2 } }, done = true } }, ["end"] = { z = 40, name = "Gryan" } }
-	T.eq(Logic.NoPlaces(pl), false)
 	local zs = Logic.MapZones(pl)
 	T.eq(#zs, 3)
 	T.eq(zs[1].z, 12)
@@ -96,7 +95,6 @@ T.test("NoPlaces, MapZones and MapZone: what the map shows when nothing is chose
 	T.eq(Logic.MapZone(pl, nil, 44, 7), 44, "a picked step's zone")
 	T.eq(Logic.MapZone(pl, 33, 44, 7), 33, "a chosen zone wins")
 	local none = { objs = { { i = 1, z = 40 } } }
-	T.eq(Logic.NoPlaces(none), true)
 	T.eq(Logic.MapZone(none, nil, nil, 7), 7, "nothing: the quest's zone")
 end)
 

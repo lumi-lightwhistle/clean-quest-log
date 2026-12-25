@@ -23,31 +23,32 @@ function ns.ScrollOver(content, area, x)
 	end
 end
 
--- The content sits in area (H tall) moved up by off, clamped to its height; a thumb (and track) shows when it
--- overflows (by more than a rounding: Map mode's chain box is sized to its content), with its grip (ns.ThumbDrag).
--- Returns the clamped offset.
-function ns.SlimScroll(content, area, thumb, track, off, total, H)
-	local maxOff = total - H > 0.01 and total - H or 0
-	off = max(0, min(off or 0, maxOff))
-	content:ClearAllPoints()
-	ns.ScrollTo(content, area, off)
-	if maxOff > 0 then
-		local th = max(L.thumb.minH, H * H / total)
-		local top = off / maxOff * (H - th)
+-- The bar of what is `total` tall, `H` of it seen, `off` down it: `right` in from the area's right edge, on a track `top` down the area and
+-- `run` long; none when all of it is seen. With its grip (ns.ThumbDrag).
+function ns.PlaceThumb(thumb, area, off, total, H, right, top, run)
+	local last = total - H
+	if last > 0 then
+		local th = max(L.thumb.minH, run * H / total)
 		thumb:ClearAllPoints()
-		thumb:SetPoint("TOPRIGHT", area, "TOPRIGHT", 0, -U(top))
+		thumb:SetPoint("TOPRIGHT", area, "TOPRIGHT", -U(right), -U(top + min(off / last, 1) * (run - th)))
 		thumb:SetHeight(U(th))
 		thumb:Show()
-		if track then
-			track:Show()
-		end
 	else
 		thumb:Hide()
-		if track then
-			track:Hide()
-		end
 	end
-	ns.ShowGrip(thumb, maxOff > 0)
+	ns.ShowGrip(thumb, last > 0)
+end
+
+-- The content sits in area (H tall) moved up by off, clamped to its height; its bar (ns.PlaceThumb, the track `top` and `foot` clear of the
+-- area's ends) shows when it overflows by more than a rounding (Map mode's chain box is sized to its content). Returns the clamped offset.
+function ns.SlimScroll(content, area, thumb, off, total, H, right, top, foot)
+	if total - H <= 0.01 then
+		total = H
+	end
+	off = max(0, min(off or 0, total - H))
+	content:ClearAllPoints()
+	ns.ScrollTo(content, area, off)
+	ns.PlaceThumb(thumb, area, off, total, H, right, top, H - top - foot)
 	return off
 end
 
@@ -212,15 +213,6 @@ function ns.HoverThumb(pane, thumb)
 	end, function() -- after an error (ST1): the bar left showing where the pane scrolls
 		thumb:SetAlpha(thumb.overflow and 1 or 0)
 	end)
-end
-
--- A slim bar (L.lbar) drawn by ns.SlimScroll at its area's right edge, moved lbar.r in from that edge (the chain pane,
--- the tray's lists: their areas reach the seam).
-function ns.CentreSlimThumb(thumb)
-	if thumb:IsShown() then
-		local p, rel, rp, _, y = thumb:GetPoint(1)
-		thumb:SetPoint(p, rel, rp, -U(L.lbar.r), y)
-	end
 end
 
 function ns.ShowGrip(thumb, on)

@@ -9,54 +9,23 @@ ns.SCHEMA = 3
 ----------------------------------------
 -- Loading (at ADDON_LOADED, Core/Core.lua)
 ----------------------------------------
--- Keys no code reads any more, dropped (none of them is a kept key: dropping them first changes nothing below).
+-- What is saved beside the settings (Rows.lua).
+local KEPT = {}
+for _, key in ipairs({ "schema", "point", "tipRightBack", "mapChoice", "mapChoiceN", "mapAsked", "listHidden", "look", "lookTweaks", "lookDraft",
+	"checks", "questItems", "questLinks" }) do
+	KEPT[key] = true
+end
+
+-- What an older save says that no code reads any more, said the new way or dropped: a setting that goes needs nothing here.
 local function migrate(db)
-	-- the lean-down audit, 15 Dec 2026
-	db.chars, db.rewardStyle, db.markOnMapClick, db.useQuestLogKey = nil, nil, nil, nil
-	db.showLevels, db.mapInPage, db.width = nil, nil, nil
-	db.theme, db.themeDetail = nil, nil
-	db.fullChain = nil -- the old whole-chain switch
-	db.chainBeads = nil -- Quest chain > Markers: the steps' line has no beads now (round 49, 23 Dec 2026)
-	-- Lumi's mode, its pane widths and the window's height went 14 Dec 2026: Map mode is the one layout
-	db.widths, db.height, db.mode = nil, nil, nil
-	-- the pick's area, the hover's glow and its skip went 14 Dec for one choice (mapAreas), as Other quests went before
-	db.mapShows, db.mapOthers, db.mapHoverGlow, db.mapGlowSkip = nil, nil, nil, nil
-	-- glides went 15 Dec 2026 (the user: every glide smooth; the open / back motion the window's one animation setting)
-	db.glide = nil
-	-- "Under the list" went 17 Dec 2026 (the user): a quest always opens in the list's place (UI/Frame/Swap.lua), so
-	-- the choice and the list's share of the panel (the grip between the list and the page) are dropped
-	db.mapSel, db.mapSplit = nil, nil
-	-- Page style went 17 Dec 2026 (the settings review)
-	db.mapPage = nil
-	-- Rewards style (Blizzard's block, With chain) and Keep in view went 17 Dec 2026 (the user): our rewards, always
-	-- pinned, are the only ones
-	db.mapRewards, db.mapRwPin = nil, nil
-	-- XP on quests ready to hand in (the list's XP) went 17 Dec 2026 (the user): the list never shows a quest's XP
-	db.listXP = nil
-	-- The chain panel's old tabs (Overview, Route, Rewards, XP & rep) went 22 Dec 2026 (round 44 part 2: Steps, Rewards)
-	db.chainTab = nil
-	-- The list style choice (Clean, Blizzard's zone bars) went 21 Dec 2026 (the user): ours only
-	db.mapList = nil
-	-- The first panel textures went 23 Dec 2026 for Settings/Textures.lua's
-	db.panelArt, db.panelArtLevel, db.panelArtBlur, db.rewardArt = nil, nil, nil, nil
-	-- The list's footer went 24 Dec 2026 (the user): no art under the quests
-	db.footList, db.footListStrong = nil, nil
 	-- The maps behind the quests at 0% were none; they have switches now (round 74, 24 Dec 2026)
 	if db.texOpenStrong == 0 then
 		db.texOpenStrong, db.openMaps, db.openPics = nil, false, false
 	end
-	-- "At the top" beside "Pinned to the top" went 24 Dec 2026 (the user): your zone, first, is always pinned
-	db.zoneHold = nil
-	-- Mark the quest you point at went 23 Dec 2026 (the user): pointing at the list lights nothing on the map
-	db.mapHover = nil
-	-- The settings redone (round 66): what is the same for everyone now. The first six go with what they were part of, read
-	-- by `simplify` first.
-	for _, key in ipairs({ "swapSound", "texOpen", "lookMix", "ideas", "chainXP", "showSections", "xpDividers", "texChain",
-		"texChainStrong", "texChainDark", "texPlate", "texPlateStrong", "texPlateDark", "texTitle", "texTitleStrong",
-		"texTitleDark", "texPath", "texPathStrong", "texPathDark", "texListStrong", "footListFinish", "footListShade",
-		"footListWebFinish", "footListWebShade", "footChain", "footChainStrong", "footChainFinish", "footChainShade",
-		"footChainWebFinish", "footChainWebShade" }) do
-		db[key] = nil
+	for key in pairs(db) do
+		if not (KEPT[key] or ns.SETTINGS[key]) then
+			db[key] = nil
+		end
 	end
 end
 

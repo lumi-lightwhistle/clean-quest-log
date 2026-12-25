@@ -80,12 +80,6 @@ function S.Words(a, b)
 	end
 end
 
--- What a row stands for.
-function S.Key(row)
-	local r = row.data
-	return r.kind .. ":" .. tostring(r.q and r.q.id or r.zone or r.text)
-end
-
 ----------------------------------------
 -- What lies under the rows
 ----------------------------------------

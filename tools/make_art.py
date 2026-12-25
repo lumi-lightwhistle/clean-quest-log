@@ -1,72 +1,83 @@
 """Makes every shipped texture in Media/ (PLAN.md 4.14). Not installed with the add-on.
 
-    python tools/make_art.py           write Media/*.tga, the XP bar's Media/Themes/default/xp_*.tga and the icon's
-                                       PNGs in docs/
-    python tools/make_art.py --check   every TGA present, 32-bit, descriptor 8, expected size, and regenerating it
-                                       gives the same bytes (exit 1 otherwise)
+    python tools/make_art.py [NAME ...]   write Media/ (all of it, or those) and, with no name, the icon's PNGs in docs/
+    python tools/make_art.py --check      every picture present once, at its size, and the one made again here: pixel for pixel,
+                                          but for NEAR's and PACKED's, which are as close as those say (exit 1 otherwise)
+
+How each is stored (a .blp or a .tga): tools/pictures.py. Below they are called by name alone.
 
 Sources:
 - tools/art-src/*.png: the mock's own SVG art (--a-* custom properties, the tracked check),
-  rasterised at 4x by tools/rasterise_svgs.js in the Browser pane; here averaged 4x4 down to the TGA size.
+  rasterised at 4x by tools/rasterise_svgs.js in the Browser pane; here averaged 4x4 down to their size.
 - Gradients, vignettes, the XP bar mask, frame ring and glow and the dashes are computed from the
   mock's CSS with numpy, supersampled 4x. MOD textures bake 1 - a + a x colour so that a multiply matches CSS
   mix-blend-mode: multiply.
-- PartyIcon.tga is CleanQuestTracker's Media/PartyIcon.tga (its party badge's icon; the
+- PartyIcon is CleanQuestTracker's Media/PartyIcon.tga (its party badge's icon; the
   chain rows' party count, 12 Dec 2026), likewise from tools/art-src/PartyIcon.tga.
 - The XP bar's tube, divider and level 60 stone: see "the XP bar" below.
-- MedalRing.tga is Codex's painted bronze medallion ring (../CQL-session-prompts/33-rewards/gen/out/medal.png, trimmed
+- MedalRing is Codex's painted bronze medallion ring (../CQL-session-prompts/33-rewards/gen/out/medal.png, trimmed
   and squared into tools/art-src/medal_ring.png; the rewards round, 14 Dec 2026).
-- MedalSeat.tga (the well a medallion stands in, its line) is computed here (round 63, docs/decisions/medallions.md).
-- CountBadge.tga is Codex's painted count disc (../CQL-session-prompts/35-rewards-pin/gen/out/badge_disc.png, trimmed
+- MedalSeat (the well a medallion stands in, its line) is computed here (round 63, docs/decisions/medallions.md).
+- CountBadge is Codex's painted count disc (../CQL-session-prompts/35-rewards-pin/gen/out/badge_disc.png, trimmed
   and squared into tools/art-src/count_disc.png; the pinned-rewards round, 14 Dec 2026).
-- SurfGlow and SurfEdge.tga (the smooth panels' light and side shade), ButtonFace, ButtonRim, GlyphClose and GlyphMax.tga
-  (the buttons in a look's own colours) are computed here (round 44, docs/decisions/colours.md), as is TitleDown.tga.
-- RedUp and RedDown.tga (the title bar's buttons, docs/decisions/edit-mode.md) are the game's red button cut square: atlases
+- SurfGlow and SurfEdge (the smooth panels' light and side shade), ButtonFace, ButtonRim, GlyphClose and GlyphMax
+  (the buttons in a look's own colours) are computed here (round 44, docs/decisions/colours.md), as is TitleDown.
+- RedUp and RedDown (the title bar's buttons, docs/decisions/edit-mode.md) are the game's red button cut square: atlases
   128-RedButton-Left and -Right (-c60; -Pressed), the first 88 px of the one, the last 20 of the other, 108 high, and 7 px of
   their shadow round them, at 68 px: twice the 30 px button and its shadow (the game's file has no smaller copies: drawn
   straight from it, it is grainy).
-- TileCollections, TileSandstone, CornerShade and CornerShadeChain.tga (the backgrounds of the textures round,
+- TileCollections, TileSandstone, CornerShade and CornerShadeChain (the backgrounds of the textures round,
   23 Dec 2026, docs/decisions/panel-texture.md) are the game's own art as the light of one colour, for each look to tint:
   Interface/Collections/CollectionsBackgroundTile and the shadow in Interface/Collections/Collections,
-  Interface/HelpFrame/DarkSandstone-Tile (tools/art-src/tile_*.png, collections_corner.png). HeadStone.tga (the marks in a carved
+  Interface/HelpFrame/DarkSandstone-Tile (tools/art-src/tile_*.png, collections_corner.png). HeadStone (the marks in a carved
   heading; round 70, docs/decisions/carved-lines.md) is computed from the first.
-- List*.tga (the pictures worked into the quest list's stone; round 67, 24 Dec 2026, docs/decisions/panel-texture.md) are
+- List* (the pictures worked into the quest list's stone; round 67, 24 Dec 2026, docs/decisions/panel-texture.md) are
   the game's closed book (Interface/QuestFrame/QuestMapLogAtlas), its own lines and shading alone, and its Alliance and
   Horde crests and banners as old cuts worn by age, drawn in that round (tools/art-src/list_*.png).
-- PageShade.tga (the soft brown over the quest page's paper, docs/decisions/page.md, "The paper") is computed from the game's
+- PageShade (the soft brown over the quest page's paper, docs/decisions/page.md, "The paper") is computed from the game's
   Spellbook page, atlas spellbook-page-right-c60-2x in file 8116704 (tools/art-src/spell_page.png: the part that shows, small).
-- PlaceArt.tga (the headings of the battlegrounds and of WoW Forever's own dungeons, docs/decisions/panel-texture.md) is
+- PlaceArt (the headings of the battlegrounds and of WoW Forever's own dungeons, docs/decisions/panel-texture.md) is
   the game's own art, small: loading screens 7963775, 7963782, 7963781, 7963777, 8423398 and Interface/PVPFrame/PvpBg-*-ToastBG
   (tools/art-src/place_*.png).
 - SoftBox*, SoftTick, FoldArrow (the list's box and arrow), Here*, Card* (your zone's tag, button and card) and PathArrow, PathCut, PathShade (the path over the map) are
   computed here (rounds 44 and 71, docs/decisions/list.md, path.md).
-- SortIcon.tga (the list header's sort button: an arrow and three lines in the map pin's gold) is drawn by us (tools/art-src/
+- SortIcon (the list header's sort button: an arrow and three lines in the map pin's gold) is drawn by us (tools/art-src/
   sort_arrow.png, 4x its 36 px); GripDots (the six dots its panel's groups are dragged by) is computed here (round 54,
   docs/decisions/list-sort.md).
 - GlassIcon, ClearIcon, GlyphMinus and GlyphPlus (the header's search glass, its field's X, its fold button) are computed
   here in the sort icon's hand: the same gold, light edge, dark edge and soft dark outline (round 60, docs/decisions/header.md).
-- PageMap*.tga (the masks of the map behind the quest page's title) are computed here (round 61, docs/decisions/page-head.md).
+- PageMap* (the masks of the map behind the quest page's title) are computed here (round 61, docs/decisions/page-head.md).
 - ShadeRamp and MapRing (the map highlight) are computed here (round 44 part 5, docs/decisions/map-light.md).
-- MapAskQuestie and MapAskBlizzard.tga: the map-icons question's card pictures (UI/Map/MapAskArt.lua),
+- MapAskQuestie and MapAskBlizzard: the map-icons question's card pictures (UI/Map/MapAskArt.lua),
   in-game shots of 17 Dec 2026 (Lumi, Un'Goro Crater round Marshal's Refuge, Pawn Captures Queen picked; Questie only,
   Blizzard only), cut 1:1 at 1.8 px a unit into tools/art-src/ask_*.png (the prototype round's crops).
-- AddonIcon.tga, the add-on list's icon (the .toc's IconTexture), is Clean Quest Tracker's icon with its leather in
+- AddonIcon, the add-on list's icon (the .toc's IconTexture), is Clean Quest Tracker's icon with its leather in
   the XP bar's earned blue (tools/art-src/addon_icon.png; docs/decisions/readme.md, "The add-on's icon"). This script
   also writes its PNGs for CurseForge and the README (docs/icon-400.png, docs/icon.png at 512, docs/icon-128.png).
 Every outside input is kept in tools/art-src/ (copied byte for byte in R1), so --check needs no sibling project.
-TGAs: 32-bit, uncompressed, stored bottom-up (descriptor 8), straight alpha. Single-colour art the game tints is white.
+Straight alpha. Single-colour art the game tints is white.
 """
 import os
 import struct
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from PIL import Image
+
+import lowprio
+import pictures
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 MEDIA = os.path.join(ROOT, "Media")
 SRC = os.path.join(TOOLS, "art-src")
+# Stored smaller than exact (tools/pictures.py), each compared with the exact one at full size as the window shows it (docs/rework.md,
+# stage 5): the usual and the worst difference it may have, of 255.
+NEAR = {"PageBurn", "Themes/default/xp_stone60"}
+PACKED = {"HeadStone": (1, 6), "ListBook": (1, 6), "ListLionTop": (1, 6), "ListLionSide": (1.1, 6), "ListLionBanner": (1, 6),
+          "ListSignTop": (1, 6), "ListSignSide": (1, 6), "ListSignBanner": (1, 6), "PlaceArt": (4, 21), "MapAskQuestie": (4.5, 28),
+          "MapAskBlizzard": (4, 20)}
 # byte-for-byte copies; PartyIcon and the party pill (BadgePill, BadgePillEdge) from Clean Quest Tracker 0.10.1
 COPIES = {"PartyIcon": os.path.join(SRC, "PartyIcon.tga"),
           "BadgePill": os.path.join(SRC, "BadgePill.tga"), "BadgePillEdge": os.path.join(SRC, "BadgePillEdge.tga")}
@@ -454,6 +465,11 @@ def copied_png(name, size):
     a = np.asarray(im, dtype=np.float64) / 255.0
     out[: a.shape[0], : a.shape[1]] = a
     return bleed(out)
+
+
+def even(img):
+    """Rows added under it, like its last, up to a multiple of 4 (a packed picture's blocks): the add-on shows it without them."""
+    return np.concatenate([img, np.repeat(img[-1:], -len(img) % 4, 0)])
 
 
 def shot(name):
@@ -1128,8 +1144,8 @@ TEXTURES = {
     "MedalRing": (medal_ring, 64, 64),
     "MedalSeat": (medal_seat, 48, 48),
     "CountBadge": (count_badge, 64, 64),
-    "MapAskQuestie": (lambda: shot("ask_questie"), 540, 342),
-    "MapAskBlizzard": (lambda: shot("ask_blizzard"), 540, 342),
+    "MapAskQuestie": (lambda: even(shot("ask_questie")), 540, 344),
+    "MapAskBlizzard": (lambda: even(shot("ask_blizzard")), 540, 344),
     "AddonIcon": (addon_icon, 64, 64),
     "PartyIcon": (None, 64, 64),
     "BadgePill": (None, 32, 32),
@@ -1139,54 +1155,77 @@ TEXTURES = {
 }
 
 def build(name):
+    """The picture as made: its pixels, 8 bits each of red, green, blue and alpha, rows from the top."""
     maker, w, h = TEXTURES[name]
-    if maker is None:
-        return open(COPIES[name], "rb").read()
-    img = maker()
-    if isinstance(img, bytes):  # the XP bar's, written by its own pipeline
-        return img
-    assert img.shape == (h, w, 4), (name, img.shape)
-    return tga_bytes(img)
+    img = open(COPIES[name], "rb").read() if maker is None else maker()
+    if not isinstance(img, bytes):  # (else copied, or the XP bar's, written by its own pipeline)
+        img = tga_bytes(img)
+    pixels = pictures.read(img)
+    assert pixels.shape == (h, w, 4), (name, pixels.shape)
+    return pixels
+
+
+def stored(name):
+    return "packed" if name in PACKED else "near" if name in NEAR else "exact"
+
+
+def paths(name):
+    return [p for p in (os.path.join(MEDIA, name + end) for end in (".blp", ".tga")) if os.path.exists(p)]
+
+
+def wrong(name):
+    """What is wrong with the picture in Media/, or None."""
+    lowprio.lower()
+    have = paths(name)
+    if len(have) != 1:
+        return "there twice" if have else "missing"
+    try:
+        made, kept = build(name), pictures.read(open(have[0], "rb").read())
+    except AssertionError as err:
+        return str(err)
+    if made.shape != kept.shape:
+        return "%dx%d, want %dx%d" % (kept.shape[1::-1] + made.shape[1::-1])
+    if name in PACKED:
+        off = pictures.differs(made, kept)
+        return None if all(o <= most for o, most in zip(off, PACKED[name])) else "%.1f and %.1f off the one made here" % off
+    off = np.abs(made.astype(int) - kept).max()
+    return None if off <= (pictures.NEAR if name in NEAR else 0) else "%d off the one made here" % off
 
 
 def check():
-    bad = []
-    for name, (_, w, h) in TEXTURES.items():
-        path = os.path.join(MEDIA, name + ".tga")
-        if not os.path.exists(path):
-            bad.append(f"{name}: missing")
-            continue
-        data = open(path, "rb").read()
-        tw, th = struct.unpack("<HH", data[12:16])
-        if data[2] != 2 or data[16] != 32 or data[17] != 8:
-            bad.append(f"{name}: type {data[2]}, {data[16]}-bit, descriptor {data[17]} (want 2, 32, 8)")
-        if (tw, th) != (w, h):
-            bad.append(f"{name}: {tw}x{th}, want {w}x{h}")
-        if len(data) != 18 + tw * th * 4:
-            bad.append(f"{name}: {len(data)} bytes, want {18 + tw * th * 4}")
-        if build(name) != data:
-            bad.append(f"{name}: regenerating gives different bytes")
-    extra = sorted(f for f in os.listdir(MEDIA) if f.endswith(".tga") and f[:-4] not in TEXTURES)
+    with ProcessPoolExecutor(lowprio.WORKERS) as ex:
+        bad = [(name, why) for name, why in zip(TEXTURES, ex.map(wrong, TEXTURES)) if why]
+    for name, why in bad:
+        print("FAIL %s: %s" % (name, why))
+    kept = {os.path.relpath(os.path.join(at, f), MEDIA).replace(os.sep, "/") for at, _, files in os.walk(MEDIA) for f in files}
+    extra = sorted(f for f in kept if os.path.splitext(f)[0] not in TEXTURES)
     for f in extra:
-        bad.append(f"{f}: not made by this script")
-    for line in bad:
-        print("FAIL", line)
-    print(f"art check: {len(TEXTURES) - len({b.split(':')[0] for b in bad})}/{len(TEXTURES)} textures OK")
-    return 1 if bad else 0
+        print("FAIL %s: not made by this script" % f)
+    print(f"art check: {len(TEXTURES) - len(bad)}/{len(TEXTURES)} textures OK")
+    return 1 if bad or extra else 0
+
+
+def write(name):
+    lowprio.lower()
+    end, data = pictures.file(build(name), stored(name))
+    for path in paths(name):
+        os.remove(path)
+    path = os.path.join(MEDIA, name + "." + end)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as fh:
+        fh.write(data)
+    return "%s.%s %d" % (name, end, len(data))
 
 
 def main():
     if "--check" in sys.argv:
         return check()
-    os.makedirs(MEDIA, exist_ok=True)
-    for name in TEXTURES:
-        data = build(name)
-        path = os.path.join(MEDIA, name + ".tga")
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "wb") as fh:
-            fh.write(data)
-        print("wrote", name, len(data))
-    addon_icon_pngs()
+    names = sys.argv[1:] or list(TEXTURES)
+    with ProcessPoolExecutor(lowprio.WORKERS) as ex:
+        for line in ex.map(write, names):
+            print("wrote", line)
+    if not sys.argv[1:]:
+        addon_icon_pngs()
     return 0
 
 

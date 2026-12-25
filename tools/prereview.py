@@ -39,7 +39,7 @@ reviewer still reads the change. Every lint's hits are errors.
              docs/ named by its path, anywhere but in docs/history/, is there
   The leftover lints (a replaced thing goes in the same change; each allowlist entry has its reason, and a stale one
   fails):
-  art        every TGA in Media/ is named (a string) by add-on Lua, every tools/art-src/ file by tools/make_art.py
+  art        every picture in Media/ is named (a string) by add-on Lua, every tools/art-src/ file by tools/make_art.py
              (make_art --check covers the textures' bytes and files it doesn't make); exceptions in ART_ALLOW
   savedkeys  every key Settings/ stores (db / cdb, the rows of Settings/Rows.lua) is read besides its writing lines and
              where the player sets it: directly, or by its name (ns.Setting("key")); exceptions in SAVED_ALLOW. And a
@@ -542,10 +542,10 @@ def stale_allow(table, where, live):
 
 
 def lint_art(addon):
-    """Every TGA in Media/ is named by add-on Lua, and every file in tools/art-src/ by tools/make_art.py. Names, not
+    """Every picture in Media/ is named by add-on Lua, and every file in tools/art-src/ by tools/make_art.py. Names, not
     paths: textures go through ns.MEDIA .. "Name" and helpers given a bare name (ns.Media, ns.SetIcon)."""
     code, hits, need = "\n".join(s.code for s in addon), [], set()
-    for f in sorted((ROOT / "Media").rglob("*.tga")):
+    for f in sorted(f for f in (ROOT / "Media").rglob("*") if f.is_file()):
         if not re.search(r"[\"'\\/]%s[\"'.]" % re.escape(f.stem), code):
             need.add(f.stem)
             if f.stem not in ART_ALLOW:
@@ -708,7 +708,7 @@ COMMANDS = [("check_lua", "tools/check_lua.py"), ("check_toc", "tools/check_toc.
             ("self prereview", "tools/prereview.py", "--self-test"), ("self where", "tools/where.py", "--self-test"),
             ("self sync_game", "tools/sync_game.py", "--self-test"), ("self space", "tools/space.py", "--self-test"),
             ("self repomap", "tools/repomap.py", "--self-test"), ("self unmissed", "tools/unmissed.py", "--self-test"),
-            ("self runtests", "tools/runtests.py", "--self-test"),
+            ("self runtests", "tools/runtests.py", "--self-test"), ("self strip", "tools/strip.py", "--self-test"),
             ("art", "tools/make_art.py", "--check"), ("tests", "tools/runtests.py"), ("perf", "tools/profile.py", "--check")]
 
 

@@ -3,8 +3,8 @@
 -- dungeon's, a raid's or a battleground's: its own painting, its kind's colour over its right side and in its lines, and its kind's mark
 -- (HeadMark.lua). In the list all are about as bright; "Old map": little colour until pointed at. On your zone's card a line under it
 -- alone, no map brighter than another, a dungeon's big painting; map and painting carry on down behind the quests, drawn in brown
--- (HereMap.lua). A heading with neither (a class, a profession): the thin line. Under the row's lights (RowArt.lua). What each shows,
--- and "Carved stone": HeadPlace.lua; "Simple", with none: Simple.lua; rules: HeadRules.lua; sizes: L.headMap, L.headPlace.
+-- (HereMap.lua). A heading with neither (a class, a profession): the thin line. Under the row's lights (RowArt.lua). What each shows:
+-- HeadPlace.lua; the looks with none: Carved.lua, Simple.lua; rules: HeadRules.lua; sizes: L.headMap, L.headPlace.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
