@@ -239,6 +239,16 @@ function Q.DungeonName(zdb, zid)
 	return nil
 end
 
+-- The area of that name in the client's language, one with a map (Booty Bay), or nil. Questie looks them all through at the first asked for.
+function Q.AreaNamed(name)
+	local zdb = Q.Ready() and module("ZoneDB")
+	if zdb and type(zdb.GetAreaIdByName) == "function" then
+		local ok, area = ns.CallOut("Questie", zdb.GetAreaIdByName, zdb, name)
+		return ok and type(area) == "number" and area or nil
+	end
+	return nil
+end
+
 -- Q[what](zid): what the game and Questie say of a zone, asked once: { [zid] = answer, or false for none }, dropped with the rest (Q.Forget).
 local zones = {}
 

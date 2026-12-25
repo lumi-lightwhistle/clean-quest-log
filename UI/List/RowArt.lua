@@ -62,7 +62,7 @@ function K.FillFold(row, r)
 end
 
 ----------------------------------------
--- A heading: its arrow and its line, made with the row
+-- A heading: its arrow, made with the row
 ----------------------------------------
 -- Heading row's arrow and its shade, `v` of them there (0 to 1; nil: as much as there was): a texture's strength is its colour's or
 -- SetAlpha's, whichever came last, so it goes with the colour, and a new theme leaves it as it is.
@@ -86,27 +86,6 @@ function K.MakeHeading(row)
 	ns.Paint(function()
 		K.PaintArrow(row)
 	end)
-	row.rule = row:CreateTexture(nil, "ARTWORK")
-	row.rule:SetTexture(WHITE)
-	row.rule:SetPoint("LEFT", row.name, "RIGHT", U(Z.line.gap), -U(Z.line.drop))
-	K.EndRule(row, row.count)
-	ns.Paint(function()
-		local g, a = C.zoneRule, Z.line.a
-		ns.Gradient(row.rule, "HORIZONTAL", g[1], g[2], g[3], a[1], g[1], g[2], g[3], a[2])
-	end)
-end
-
-function K.FitRule(row)
-	local h = ns.Thick(L.zone.line.h)
-	if row.ruleH ~= h then
-		row.ruleH = h
-		row.rule:SetHeight(U(h))
-	end
-end
-
--- The line ends `gap` before `at`: the count, or "You are here" before it (HereArt.lua).
-function K.EndRule(row, at)
-	row.rule:SetPoint("RIGHT", at, "LEFT", -U(L.zone.line.gap), -U(L.zone.line.drop))
 end
 
 ----------------------------------------

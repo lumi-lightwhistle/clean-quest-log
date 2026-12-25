@@ -406,7 +406,7 @@ T.test("the light under a row: the whole band, one light for every quest, a head
 	WOW.RunScript(pick, "OnLeave")
 end)
 -- a heading's light short of its map at top and foot
-T.catches("not (row.hereMine or row.simple) and L.headMap.over or ", "")
+T.catches("not (row.hereMine or L.zone.simple) and L.headMap.over or ", "")
 -- the picked quest lit as strongly as the row under the pointer
 T.catches("sel, L.rowLight.pick", "sel, L.rowLight.hot")
 -- the light's strength wiped by SetAlpha: a white bar in the game
@@ -891,7 +891,7 @@ T.test("parts: a row changing kind hides every part of the others, whatever it w
 	ns.SetSearch("no quest is called this")
 	WOW.RunTimers()
 	T.eq(zone.kind, "none", "the zone row is the no-match line now") -- the first row
-	for _, k in ipairs({ "tag", "chain", "sel", "fold", "foldShade", "rule", "name", "count", "title", "level", "right" }) do
+	for _, k in ipairs({ "tag", "chain", "sel", "fold", "foldShade", "name", "count", "title", "level", "right" }) do
 		T.eq(zone[k]:IsShown(), false, k .. " hidden")
 	end
 end)

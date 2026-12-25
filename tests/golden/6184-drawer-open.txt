@@ -364,14 +364,13 @@ F.rows[1]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="Azshara
 F.rows[1]/FontString3 layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) text="3" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[1]/Texture3 layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
 F.rows[1]/Texture4 layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
-F.rows[1]/Texture5 layer=ARTWORK:0 size=-x1.067 points=LEFT@F.rows[1]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[1]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[1]/Texture6 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[1]/Texture5 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[1]/FontString4 hidden layer=OVERLAY:0 points=LEFT@F.rows[1]/FontString5.RIGHT(5,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[1]/FontString5 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[1]/FontString6 hidden layer=OVERLAY:0 points=LEFT@F.rows[1]/FontString4.RIGHT(0,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[1]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[1]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[1]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[1]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[1]/FontString7 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[1]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[2] Button parent=F.listArea level=18 size=323.5x18 points=TOPLEFT@^.TOPLEFT(0,-32.222) fontstring=F.rows[2]/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") SetHitRectInsets(0,0,0,0) scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
@@ -382,14 +381,13 @@ F.rows[2]/FontString2 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="
 F.rows[2]/FontString3 hidden layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[2]/Texture3 hidden layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[2]/Texture4 hidden layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[2]/Texture5 hidden layer=ARTWORK:0 points=LEFT@F.rows[2]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[2]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[2]/Texture6 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[2]/Texture5 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[2]/FontString4 layer=OVERLAY:0 size=126.1x- points=LEFT@F.rows[2]/FontString5.RIGHT(5,0) text="Stormers and Rumblers" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[2]/FontString5 alpha=0.8 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="[57]" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0,0.8 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[2]/FontString6 hidden layer=OVERLAY:0 points=LEFT@F.rows[2]/FontString4.RIGHT(0,0) text="" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[2]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[2]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[2]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[2]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[2]/FontString7 layer=OVERLAY:0 text="" font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[2]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[2]/Button1 level=19 size=14.4x18 points=LEFT@^.LEFT(11.133,0) fontstring=F.rows[2]/Button1/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
@@ -397,7 +395,7 @@ F.rows[2]/Button1/FontString1 layer=OVERLAY:0
 F.rows[2]/Button1/Texture1 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
 F.rows[2]/Button1/Texture2 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
 F.rows[2]/Button1/Texture3 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-F.rows[2]/Texture10 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[2]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+F.rows[2]/Texture9 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[2]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
 F.rows[2]/Button2 level=19 size=21.889x18 points=RIGHT@^.RIGHT(-0.9,0) fontstring=F.rows[2]/Button2/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
 F.rows[2]/Button2/FontString1 layer=OVERLAY:0
 F.rows[2]/Button2/Texture1 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
@@ -415,14 +413,13 @@ F.rows[3]/FontString2 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="
 F.rows[3]/FontString3 hidden layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[3]/Texture3 hidden layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[3]/Texture4 hidden layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[3]/Texture5 hidden layer=ARTWORK:0 points=LEFT@F.rows[3]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[3]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[3]/Texture6 layer=ARTWORK:0 size=13x13 points=LEFT@F.rows[3]/FontString4.RIGHT(5,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[3]/Texture5 layer=ARTWORK:0 size=13x13 points=LEFT@F.rows[3]/FontString4.RIGHT(5,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[3]/FontString4 layer=OVERLAY:0 size=126.1x- points=LEFT@F.rows[3]/FontString5.RIGHT(5,0) text="The Name of the Beast" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[3]/FontString5 alpha=0.8 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="[58]" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0,0.8 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[3]/FontString6 hidden layer=OVERLAY:0 points=LEFT@F.rows[3]/FontString4.RIGHT(0,0) text="" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[3]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[3]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[3]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[3]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[3]/FontString7 layer=OVERLAY:0 text="" font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[3]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[3]/Button1 level=19 size=14.4x18 points=LEFT@^.LEFT(11.133,0) fontstring=F.rows[3]/Button1/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
@@ -430,7 +427,7 @@ F.rows[3]/Button1/FontString1 layer=OVERLAY:0
 F.rows[3]/Button1/Texture1 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
 F.rows[3]/Button1/Texture2 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
 F.rows[3]/Button1/Texture3 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-F.rows[3]/Texture10 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[3]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+F.rows[3]/Texture9 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[3]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
 F.rows[3]/Button2 level=19 size=21.889x18 points=RIGHT@^.RIGHT(-0.9,0) fontstring=F.rows[3]/Button2/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
 F.rows[3]/Button2/FontString1 layer=OVERLAY:0
 F.rows[3]/Button2/Texture1 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
@@ -448,14 +445,13 @@ F.rows[4]/FontString2 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="
 F.rows[4]/FontString3 hidden layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[4]/Texture3 hidden layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[4]/Texture4 hidden layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[4]/Texture5 hidden layer=ARTWORK:0 points=LEFT@F.rows[4]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[4]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[4]/Texture6 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[4]/Texture5 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[4]/FontString4 layer=OVERLAY:0 size=84.1x- points=LEFT@F.rows[4]/FontString5.RIGHT(5,0) text="Poisoned Water" font="Fonts\\FRIZQT__.TTF",12,"" color=0.102,1,0.102 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[4]/FontString5 alpha=0.8 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="[56]" font="Fonts\\FRIZQT__.TTF",12,"" color=0.102,1,0.102,0.8 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[4]/FontString6 layer=OVERLAY:0 points=LEFT@F.rows[4]/FontString4.RIGHT(0,0) text=" (Complete)" font="Fonts\\FRIZQT__.TTF",12,"" color=0.102,1,0.102 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[4]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[4]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[4]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[4]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[4]/FontString7 layer=OVERLAY:0 text="" font="Fonts\\FRIZQT__.TTF",12,"" color=0.384,0.827,0.937 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[4]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[4]/Button1 level=19 size=14.4x18 points=LEFT@^.LEFT(11.133,0) fontstring=F.rows[4]/Button1/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
@@ -463,7 +459,7 @@ F.rows[4]/Button1/FontString1 layer=OVERLAY:0
 F.rows[4]/Button1/Texture1 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
 F.rows[4]/Button1/Texture2 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestIcon-TurnIn-Normal"
 F.rows[4]/Button1/Texture3 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-F.rows[4]/Texture10 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[4]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+F.rows[4]/Texture9 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[4]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
 F.rows[4]/Button2 level=19 size=21.889x18 points=RIGHT@^.RIGHT(-0.9,0) fontstring=F.rows[4]/Button2/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
 F.rows[4]/Button2/FontString1 layer=OVERLAY:0
 F.rows[4]/Button2/Texture1 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
@@ -477,20 +473,20 @@ F.rows[5] Button parent=F.listArea level=18 size=323.5x20 points=TOPLEFT@^.TOPLE
 F.rows[5]/FontString1 layer=OVERLAY:0
 F.rows[5]/Texture1 hidden layer=BACKGROUND:1 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) vertex=0.961,0.894,0.765,0.052 texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
 F.rows[5]/Texture2 hidden layer=BACKGROUND:2 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
-F.rows[5]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="Blackmaw Hold" font="Fonts\\FRIZQT__.TTF",12,"" color=0.937,0.91,0.843 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-F.rows[5]/FontString3 layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) text="1" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-F.rows[5]/Texture3 layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
-F.rows[5]/Texture4 layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
-F.rows[5]/Texture5 layer=ARTWORK:0 size=-x1.067 points=LEFT@F.rows[5]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[5]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[5]/Texture6 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[5]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(11.111,-0.556) text="Blackmaw Hold" font="Fonts\\FRIZQT__.TTF",12,"" color=0.937,0.91,0.843 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[5]/FontString3 hidden layer=OVERLAY:0 text="1" font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[5]/Texture3 layer=ARTWORK:0 size=8.333x8.333 points=CENTER@^.LEFT(97.722,-0.556) vertex=0,0,0,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
+F.rows[5]/Texture4 layer=ARTWORK:1 size=8.333x8.333 points=CENTER@^.LEFT(97.722,0) vertex=1,0.82,0,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
+F.rows[5]/Texture5 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[5]/FontString4 hidden layer=OVERLAY:0 points=LEFT@F.rows[5]/FontString5.RIGHT(5,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[5]/FontString5 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[5]/FontString6 hidden layer=OVERLAY:0 points=LEFT@F.rows[5]/FontString4.RIGHT(0,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[5]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[5]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[5]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[5]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[5]/FontString7 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[5]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[5]/Texture9 layer=ARTWORK:0 size=-x0.533 points=BOTTOMLEFT@^.TOPLEFT(11.111,1.133);BOTTOMRIGHT@^.TOPRIGHT(-4.9,1.133) colortex=0.969,0.914,0.816,0.16 texture="color"
 F.rows[6] Button parent=F.listArea level=18 size=323.5x18 points=TOPLEFT@^.TOPLEFT(0,-126.222) fontstring=F.rows[6]/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") SetHitRectInsets(0,0,0,0) scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
 F.rows[6]/FontString1 layer=OVERLAY:0
 F.rows[6]/Texture1 hidden layer=BACKGROUND:1 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) vertex=0.961,0.894,0.765,0.052 texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
@@ -499,14 +495,13 @@ F.rows[6]/FontString2 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="
 F.rows[6]/FontString3 hidden layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[6]/Texture3 hidden layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[6]/Texture4 hidden layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[6]/Texture5 hidden layer=ARTWORK:0 points=LEFT@F.rows[6]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[6]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[6]/Texture6 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[6]/Texture5 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[6]/FontString4 layer=OVERLAY:0 size=192.1x- points=LEFT@F.rows[6]/FontString5.RIGHT(5,0) text="Claws That Rend, Tusks that Gore" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[6]/FontString5 alpha=0.8 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="[58D]" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0,0.8 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[6]/FontString6 hidden layer=OVERLAY:0 points=LEFT@F.rows[6]/FontString4.RIGHT(0,0) text="" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[6]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[6]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[6]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[6]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[6]/FontString7 layer=OVERLAY:0 text="" font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[6]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[6]/Button1 level=19 size=14.4x18 points=LEFT@^.LEFT(11.133,0) fontstring=F.rows[6]/Button1/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
@@ -514,7 +509,7 @@ F.rows[6]/Button1/FontString1 layer=OVERLAY:0
 F.rows[6]/Button1/Texture1 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
 F.rows[6]/Button1/Texture2 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
 F.rows[6]/Button1/Texture3 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-F.rows[6]/Texture10 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[6]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+F.rows[6]/Texture9 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[6]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
 F.rows[6]/Button2 level=19 size=21.889x18 points=RIGHT@^.RIGHT(-0.9,0) fontstring=F.rows[6]/Button2/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
 F.rows[6]/Button2/FontString1 layer=OVERLAY:0
 F.rows[6]/Button2/Texture1 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
@@ -528,20 +523,20 @@ F.rows[7] Button parent=F.listArea level=18 size=323.5x20 points=TOPLEFT@^.TOPLE
 F.rows[7]/FontString1 layer=OVERLAY:0
 F.rows[7]/Texture1 hidden layer=BACKGROUND:1 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) vertex=0.961,0.894,0.765,0.052 texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
 F.rows[7]/Texture2 hidden layer=BACKGROUND:2 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
-F.rows[7]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="Burning Steppes" font="Fonts\\FRIZQT__.TTF",12,"" color=0.937,0.91,0.843 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-F.rows[7]/FontString3 layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) text="4" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-F.rows[7]/Texture3 layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
-F.rows[7]/Texture4 layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
-F.rows[7]/Texture5 layer=ARTWORK:0 size=-x1.067 points=LEFT@F.rows[7]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[7]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[7]/Texture6 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[7]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(11.111,-0.556) text="Burning Steppes" font="Fonts\\FRIZQT__.TTF",12,"" color=0.937,0.91,0.843 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[7]/FontString3 hidden layer=OVERLAY:0 text="4" font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[7]/Texture3 layer=ARTWORK:0 size=8.333x8.333 points=CENTER@^.LEFT(109.722,-0.556) vertex=0,0,0,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
+F.rows[7]/Texture4 layer=ARTWORK:1 size=8.333x8.333 points=CENTER@^.LEFT(109.722,0) vertex=1,0.82,0,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
+F.rows[7]/Texture5 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[7]/FontString4 hidden layer=OVERLAY:0 points=LEFT@F.rows[7]/FontString5.RIGHT(5,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[7]/FontString5 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[7]/FontString6 hidden layer=OVERLAY:0 points=LEFT@F.rows[7]/FontString4.RIGHT(0,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[7]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[7]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[7]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[7]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[7]/FontString7 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[7]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[7]/Texture9 layer=ARTWORK:0 size=-x0.533 points=BOTTOMLEFT@^.TOPLEFT(11.111,1.133);BOTTOMRIGHT@^.TOPRIGHT(-4.9,1.133) colortex=0.969,0.914,0.816,0.16 texture="color"
 F.rows[8] Button parent=F.listArea level=18 size=323.5x18 points=TOPLEFT@^.TOPLEFT(0,-184.222) fontstring=F.rows[8]/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") SetHitRectInsets(0,0,0,0) scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
 F.rows[8]/FontString1 layer=OVERLAY:0
 F.rows[8]/Texture1 hidden layer=BACKGROUND:1 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) vertex=0.961,0.894,0.765,0.052 texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
@@ -550,14 +545,13 @@ F.rows[8]/FontString2 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="
 F.rows[8]/FontString3 hidden layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[8]/Texture3 hidden layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[8]/Texture4 hidden layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[8]/Texture5 hidden layer=ARTWORK:0 points=LEFT@F.rows[8]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[8]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[8]/Texture6 layer=ARTWORK:0 size=13x13 points=LEFT@F.rows[8]/FontString4.RIGHT(5,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[8]/Texture5 layer=ARTWORK:0 size=13x13 points=LEFT@F.rows[8]/FontString4.RIGHT(5,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[8]/FontString4 layer=OVERLAY:0 size=138.1x- points=LEFT@F.rows[8]/FontString5.RIGHT(5,0) text="Gor'tesh the Brute Lord" font="Fonts\\FRIZQT__.TTF",12,"" color=0.288,0.862,0.288 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[8]/FontString5 alpha=0.8 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="[53]" font="Fonts\\FRIZQT__.TTF",12,"" color=0.288,0.862,0.288,0.8 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[8]/FontString6 hidden layer=OVERLAY:0 points=LEFT@F.rows[8]/FontString4.RIGHT(0,0) text="" font="Fonts\\FRIZQT__.TTF",12,"" color=0.288,0.862,0.288 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[8]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[8]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[8]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[8]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[8]/FontString7 layer=OVERLAY:0 text="" font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[8]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[8]/Button1 level=19 size=14.4x18 points=LEFT@^.LEFT(11.133,0) fontstring=F.rows[8]/Button1/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
@@ -565,7 +559,7 @@ F.rows[8]/Button1/FontString1 layer=OVERLAY:0
 F.rows[8]/Button1/Texture1 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
 F.rows[8]/Button1/Texture2 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
 F.rows[8]/Button1/Texture3 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-F.rows[8]/Texture10 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[8]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+F.rows[8]/Texture9 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[8]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
 F.rows[8]/Button2 level=19 size=21.889x18 points=RIGHT@^.RIGHT(-0.9,0) fontstring=F.rows[8]/Button2/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
 F.rows[8]/Button2/FontString1 layer=OVERLAY:0
 F.rows[8]/Button2/Texture1 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
@@ -583,14 +577,13 @@ F.rows[9]/FontString2 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="
 F.rows[9]/FontString3 hidden layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[9]/Texture3 hidden layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[9]/Texture4 hidden layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[9]/Texture5 hidden layer=ARTWORK:0 points=LEFT@F.rows[9]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[9]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[9]/Texture6 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[9]/Texture5 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[9]/FontString4 layer=OVERLAY:0 size=66.1x- points=LEFT@F.rows[9]/FontString5.RIGHT(5,0) text="FIFTY! YEP!" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[9]/FontString5 alpha=0.8 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="[56]" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0,0.8 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[9]/FontString6 hidden layer=OVERLAY:0 points=LEFT@F.rows[9]/FontString4.RIGHT(0,0) text="" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[9]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[9]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[9]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[9]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[9]/FontString7 layer=OVERLAY:0 text="" font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[9]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[9]/Button1 level=19 size=14.4x18 points=LEFT@^.LEFT(11.133,0) fontstring=F.rows[9]/Button1/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
@@ -598,7 +591,7 @@ F.rows[9]/Button1/FontString1 layer=OVERLAY:0
 F.rows[9]/Button1/Texture1 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
 F.rows[9]/Button1/Texture2 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
 F.rows[9]/Button1/Texture3 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-F.rows[9]/Texture10 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[9]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+F.rows[9]/Texture9 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[9]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
 F.rows[9]/Button2 level=19 size=21.889x18 points=RIGHT@^.RIGHT(-0.9,0) fontstring=F.rows[9]/Button2/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
 F.rows[9]/Button2/FontString1 layer=OVERLAY:0
 F.rows[9]/Button2/Texture1 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
@@ -616,14 +609,13 @@ F.rows[10]/FontString2 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font=
 F.rows[10]/FontString3 hidden layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[10]/Texture3 hidden layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[10]/Texture4 hidden layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[10]/Texture5 hidden layer=ARTWORK:0 points=LEFT@F.rows[10]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[10]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[10]/Texture6 layer=ARTWORK:0 size=13x13 points=LEFT@F.rows[10]/FontString6.RIGHT(5,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[10]/Texture5 layer=ARTWORK:0 size=13x13 points=LEFT@F.rows[10]/FontString6.RIGHT(5,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[10]/FontString4 layer=OVERLAY:0 size=132.1x- points=LEFT@F.rows[10]/FontString5.RIGHT(5,0) text="Extinguish the Firegut" font="Fonts\\FRIZQT__.TTF",12,"" color=0.102,1,0.102 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[10]/FontString5 alpha=0.8 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="[52]" font="Fonts\\FRIZQT__.TTF",12,"" color=0.102,1,0.102,0.8 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[10]/FontString6 layer=OVERLAY:0 points=LEFT@F.rows[10]/FontString4.RIGHT(0,0) text=" (Complete)" font="Fonts\\FRIZQT__.TTF",12,"" color=0.102,1,0.102 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[10]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[10]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[10]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[10]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[10]/FontString7 layer=OVERLAY:0 text="" font="Fonts\\FRIZQT__.TTF",12,"" color=0.384,0.827,0.937 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[10]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[10]/Button1 level=19 size=14.4x18 points=LEFT@^.LEFT(11.133,0) fontstring=F.rows[10]/Button1/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
@@ -631,7 +623,7 @@ F.rows[10]/Button1/FontString1 layer=OVERLAY:0
 F.rows[10]/Button1/Texture1 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
 F.rows[10]/Button1/Texture2 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestIcon-TurnIn-Normal"
 F.rows[10]/Button1/Texture3 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-F.rows[10]/Texture10 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[10]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+F.rows[10]/Texture9 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[10]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
 F.rows[10]/Button2 level=19 size=21.889x18 points=RIGHT@^.RIGHT(-0.9,0) fontstring=F.rows[10]/Button2/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
 F.rows[10]/Button2/FontString1 layer=OVERLAY:0
 F.rows[10]/Button2/Texture1 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
@@ -649,14 +641,13 @@ F.rows[11]/FontString2 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font=
 F.rows[11]/FontString3 hidden layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[11]/Texture3 hidden layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[11]/Texture4 hidden layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[11]/Texture5 hidden layer=ARTWORK:0 points=LEFT@F.rows[11]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[11]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[11]/Texture6 layer=ARTWORK:0 size=13x13 points=LEFT@F.rows[11]/FontString6.RIGHT(5,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[11]/Texture5 layer=ARTWORK:0 size=13x13 points=LEFT@F.rows[11]/FontString6.RIGHT(5,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[11]/FontString4 layer=OVERLAY:0 size=102.1x- points=LEFT@F.rows[11]/FontString5.RIGHT(5,0) text="Broodling Essence" font="Fonts\\FRIZQT__.TTF",12,"" color=0.102,1,0.102 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[11]/FontString5 alpha=0.8 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="[52]" font="Fonts\\FRIZQT__.TTF",12,"" color=0.102,1,0.102,0.8 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[11]/FontString6 layer=OVERLAY:0 points=LEFT@F.rows[11]/FontString4.RIGHT(0,0) text=" (Complete)" font="Fonts\\FRIZQT__.TTF",12,"" color=0.102,1,0.102 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[11]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[11]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[11]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[11]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[11]/FontString7 layer=OVERLAY:0 text="" font="Fonts\\FRIZQT__.TTF",12,"" color=0.384,0.827,0.937 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[11]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[11]/Button1 level=19 size=14.4x18 points=LEFT@^.LEFT(11.133,0) fontstring=F.rows[11]/Button1/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
@@ -664,7 +655,7 @@ F.rows[11]/Button1/FontString1 layer=OVERLAY:0
 F.rows[11]/Button1/Texture1 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
 F.rows[11]/Button1/Texture2 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestIcon-TurnIn-Normal"
 F.rows[11]/Button1/Texture3 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-F.rows[11]/Texture10 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[11]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+F.rows[11]/Texture9 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[11]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
 F.rows[11]/Button2 level=19 size=21.889x18 points=RIGHT@^.RIGHT(-0.9,0) fontstring=F.rows[11]/Button2/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
 F.rows[11]/Button2/FontString1 layer=OVERLAY:0
 F.rows[11]/Button2/Texture1 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
@@ -678,20 +669,20 @@ F.rows[12] Button parent=F.listArea level=18 size=323.5x20 points=TOPLEFT@^.TOPL
 F.rows[12]/FontString1 layer=OVERLAY:0
 F.rows[12]/Texture1 hidden layer=BACKGROUND:1 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) vertex=0.961,0.894,0.765,0.052 texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
 F.rows[12]/Texture2 hidden layer=BACKGROUND:2 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
-F.rows[12]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="Crafting" font="Fonts\\FRIZQT__.TTF",12,"" color=0.937,0.91,0.843 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-F.rows[12]/FontString3 layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) text="1" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-F.rows[12]/Texture3 layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
-F.rows[12]/Texture4 layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
-F.rows[12]/Texture5 layer=ARTWORK:0 size=-x1.067 points=LEFT@F.rows[12]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[12]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[12]/Texture6 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[12]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(11.111,-0.556) text="Crafting" font="Fonts\\FRIZQT__.TTF",12,"" color=0.937,0.91,0.843 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[12]/FontString3 hidden layer=OVERLAY:0 text="1" font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[12]/Texture3 layer=ARTWORK:0 size=8.333x8.333 points=CENTER@^.LEFT(67.722,-0.556) vertex=0,0,0,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
+F.rows[12]/Texture4 layer=ARTWORK:1 size=8.333x8.333 points=CENTER@^.LEFT(67.722,0) vertex=1,0.82,0,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
+F.rows[12]/Texture5 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[12]/FontString4 hidden layer=OVERLAY:0 points=LEFT@F.rows[12]/FontString5.RIGHT(5,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[12]/FontString5 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[12]/FontString6 hidden layer=OVERLAY:0 points=LEFT@F.rows[12]/FontString4.RIGHT(0,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[12]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[12]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[12]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[12]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[12]/FontString7 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[12]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[12]/Texture9 layer=ARTWORK:0 size=-x0.533 points=BOTTOMLEFT@^.TOPLEFT(11.111,1.133);BOTTOMRIGHT@^.TOPRIGHT(-4.9,1.133) colortex=0.969,0.914,0.816,0.16 texture="color"
 F.rows[13] Button parent=F.listArea level=18 size=323.5x18 points=TOPLEFT@^.TOPLEFT(0,-296.222) fontstring=F.rows[13]/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") SetHitRectInsets(0,0,0,0) scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
 F.rows[13]/FontString1 layer=OVERLAY:0
 F.rows[13]/Texture1 hidden layer=BACKGROUND:1 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) vertex=0.961,0.894,0.765,0.052 texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
@@ -700,14 +691,13 @@ F.rows[13]/FontString2 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font=
 F.rows[13]/FontString3 hidden layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[13]/Texture3 hidden layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[13]/Texture4 hidden layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[13]/Texture5 hidden layer=ARTWORK:0 points=LEFT@F.rows[13]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[13]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[13]/Texture6 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[13]/Texture5 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[13]/FontString4 layer=OVERLAY:0 size=216.1x- points=LEFT@F.rows[13]/FontString5.RIGHT(5,0) text="Craftsman's Writ: Free Action Potion" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.5,0.25 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[13]/FontString5 alpha=0.8 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="[60]" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.5,0.25,0.8 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[13]/FontString6 hidden layer=OVERLAY:0 points=LEFT@F.rows[13]/FontString4.RIGHT(0,0) text="" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.5,0.25 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[13]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[13]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[13]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[13]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[13]/FontString7 layer=OVERLAY:0 text="" font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[13]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[13]/Button1 level=19 size=14.4x18 points=LEFT@^.LEFT(11.133,0) fontstring=F.rows[13]/Button1/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
@@ -715,7 +705,7 @@ F.rows[13]/Button1/FontString1 layer=OVERLAY:0
 F.rows[13]/Button1/Texture1 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
 F.rows[13]/Button1/Texture2 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
 F.rows[13]/Button1/Texture3 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-F.rows[13]/Texture10 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[13]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+F.rows[13]/Texture9 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[13]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
 F.rows[13]/Button2 level=19 size=21.889x18 points=RIGHT@^.RIGHT(-0.9,0) fontstring=F.rows[13]/Button2/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
 F.rows[13]/Button2/FontString1 layer=OVERLAY:0
 F.rows[13]/Button2/Texture1 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
@@ -729,20 +719,20 @@ F.rows[14] Button parent=F.listArea level=18 size=323.5x20 points=TOPLEFT@^.TOPL
 F.rows[14]/FontString1 layer=OVERLAY:0
 F.rows[14]/Texture1 hidden layer=BACKGROUND:1 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) vertex=0.961,0.894,0.765,0.052 texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
 F.rows[14]/Texture2 hidden layer=BACKGROUND:2 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
-F.rows[14]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="Dire Maul" font="Fonts\\FRIZQT__.TTF",12,"" color=0.937,0.91,0.843 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-F.rows[14]/FontString3 layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) text="2" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-F.rows[14]/Texture3 layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
-F.rows[14]/Texture4 layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
-F.rows[14]/Texture5 layer=ARTWORK:0 size=-x1.067 points=LEFT@F.rows[14]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[14]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[14]/Texture6 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[14]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(11.111,-0.556) text="Dire Maul" font="Fonts\\FRIZQT__.TTF",12,"" color=0.937,0.91,0.843 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[14]/FontString3 hidden layer=OVERLAY:0 text="2" font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[14]/Texture3 layer=ARTWORK:0 size=8.333x8.333 points=CENTER@^.LEFT(73.722,-0.556) vertex=0,0,0,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
+F.rows[14]/Texture4 layer=ARTWORK:1 size=8.333x8.333 points=CENTER@^.LEFT(73.722,0) vertex=1,0.82,0,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
+F.rows[14]/Texture5 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[14]/FontString4 hidden layer=OVERLAY:0 points=LEFT@F.rows[14]/FontString5.RIGHT(5,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[14]/FontString5 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[14]/FontString6 hidden layer=OVERLAY:0 points=LEFT@F.rows[14]/FontString4.RIGHT(0,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[14]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[14]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[14]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[14]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[14]/FontString7 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[14]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[14]/Texture9 layer=ARTWORK:0 size=-x0.533 points=BOTTOMLEFT@^.TOPLEFT(11.111,1.133);BOTTOMRIGHT@^.TOPRIGHT(-4.9,1.133) colortex=0.969,0.914,0.816,0.16 texture="color"
 F.rows[15] Button parent=F.listArea level=18 size=323.5x18 points=TOPLEFT@^.TOPLEFT(0,-354.222) fontstring=F.rows[15]/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") SetHitRectInsets(0,0,0,0) scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
 F.rows[15]/FontString1 layer=OVERLAY:0
 F.rows[15]/Texture1 hidden layer=BACKGROUND:1 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) vertex=0.961,0.894,0.765,0.052 texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
@@ -751,14 +741,13 @@ F.rows[15]/FontString2 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font=
 F.rows[15]/FontString3 hidden layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[15]/Texture3 hidden layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[15]/Texture4 hidden layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[15]/Texture5 hidden layer=ARTWORK:0 points=LEFT@F.rows[15]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[15]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[15]/Texture6 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[15]/Texture5 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[15]/FontString4 layer=OVERLAY:0 size=102.1x- points=LEFT@F.rows[15]/FontString5.RIGHT(5,0) text="Lethtendris's Web" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[15]/FontString5 alpha=0.8 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="[57D]" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0,0.8 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[15]/FontString6 hidden layer=OVERLAY:0 points=LEFT@F.rows[15]/FontString4.RIGHT(0,0) text="" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[15]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[15]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[15]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[15]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[15]/FontString7 layer=OVERLAY:0 text="" font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[15]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[15]/Button1 level=19 size=14.4x18 points=LEFT@^.LEFT(11.133,0) fontstring=F.rows[15]/Button1/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
@@ -766,7 +755,7 @@ F.rows[15]/Button1/FontString1 layer=OVERLAY:0
 F.rows[15]/Button1/Texture1 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
 F.rows[15]/Button1/Texture2 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
 F.rows[15]/Button1/Texture3 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-F.rows[15]/Texture10 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[15]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+F.rows[15]/Texture9 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[15]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
 F.rows[15]/Button2 level=19 size=21.889x18 points=RIGHT@^.RIGHT(-0.9,0) fontstring=F.rows[15]/Button2/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
 F.rows[15]/Button2/FontString1 layer=OVERLAY:0
 F.rows[15]/Button2/Texture1 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
@@ -784,14 +773,13 @@ F.rows[16]/FontString2 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font=
 F.rows[16]/FontString3 hidden layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[16]/Texture3 hidden layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[16]/Texture4 hidden layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[16]/Texture5 hidden layer=ARTWORK:0 points=LEFT@F.rows[16]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[16]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[16]/Texture6 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[16]/Texture5 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[16]/FontString4 layer=OVERLAY:0 size=198.1x- points=LEFT@F.rows[16]/FontString5.RIGHT(5,0) text="Pusillin and the Elder Azj'Tordin" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[16]/FontString5 alpha=0.8 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="[58D]" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0,0.8 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[16]/FontString6 hidden layer=OVERLAY:0 points=LEFT@F.rows[16]/FontString4.RIGHT(0,0) text="" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[16]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[16]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[16]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[16]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[16]/FontString7 layer=OVERLAY:0 text="" font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[16]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[16]/Button1 level=19 size=14.4x18 points=LEFT@^.LEFT(11.133,0) fontstring=F.rows[16]/Button1/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
@@ -799,7 +787,7 @@ F.rows[16]/Button1/FontString1 layer=OVERLAY:0
 F.rows[16]/Button1/Texture1 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
 F.rows[16]/Button1/Texture2 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
 F.rows[16]/Button1/Texture3 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-F.rows[16]/Texture10 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[16]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+F.rows[16]/Texture9 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[16]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
 F.rows[16]/Button2 level=19 size=21.889x18 points=RIGHT@^.RIGHT(-0.9,0) fontstring=F.rows[16]/Button2/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
 F.rows[16]/Button2/FontString1 layer=OVERLAY:0
 F.rows[16]/Button2/Texture1 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
@@ -813,20 +801,20 @@ F.rows[17] Button parent=F.listArea level=18 size=323.5x20 points=TOPLEFT@^.TOPL
 F.rows[17]/FontString1 layer=OVERLAY:0
 F.rows[17]/Texture1 hidden layer=BACKGROUND:1 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) vertex=0.961,0.894,0.765,0.052 texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
 F.rows[17]/Texture2 hidden layer=BACKGROUND:2 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
-F.rows[17]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="Felwood" font="Fonts\\FRIZQT__.TTF",12,"" color=0.937,0.91,0.843 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-F.rows[17]/FontString3 layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) text="3" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-F.rows[17]/Texture3 layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
-F.rows[17]/Texture4 layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
-F.rows[17]/Texture5 layer=ARTWORK:0 size=-x1.067 points=LEFT@F.rows[17]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[17]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[17]/Texture6 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[17]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(11.111,-0.556) text="Felwood" font="Fonts\\FRIZQT__.TTF",12,"" color=0.937,0.91,0.843 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[17]/FontString3 hidden layer=OVERLAY:0 text="3" font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[17]/Texture3 layer=ARTWORK:0 size=8.333x8.333 points=CENTER@^.LEFT(61.722,-0.556) vertex=0,0,0,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
+F.rows[17]/Texture4 layer=ARTWORK:1 size=8.333x8.333 points=CENTER@^.LEFT(61.722,0) vertex=1,0.82,0,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
+F.rows[17]/Texture5 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[17]/FontString4 hidden layer=OVERLAY:0 points=LEFT@F.rows[17]/FontString5.RIGHT(5,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[17]/FontString5 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[17]/FontString6 hidden layer=OVERLAY:0 points=LEFT@F.rows[17]/FontString4.RIGHT(0,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[17]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[17]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[17]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[17]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[17]/FontString7 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[17]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[17]/Texture9 layer=ARTWORK:0 size=-x0.533 points=BOTTOMLEFT@^.TOPLEFT(11.111,1.133);BOTTOMRIGHT@^.TOPRIGHT(-4.9,1.133) colortex=0.969,0.914,0.816,0.16 texture="color"
 F.rows[18] Button parent=F.listArea level=18 size=323.5x18 points=TOPLEFT@^.TOPLEFT(0,-430.222) fontstring=F.rows[18]/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") SetHitRectInsets(0,0,0,0) scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
 F.rows[18]/FontString1 layer=OVERLAY:0
 F.rows[18]/Texture1 hidden layer=BACKGROUND:1 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) vertex=0.961,0.894,0.765,0.052 texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
@@ -835,14 +823,13 @@ F.rows[18]/FontString2 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font=
 F.rows[18]/FontString3 hidden layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[18]/Texture3 hidden layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[18]/Texture4 hidden layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[18]/Texture5 hidden layer=ARTWORK:0 points=LEFT@F.rows[18]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[18]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[18]/Texture6 layer=ARTWORK:0 size=13x13 points=LEFT@F.rows[18]/FontString4.RIGHT(5,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[18]/Texture5 layer=ARTWORK:0 size=13x13 points=LEFT@F.rows[18]/FontString4.RIGHT(5,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[18]/FontString4 layer=OVERLAY:0 size=102.1x- points=LEFT@F.rows[18]/FontString5.RIGHT(5,0) text="Cleansing Felwood" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[18]/FontString5 alpha=0.8 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="[55]" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0,0.8 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[18]/FontString6 hidden layer=OVERLAY:0 points=LEFT@F.rows[18]/FontString4.RIGHT(0,0) text="" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[18]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[18]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[18]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[18]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[18]/FontString7 layer=OVERLAY:0 text="" font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[18]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[18]/Button1 level=19 size=14.4x18 points=LEFT@^.LEFT(11.133,0) fontstring=F.rows[18]/Button1/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
@@ -850,7 +837,7 @@ F.rows[18]/Button1/FontString1 layer=OVERLAY:0
 F.rows[18]/Button1/Texture1 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
 F.rows[18]/Button1/Texture2 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
 F.rows[18]/Button1/Texture3 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-F.rows[18]/Texture10 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[18]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+F.rows[18]/Texture9 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[18]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
 F.rows[18]/Button2 level=19 size=21.889x18 points=RIGHT@^.RIGHT(-0.9,0) fontstring=F.rows[18]/Button2/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
 F.rows[18]/Button2/FontString1 layer=OVERLAY:0
 F.rows[18]/Button2/Texture1 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
@@ -868,14 +855,13 @@ F.rows[19]/FontString2 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font=
 F.rows[19]/FontString3 hidden layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[19]/Texture3 hidden layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[19]/Texture4 hidden layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[19]/Texture5 hidden layer=ARTWORK:0 points=LEFT@F.rows[19]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[19]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[19]/Texture6 layer=ARTWORK:0 size=13x13 points=LEFT@F.rows[19]/FontString6.RIGHT(5,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[19]/Texture5 layer=ARTWORK:0 size=13x13 points=LEFT@F.rows[19]/FontString6.RIGHT(5,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[19]/FontString4 layer=OVERLAY:0 size=102.1x- points=LEFT@F.rows[19]/FontString5.RIGHT(5,0) text="Felbound Ancients" font="Fonts\\FRIZQT__.TTF",12,"" color=0.102,1,0.102 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[19]/FontString5 alpha=0.8 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="[54]" font="Fonts\\FRIZQT__.TTF",12,"" color=0.102,1,0.102,0.8 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[19]/FontString6 layer=OVERLAY:0 points=LEFT@F.rows[19]/FontString4.RIGHT(0,0) text=" (Complete)" font="Fonts\\FRIZQT__.TTF",12,"" color=0.102,1,0.102 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[19]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[19]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[19]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[19]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[19]/FontString7 layer=OVERLAY:0 text="" font="Fonts\\FRIZQT__.TTF",12,"" color=0.384,0.827,0.937 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[19]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[19]/Button1 level=19 size=14.4x18 points=LEFT@^.LEFT(11.133,0) fontstring=F.rows[19]/Button1/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
@@ -883,7 +869,7 @@ F.rows[19]/Button1/FontString1 layer=OVERLAY:0
 F.rows[19]/Button1/Texture1 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
 F.rows[19]/Button1/Texture2 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestIcon-TurnIn-Normal"
 F.rows[19]/Button1/Texture3 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-F.rows[19]/Texture10 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[19]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+F.rows[19]/Texture9 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[19]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
 F.rows[19]/Button2 level=19 size=21.889x18 points=RIGHT@^.RIGHT(-0.9,0) fontstring=F.rows[19]/Button2/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
 F.rows[19]/Button2/FontString1 layer=OVERLAY:0
 F.rows[19]/Button2/Texture1 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
@@ -901,14 +887,13 @@ F.rows[20]/FontString2 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font=
 F.rows[20]/FontString3 hidden layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[20]/Texture3 hidden layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[20]/Texture4 hidden layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[20]/Texture5 hidden layer=ARTWORK:0 points=LEFT@F.rows[20]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[20]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[20]/Texture6 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[20]/Texture5 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[20]/FontString4 layer=OVERLAY:0 size=144.1x- points=LEFT@F.rows[20]/FontString5.RIGHT(5,0) text="Verifying the Corruption" font="Fonts\\FRIZQT__.TTF",12,"" color=0.102,1,0.102 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[20]/FontString5 alpha=0.8 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="[54]" font="Fonts\\FRIZQT__.TTF",12,"" color=0.102,1,0.102,0.8 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[20]/FontString6 layer=OVERLAY:0 points=LEFT@F.rows[20]/FontString4.RIGHT(0,0) text=" (Complete)" font="Fonts\\FRIZQT__.TTF",12,"" color=0.102,1,0.102 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[20]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[20]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[20]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[20]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[20]/FontString7 layer=OVERLAY:0 text="" font="Fonts\\FRIZQT__.TTF",12,"" color=0.384,0.827,0.937 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[20]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[20]/Button1 level=19 size=14.4x18 points=LEFT@^.LEFT(11.133,0) fontstring=F.rows[20]/Button1/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
@@ -916,7 +901,7 @@ F.rows[20]/Button1/FontString1 layer=OVERLAY:0
 F.rows[20]/Button1/Texture1 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
 F.rows[20]/Button1/Texture2 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestIcon-TurnIn-Normal"
 F.rows[20]/Button1/Texture3 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@^.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-F.rows[20]/Texture10 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[20]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+F.rows[20]/Texture9 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@F.rows[20]/Button1.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
 F.rows[20]/Button2 level=19 size=21.889x18 points=RIGHT@^.RIGHT(-0.9,0) fontstring=F.rows[20]/Button2/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
 F.rows[20]/Button2/FontString1 layer=OVERLAY:0
 F.rows[20]/Button2/Texture1 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
@@ -930,20 +915,20 @@ F.rows[21] Button parent=F.listArea level=18 size=323.5x20 points=TOPLEFT@^.TOPL
 F.rows[21]/FontString1 layer=OVERLAY:0
 F.rows[21]/Texture1 hidden layer=BACKGROUND:1 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) vertex=0.961,0.894,0.765,0.052 texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
 F.rows[21]/Texture2 hidden layer=BACKGROUND:2 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
-F.rows[21]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) text="Feralas" font="Fonts\\FRIZQT__.TTF",12,"" color=0.937,0.91,0.843 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-F.rows[21]/FontString3 layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) text="1" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-F.rows[21]/Texture3 layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
-F.rows[21]/Texture4 layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
-F.rows[21]/Texture5 layer=ARTWORK:0 size=-x1.067 points=LEFT@F.rows[21]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[21]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[21]/Texture6 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[21]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(11.111,-0.556) text="Feralas" font="Fonts\\FRIZQT__.TTF",12,"" color=0.937,0.91,0.843 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[21]/FontString3 hidden layer=OVERLAY:0 text="1" font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[21]/Texture3 layer=ARTWORK:0 size=8.333x8.333 points=CENTER@^.LEFT(61.722,-0.556) vertex=0,0,0,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
+F.rows[21]/Texture4 layer=ARTWORK:1 size=8.333x8.333 points=CENTER@^.LEFT(61.722,0) vertex=1,0.82,0,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0)
+F.rows[21]/Texture5 hidden layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[21]/FontString4 hidden layer=OVERLAY:0 points=LEFT@F.rows[21]/FontString5.RIGHT(5,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[21]/FontString5 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[21]/FontString6 hidden layer=OVERLAY:0 points=LEFT@F.rows[21]/FontString4.RIGHT(0,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[21]/Texture6 hidden layer=ARTWORK:0 size=13x13
 F.rows[21]/Texture7 hidden layer=ARTWORK:0 size=13x13
 F.rows[21]/Texture8 hidden layer=ARTWORK:0 size=13x13
-F.rows[21]/Texture9 hidden layer=ARTWORK:0 size=13x13
 F.rows[21]/FontString7 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[21]/FontString8 hidden layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[21]/Texture9 layer=ARTWORK:0 size=-x0.533 points=BOTTOMLEFT@^.TOPLEFT(11.111,1.133);BOTTOMRIGHT@^.TOPRIGHT(-4.9,1.133) colortex=0.969,0.914,0.816,0.16 texture="color"
 F.rows[22] Button parent=F.listArea hidden level=18 size=-x18 fontstring=F.rows[22]/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
 F.rows[22]/FontString1 layer=OVERLAY:0
 F.rows[22]/Texture1 hidden layer=BACKGROUND:1 points=BOTTOMRIGHT@^.BOTTOMRIGHT(6.5,0);TOPLEFT@^.TOPLEFT(0,0) vertex=0.961,0.894,0.765,0.052 texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD")
@@ -952,14 +937,13 @@ F.rows[22]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\
 F.rows[22]/FontString3 layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[22]/Texture3 layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[22]/Texture4 layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[22]/Texture5 layer=ARTWORK:0 points=LEFT@F.rows[22]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[22]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[22]/Texture6 layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[22]/Texture5 layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[22]/FontString4 layer=OVERLAY:0 points=LEFT@F.rows[22]/FontString5.RIGHT(5,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[22]/FontString5 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[22]/FontString6 layer=OVERLAY:0 points=LEFT@F.rows[22]/FontString4.RIGHT(0,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[22]/Texture6 layer=ARTWORK:0 size=13x13
 F.rows[22]/Texture7 layer=ARTWORK:0 size=13x13
 F.rows[22]/Texture8 layer=ARTWORK:0 size=13x13
-F.rows[22]/Texture9 layer=ARTWORK:0 size=13x13
 F.rows[22]/FontString7 layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[22]/FontString8 layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[23] Button parent=F.listArea hidden level=18 size=-x18 fontstring=F.rows[23]/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
@@ -970,14 +954,13 @@ F.rows[23]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\
 F.rows[23]/FontString3 layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[23]/Texture3 layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[23]/Texture4 layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[23]/Texture5 layer=ARTWORK:0 points=LEFT@F.rows[23]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[23]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[23]/Texture6 layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[23]/Texture5 layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[23]/FontString4 layer=OVERLAY:0 points=LEFT@F.rows[23]/FontString5.RIGHT(5,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[23]/FontString5 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[23]/FontString6 layer=OVERLAY:0 points=LEFT@F.rows[23]/FontString4.RIGHT(0,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[23]/Texture6 layer=ARTWORK:0 size=13x13
 F.rows[23]/Texture7 layer=ARTWORK:0 size=13x13
 F.rows[23]/Texture8 layer=ARTWORK:0 size=13x13
-F.rows[23]/Texture9 layer=ARTWORK:0 size=13x13
 F.rows[23]/FontString7 layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[23]/FontString8 layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[24] Button parent=F.listArea hidden level=18 size=-x18 fontstring=F.rows[24]/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
@@ -988,14 +971,13 @@ F.rows[24]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\
 F.rows[24]/FontString3 layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[24]/Texture3 layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[24]/Texture4 layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[24]/Texture5 layer=ARTWORK:0 points=LEFT@F.rows[24]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[24]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[24]/Texture6 layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[24]/Texture5 layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[24]/FontString4 layer=OVERLAY:0 points=LEFT@F.rows[24]/FontString5.RIGHT(5,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[24]/FontString5 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[24]/FontString6 layer=OVERLAY:0 points=LEFT@F.rows[24]/FontString4.RIGHT(0,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[24]/Texture6 layer=ARTWORK:0 size=13x13
 F.rows[24]/Texture7 layer=ARTWORK:0 size=13x13
 F.rows[24]/Texture8 layer=ARTWORK:0 size=13x13
-F.rows[24]/Texture9 layer=ARTWORK:0 size=13x13
 F.rows[24]/FontString7 layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[24]/FontString8 layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[25] Button parent=F.listArea hidden level=18 size=-x18 fontstring=F.rows[25]/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
@@ -1006,14 +988,13 @@ F.rows[25]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\
 F.rows[25]/FontString3 layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[25]/Texture3 layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[25]/Texture4 layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[25]/Texture5 layer=ARTWORK:0 points=LEFT@F.rows[25]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[25]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[25]/Texture6 layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[25]/Texture5 layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[25]/FontString4 layer=OVERLAY:0 points=LEFT@F.rows[25]/FontString5.RIGHT(5,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[25]/FontString5 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[25]/FontString6 layer=OVERLAY:0 points=LEFT@F.rows[25]/FontString4.RIGHT(0,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[25]/Texture6 layer=ARTWORK:0 size=13x13
 F.rows[25]/Texture7 layer=ARTWORK:0 size=13x13
 F.rows[25]/Texture8 layer=ARTWORK:0 size=13x13
-F.rows[25]/Texture9 layer=ARTWORK:0 size=13x13
 F.rows[25]/FontString7 layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[25]/FontString8 layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[26] Button parent=F.listArea hidden level=18 size=-x18 fontstring=F.rows[26]/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
@@ -1024,14 +1005,13 @@ F.rows[26]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\
 F.rows[26]/FontString3 layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[26]/Texture3 layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[26]/Texture4 layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[26]/Texture5 layer=ARTWORK:0 points=LEFT@F.rows[26]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[26]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[26]/Texture6 layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[26]/Texture5 layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[26]/FontString4 layer=OVERLAY:0 points=LEFT@F.rows[26]/FontString5.RIGHT(5,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[26]/FontString5 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[26]/FontString6 layer=OVERLAY:0 points=LEFT@F.rows[26]/FontString4.RIGHT(0,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[26]/Texture6 layer=ARTWORK:0 size=13x13
 F.rows[26]/Texture7 layer=ARTWORK:0 size=13x13
 F.rows[26]/Texture8 layer=ARTWORK:0 size=13x13
-F.rows[26]/Texture9 layer=ARTWORK:0 size=13x13
 F.rows[26]/FontString7 layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[26]/FontString8 layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[27] Button parent=F.listArea hidden level=18 size=-x18 fontstring=F.rows[27]/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
@@ -1042,14 +1022,13 @@ F.rows[27]/FontString2 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\
 F.rows[27]/FontString3 layer=OVERLAY:0 points=CENTER@^.RIGHT(-11.844,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[27]/Texture3 layer=ARTWORK:0 size=10.556x10.556 points=LEFT@^.LEFT(13.056,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
 F.rows[27]/Texture4 layer=ARTWORK:1 size=10.556x10.556 points=LEFT@^.LEFT(13.056,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow"
-F.rows[27]/Texture5 layer=ARTWORK:0 points=LEFT@F.rows[27]/FontString2.RIGHT(7.778,-0.556);RIGHT@F.rows[27]/FontString3.LEFT(-7.778,-0.556) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.6,b=0.38,g=0.71,r=0.878},{a=0.1,b=0.38,g=0.71,r=0.878})
-F.rows[27]/Texture6 layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
+F.rows[27]/Texture5 layer=ARTWORK:0 size=13x13 vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink" SetDesaturated(false)
 F.rows[27]/FontString4 layer=OVERLAY:0 points=LEFT@F.rows[27]/FontString5.RIGHT(5,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[27]/FontString5 layer=OVERLAY:0 points=LEFT@^.LEFT(32.778,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[27]/FontString6 layer=OVERLAY:0 points=LEFT@F.rows[27]/FontString4.RIGHT(0,0) font="Fonts\\FRIZQT__.TTF",12,"" SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rows[27]/Texture6 layer=ARTWORK:0 size=13x13
 F.rows[27]/Texture7 layer=ARTWORK:0 size=13x13
 F.rows[27]/Texture8 layer=ARTWORK:0 size=13x13
-F.rows[27]/Texture9 layer=ARTWORK:0 size=13x13
 F.rows[27]/FontString7 layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",12,"" color=0.6,0.584,0.549,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.rows[27]/FontString8 layer=OVERLAY:0 points=LEFT@^.LEFT(13.056,0) font="Fonts\\FRIZQT__.TTF",12,"" color=0.702,0.671,0.604,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.listGrip Frame parent=F.listArea level=21 mouse points=BOTTOMRIGHT@F.listThumb.BOTTOMRIGHT(0,0);TOPLEFT@F.listThumb.TOPLEFT(0,0) SetHitRectInsets(-1.5,-3,0,0) scripts=OnHide,OnMouseDown,OnMouseUp

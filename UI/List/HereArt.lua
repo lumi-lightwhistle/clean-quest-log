@@ -147,7 +147,7 @@ local function fitTag(row, r, at)
 	local right = at == "mark" and left + L.headPlace.icon.gap or at == "box" and Q.padR
 		or at == "count" and Q.padR + Q.box.w / 2 + row.count:GetStringWidth() / 2 / L.k + L.here.count or L.zone.padR
 	local w = T.padL + T.pin + T.gap + f.note:GetStringWidth() / L.k + T.padR
-	local words = ends + L.zone.line.gap + w + right <= row.w
+	local words = ends + L.zone.clear + w + right <= row.w
 	if not words then
 		w = 2 * T.padL + T.pin
 	end
@@ -177,11 +177,11 @@ function K.FitLights(row, mine)
 end
 
 -- The pointer's: a heading's as far over and under it as it takes the mouse (its map: round 55), but not on your card, whose corners
--- are round; never over the quests a "Simple" one's row reaches in under (K.FitMouse).
+-- are round; never over the quests a "Simple" list's rows reach in under (K.FitMouse).
 function K.FitHover(row)
 	local over, under = 0, 0
 	if row.kind == "zone" then
-		over = not (row.hereMine or row.simple) and L.headMap.over or 0
+		over = not (row.hereMine or L.zone.simple) and L.headMap.over or 0
 		under = math.min(over, (row.under or 0) / L.k)
 	end
 	if row.lightOver ~= over or row.lightUnder ~= under then
@@ -229,13 +229,12 @@ function K.FillHere(row, r)
 					row.hereTag:SetPoint("RIGHT", row, "RIGHT", -U(L.zone.padR), up)
 				end
 			end
-			K.EndRule(row, mine and row.hereTag or row.count)
 		end
 		if mine then
 			fitTag(row, r, at)
 		end
 	elseif r.kind == "none" then
-		local x = not mine and L.zone.padL or row.simple and L.simple.x or L.zone.x
+		local x = not mine and L.zone.padL or K.IsSimple(row, r) and L.simple.x or L.zone.x
 		if row.hereNone ~= x then
 			row.hereNone = x
 			row.none:ClearAllPoints()

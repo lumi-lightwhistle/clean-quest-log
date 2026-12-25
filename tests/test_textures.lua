@@ -370,7 +370,7 @@ T.test("a slice of a map: where it was picked to lie, else the map's middle; alw
 	T.same(parts, { { 100, 200, 0, 0.5 }, { 200, 300, 0.5, 1 }, { 300, 400, 1, 1 } }, "clear before the first stop")
 end)
 
-T.test("a zone's heading wears its own map, one with none the thin line; Simple takes both away", function()
+T.test("a zone's heading wears its own map, one with none is a Simple one; Simple takes it away", function()
 	local ns = open({}, { filter = twoZones, explored = true })
 	local with, without = heading(ns, "Winterspring"), nil
 	for _, row in ipairs(ns.F.rows) do
@@ -379,9 +379,9 @@ T.test("a zone's heading wears its own map, one with none the thin line; Simple 
 		end
 	end
 	local n, first = slices(with)
-	T.ok(n > 0 and not with.rule:IsShown(), "Winterspring: its map in the line's place")
+	T.ok(n > 0 and not with.simple, "Winterspring: its map")
 	T.eq(first:GetTexture(), 1452, "its own")
-	T.ok(without and without.rule:IsShown() and slices(without) == 0, "a zone with no map: the line")
+	T.ok(without and without.simple and slices(without) == 0, "a zone with no map: a Simple one")
 	local at = ns.Layout.headSpots[1452]
 	T.near(call(first, "SetTexCoord")[3], at[2] / 669, 1e-3, "from where it was picked")
 	local strong = call(first, "SetGradient")[3].a
@@ -389,7 +389,7 @@ T.test("a zone's heading wears its own map, one with none the thin line; Simple 
 	T.near(call(first, "SetGradient")[3].a, strong / 2, 1e-4, "Strength, at once")
 	ns.KeepSettings({ texHeads = "line" })
 	T.eq(slices(heading(ns, "Winterspring")), 0)
-	T.ok(not heading(ns, "Winterspring").rule:IsShown())
+	T.ok(heading(ns, "Winterspring").simple)
 	ns.KeepSettings({ texHeads = "map" })
 	T.ok(slices(heading(ns, "Winterspring")) > 0, "back")
 end)

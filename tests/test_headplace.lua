@@ -3,7 +3,7 @@
 -- (UI/List/HeadPlace.lua, HeadMap.lua, HeadRules.lua; L.headPlace).
 local TOL = 1e-6
 local AREAS = { [1584] = "Blackrock Depths", [1477] = "Tempel von Atal'Hakkar, unten", [2717] = "Molten Core", [3277] = "Warsong Gulch", [16606] = "Darkspear Islands", [16611] = "Ruins of Lordaeron",
-	[2918] = "Champions' Hall", [2017] = "Stratholme", [40001] = "New Hold", [618] = "Winterspring" }
+	[2918] = "Champions' Hall", [2017] = "Stratholme", [40001] = "New Hold", [618] = "Winterspring", [2255] = "Everlook" }
 
 -- A log of `names`' headings, a quest in each (tags[name]: its tag), as drawn.
 local function open(names, opts)
@@ -17,7 +17,7 @@ local function open(names, opts)
 	end
 	T.MockLog()
 	WOW.SetLog(spec)
-	T.FakeQuestie({ extra = extra, zones = { ui = { [618] = 1452 }, dungeons = { [1584] = { "Blackrock Depths" }, [2717] = { "Molten Core" }, [2017] = { "Stratholme" },
+	T.FakeQuestie({ extra = extra, zones = { ui = { [618] = 1452, [2255] = 1452 }, dungeons = { [1584] = { "Blackrock Depths" }, [2717] = { "Molten Core" }, [2017] = { "Stratholme" },
 		[2918] = { "Champions' Hall", { { 618, 50, 50 } } }, [40001] = { "New Hold" } } } })
 	WOW.areaNames = AREAS
 	WOW.mapInfo = { [1452] = { name = "Winterspring", mapType = 3 } }
@@ -166,12 +166,51 @@ T.test("a dungeon, a raid and a battleground each wear their own painting, colou
 		T.near(from.b / from.r, tints[want[2]][3] / tints[want[2]][1], 1e-3, zone .. ": its kind's colour")
 		T.ok(icon, zone .. ": its icon")
 		T.eq(icon:GetAtlas() or tostring(icon:GetTexture()):match("([^\\]+)$"), want[3], zone .. ": its kind's icon")
-		T.ok(not row.rule:IsShown(), zone .. ": no thin line")
 	end
 	local art, tint, icon = parts(heading(ns, "Winterspring"))
 	T.ok(#art > 0 and #tint == 0 and not icon, "a zone: its map alone")
-	T.ok(heading(ns, "Cooking").rule:IsShown(), "neither: the thin line")
+	local bare = heading(ns, "Cooking")
+	T.ok(bare.simple and #parts(bare) == 0, "neither: a Simple one")
 end)
+
+-- The user, 25 Dec 2026, of Booty Bay with a line after its name: "that is not a valid style ... it should fall back to ... the simple one".
+T.test("a heading with nothing to show is a Simple one, whichever pictured heading is picked; reused for a map's it is that again", function()
+	local ns = open({ "Winterspring", "Cooking" })
+	local L, K = ns.Layout, ns.ListKit
+	local function words(row)
+		local n = T.box(ns, row.name, row)
+		return n.x, row.count:IsShown(), row.arrow
+	end
+	for look, bare in pairs({ map = true, paper = true, carve = false }) do
+		ns.KeepSettings({ texHeads = look })
+		local x, count, arrow = words(heading(ns, "Cooking"))
+		T.near(x, bare and L.simple.x or L.zone.x, 0.01, look .. ": its name")
+		T.eq(count, not bare, look .. ": open, no count")
+		T.eq(arrow, bare and 0 or 1, look .. ": its arrow comes with the pointer")
+		T.near(words(heading(ns, "Winterspring")), L.zone.x, 0.01, look .. ": the map's as it was")
+	end
+	ns.KeepSettings({ texHeads = "map" })
+	local row = heading(ns, "Cooking")
+	T.ok(row.over:IsShown(), "a fine line over it")
+	T.near(T.box(ns, row.over, row).y, -L.zone.over, 0.01, "where a map's own line is")
+	T.near(select(3, row:GetHitRectInsets()), -ns.U(L.headMap.over), 0.01, "it takes the mouse as far as the others")
+	K.FillRow(row, heading(ns, "Winterspring").data, row.w)
+	local x, count, arrow = words(row)
+	T.near(x, L.zone.x, 0.01, "the same row, a map's now: its name")
+	T.ok(count and arrow == 1 and not row.over:IsShown(), "its count and its arrow, no line of its own")
+end)
+-- a heading with no map keeps the others' arrow and count
+T.catches(' and not ns.HeadPlace(r.zone)) -- r.place', ' and false) -- r.place')
+
+T.test("a town none of whose quests Questie knows: the map of the zone it is in; one it knows under no zone isn't looked for", function()
+	local ns = open({ "Everlook" })
+	T.eq((ns.HeadPlace("Everlook") or {}).ui, 1452, "Winterspring's")
+	T.ok(#parts(heading(ns, "Everlook")) > 0 and not heading(ns, "Everlook").simple, "drawn")
+	ns = open({ "Everlook" }, { quests = { Everlook = { name = "Quest 1", questLevel = 58, zoneOrSort = -81 } } })
+	T.eq(ns.HeadPlace("Everlook"), nil, "a class's or a profession's")
+end)
+-- a town's name not looked for
+T.catches('not known and ns.Questie.AreaNamed(zone) or nil', 'nil')
 
 -- The user's pick "3", 23 Dec 2026: "with a slight bit more pop, just to help differentiate itself".
 T.test("its two thin lines are in its kind's colour, a zone's in the list's gold; its colour less shaded under the count", function()
@@ -271,7 +310,7 @@ T.test("\"Old map\": a map with little colour, all of it back under the pointer;
 	ns.KeepSettings({ texHeads = "paper" })
 	WOW.Advance(1)
 	local row = heading(ns, "Winterspring")
-	T.ok(not row.rule:IsShown() and row.map.cut, "its map still")
+	T.ok(row.map.cut, "its map still")
 	local dim = L.headSpots[1452][3] * L.headMap.bright
 	for _, p in ipairs(lights(row)) do
 		T.eq(p.grey, P.grey, "most of its colour gone")
@@ -557,10 +596,10 @@ T.test("a dungeon of yours whose long name ends at the tag: its pin alone, clear
 	local tag, pin = T.box(ns, f, row), T.box(ns, f.pin, row)
 	T.ok(f:IsShown() and not f.note:IsShown(), "no words")
 	T.near(pin.x + pin.w / 2, tag.x + tag.w / 2, 0.01, "the pin in its middle")
-	T.ok(tag.x - (name.x + row.name:GetStringWidth() / L.k) >= L.zone.line.gap, "clear of the name")
+	T.ok(tag.x - (name.x + row.name:GetStringWidth() / L.k) >= L.zone.clear, "clear of the name")
 end)
 -- "You are here" over the end of a dungeon's long name
-T.catches("L.zone.line.gap + w + ", "")
+T.catches("L.zone.clear + w + ", "")
 
 T.test("a dungeon not in the list: the game's plain painting, green if its quests say raid; one that is no such place: a map", function()
 	local ns = open({ "New Hold" }, { quests = { ["New Hold"] = { name = "Quest 1", questLevel = 58, zoneOrSort = 40001 } } })
@@ -580,7 +619,7 @@ T.test("a heading's row as a quest, or with Simple, keeps no picture; a zone's m
 	T.ok(art[1].grey > 0, "a little of its colour gone")
 	ns.KeepSettings({ texHeads = "line" })
 	local a, t, icon = parts(row)
-	T.ok(#a == 0 and #t == 0 and icon and not row.rule:IsShown(), "Simple: its icon alone, and no line after the name")
+	T.ok(#a == 0 and #t == 0 and icon and row.simple, "Simple: its icon alone")
 	ns.KeepSettings({ texHeads = "map" })
 	T.ok(select(3, parts(heading(ns, "Blackrock Depths"))), "back")
 	local K, tiles = ns.ListKit, {}
@@ -879,7 +918,6 @@ T.test("Carved stone: a groove at every heading's foot, edge to edge, no picture
 			T.ok(dark[1].x <= 0.01 and dark[1].w >= L.ls.w - 0.01 and light[1].w == dark[1].w, "edge to edge")
 			T.near(dark[1].a.a, V.dark, 1e-6)
 			T.near(light[1].a.a, V.light, 1e-6)
-			T.ok(not row.rule:IsShown(), "no thin line of the list's")
 			T.eq(#parts(row), 0, "no picture")
 			local area, top = solid(band)
 			T.near(area, dark[1].w * (dark[1].y - top), 0.1, "all of it, down to the groove, not under it")

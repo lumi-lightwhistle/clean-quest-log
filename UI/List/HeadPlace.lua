@@ -48,27 +48,34 @@ end
 ----------------------------------------
 -- A heading's picture
 ----------------------------------------
--- The area a heading's quests are filed under (Questie), or nil.
+-- The area a heading's quests are filed under (Questie), or nil; and whether Questie knows any of them: known and under no area, the
+-- heading is a class's or a profession's.
 local function filed(zone)
+	local known = false
 	for _, q in ipairs(ns.M and ns.M.byZone[zone] or {}) do
 		local area = ns.QuestZone(q)
 		if area then
-			return area
+			return area, true
 		end
+		known = known or ns.Questie.Quest(q.id) ~= nil
 	end
-	return nil
+	return nil, known
 end
 
 -- What `zone`'s heading shows, or nil: a dungeon or raid { k = 1 a dungeon, 2 a raid, pic = its row of L.headPlace.at };
 -- a map { ui, at = where its slice was picked to start (L.headMap.at), or nil }: the zone of that name, else the one its
--- quests' own zone shows on.
+-- quests' own zone shows on, else the one the town of that name is in.
 local places, none = {}, {}
 function ns.HeadPlace(zone)
 	local p = places[zone]
 	local ready = p == nil and ns.Questie.Ready()
 	if p == nil and (ready or none[zone] ~= ns.M) then
 		local ui, P = zoneMaps()[zone], L.headPlace
-		local area = placeAreas()[zone] or not ui and filed(zone) or nil
+		local area, known = placeAreas()[zone], true
+		if not (area or ui) then
+			area, known = filed(zone)
+			area = area or not known and ns.Questie.AreaNamed(zone) or nil
+		end
 		local pic = area and (P.at[area] or ns.Questie.IsDungeon(area) and P.plain)
 		if pic and not pic.none then
 			p = { pic = pic }

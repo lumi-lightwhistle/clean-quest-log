@@ -2,12 +2,12 @@
 book book - -2.2,-3.1 57.8x57.8
 path step1 - 6.1,28.1 112.1x26.2 left=-48.8 grow=-48.8/0.0/0.0
 path step2 - 111.5,28.1 89.8x26.2
-zones Burning Steppes held 739.3,66.9 90.0x13.8 high=32 own=yes
+zones Burning Steppes held 717.6,67.4 90.0x13.8 high=32 own=yes
 easy 3824 held 747.3,104.4 167.1x13.8 high=30 band=706.5,99.3 323.5x24.0 left=40.8 grow=-5.6/0.9/0.0
 normal 4283 held 747.3,128.4 95.1x13.8 high=30 band=706.5,123.3 323.5x24.0 left=40.8 grow=-5.6/0.9/0.0
 ready 3823 held 747.3,152.4 227.1x13.8 high=30 band=706.5,147.3 323.5x24.0 left=40.8 grow=-5.6/0.9/0.0
 ready 4726 held 747.3,176.4 197.1x13.8 high=30 band=706.5,171.3 323.5x24.0 left=40.8 grow=-5.6/0.9/0.0
-zones Azshara list 739.3,210.0 42.0x13.8 high=32
+zones Azshara list 717.6,210.5 42.0x13.8 high=32
 normal 6805 list 747.3,247.5 155.1x13.8 high=30 band=706.5,242.4 323.5x24.0 left=40.8 grow=0.0/6.5/0.0
 normal 3509 list 747.3,271.5 155.1x13.8 high=30 band=706.5,266.4 323.5x24.0 left=40.8 grow=0.0/6.5/0.0
 ready 6804 list 747.3,295.5 179.1x13.8 high=30 band=706.5,290.4 323.5x24.0 left=40.8 grow=0.0/6.5/0.0
@@ -15,7 +15,7 @@ zones Blackrock Depths list 739.3,343.0 96.0x13.8 high=32
 normal 4263 list 747.3,380.5 95.1x13.8 high=30 band=706.5,375.4 323.5x24.0 left=40.8 grow=0.0/6.5/0.0
 normal 4123 list 747.3,404.5 185.1x13.8 high=30 band=706.5,399.4 323.5x24.0 left=40.8 grow=0.0/6.5/0.0
 ready 4286 list 747.3,428.5 185.1x13.8 high=30 band=706.5,423.4 323.5x24.0 left=40.8 grow=0.0/6.5/0.0
-zones Winterspring list 739.3,476.0 72.0x13.8 high=32
+zones Winterspring list 717.6,476.5 72.0x13.8 high=32
 normal 5082 list 747.3,513.5 173.1x13.8 high=30 band=706.5,508.4 323.5x24.0 left=40.8 grow=0.0/6.5/0.0
 ready 4842 list 747.3,537.5 185.1x13.8 high=30 band=706.5,532.4 323.5x24.0 left=40.8 grow=0.0/6.5/0.0
 heads Burning Steppes held 706.5,63.8 323.5x20.0 grow=-5.6/0.9/1.7
@@ -32,8 +32,8 @@ line line - 84.4,6.9 952.0x16.7 band=0.0,0.0 1042.6x540.8
 pane list 706.5,238.5 330.0x252.3
 pane held 706.5,56.6 330.0x465.0
 the path from 48.8, its last step to 194.1,28.1 7.2x26.2
-headText 53.0,20.0 174.0x22.0
-headText 53.0,277.6 87.6x22.0
+headText 14.0,20.0 174.0x22.0
+headText 14.0,277.6 87.6x22.0
 headText 53.0,517.0 184.8x22.0
 headText: 4
 questText 67.4,87.5 312.6x22.0

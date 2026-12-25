@@ -227,7 +227,11 @@ local function fill(row, r, rowW)
 	end
 	K.ShowParts(row, r.kind)
 	if r.kind == "zone" then
-		K.FitRule(row)
+		local simple = K.IsSimple(row, r) -- Simple.lua
+		if (row.simple or false) ~= simple then
+			row.memo = nil
+			K.PlaceHeading(row, simple)
+		end
 		K.FillZone(row, r)
 		ns.Try("list picture", K.FillMap, row, r) -- HeadMap.lua; a heading reads without its picture
 		K.LightCard(row) -- HereMap.lua

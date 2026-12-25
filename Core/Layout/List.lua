@@ -22,10 +22,10 @@ L.listPad = { top = px(3), foot = px(22) - 2 }
 -- pick "1, flush", 23 Dec 2026; 8 px bare before): `above` over it after a folded one, `after` after a quest, 16 of the opened
 -- zone's own ground under that quest first (L.openZone.under); `below` before its first quest, 16 again (their pick "C, +8", 23
 -- Dec; 8 of each before); after your zone's block its line's room (L.here). The arrow `arrow` square
--- from `padL`, its middle over the quest icons' (round 50), the name `gap` after it, the count over the tick boxes, the line between the two `gap` clear of
--- both, `h` thick (to the whole pixel: K.FitRule) and `drop` under the middle, `a` strong from the name to the count. The arrow turns over `turn` s.
+-- from `padL`, its middle over the quest icons' (round 50), the name `gap` after it, the count over the tick boxes, "You are here" at least `clear`
+-- of the name. The arrow turns over `turn` s.
 L.zone = { h = px(36), padL = px(33 - 19 / 2), arrow = px(19), gap = px(16.5), padR = 8.8, font = TY.body, countFont = TY.small,
-	line = { h = px(1.8), gap = px(14), drop = px(1), a = { 0.6, 0.1 } }, turn = 0.14 }
+	clear = px(14), turn = 0.14 }
 L.zone.x = L.zone.padL + L.zone.arrow + L.zone.gap -- where a name starts
 
 -- "Simple" (round 74, 24 Dec 2026, docs/decisions/simple-headings.md): a bare name in a row `h` high, folded or open; its first quest's row

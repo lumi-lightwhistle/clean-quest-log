@@ -70,10 +70,10 @@
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Select another quest (click its row)": {
-  "widget": 1223,
+  "widget": 1294,
   "api": 160,
   "unseen": 11,
-  "raised": "25 Dec 2026: a chain asks the game once for each quest on it whether you did it (docs/decisions/chain.md): two calls a quest, no more widget work"
+  "raised": "25 Dec 2026: headings with no map (every one of this log's) are Simple ones: the count, the arrow and a line are placed after the name"
  },
  "Select back (chain quest, drawer content)": {
   "widget": 744,
@@ -135,16 +135,16 @@
   "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "Search: type 'the' (3 keystrokes)": {
-  "widget": 1886,
+  "widget": 2015,
   "api": 24,
-  "unseen": 61,
-  "raised": "23 Dec 2026: a dungeon's heading draws its painting; the stub's log had no heading with art before (round 46)"
+  "unseen": 75,
+  "raised": "25 Dec 2026: headings with no map (every one of this log's) are Simple ones: the count, the arrow and a line are placed after the name"
  },
  "Search: clear": {
-  "widget": 536,
+  "widget": 577,
   "api": 5,
   "unseen": 5,
-  "raised": "24 Dec 2026: 24 Dec 2026: the user's own settings the defaults: with zones first other quests of the made-up log are in view as the search clears; typing it is 189 calls less, all actions together 3% less"
+  "raised": "25 Dec 2026: headings with no map (every one of this log's) are Simple ones: the count, the arrow and a line are placed after the name"
  },
  "Pick a chain step (row 4) + 1 s glide/fade": {
   "widget": 1342,
@@ -275,10 +275,10 @@
   "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "Map: select another quest (the map follows)": {
-  "widget": 1229,
+  "widget": 1300,
   "api": 164,
   "unseen": 11,
-  "raised": "25 Dec 2026: a chain asks the game once for each quest on it whether you did it (docs/decisions/chain.md): two calls a quest, no more widget work"
+  "raised": "25 Dec 2026: headings with no map (every one of this log's) are Simple ones: the count, the arrow and a line are placed after the name"
  },
  "Map: relayout once (the panel re-placed, as Swap's open and Back)": {
   "widget": 150,

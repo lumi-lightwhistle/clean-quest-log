@@ -20,6 +20,15 @@ quest log". Four rounds of pictures drawn with the add-on over their own list.
 - Not picked: 20 px and tighter spacing with no lines, one ground behind a zone's name and quests, headings of three groups, coloured words,
   a coloured edge, lines at open zones only (E).
 
+## A heading with nothing to show is a Simple one (25 Dec 2026)
+The user, of Booty Bay with a line after its name in a list of maps: "that is not a valid style of what is there currently. All these
+things should always adhere to something ... it should fall back to like, I don't know, like the simple one that I have currently."
+- With Zone map or Old paper, a heading with no map and no painting (a class, a profession, a place nobody knows) has Simple's words: the bare
+  name, how many only while folded, the arrow under the pointer, a fine line over it (`K.IsSimple`). Its row is as high as the list's
+  others, and its quests keep their ground. A carved one needs no picture and stays carved. The old line after the name is gone.
+- **Towns** (Booty Bay) wear their zone's map also when Questie doesn't know the quest: by the town's name (`ns.Questie.AreaNamed`). One whose quests
+  Questie files under no zone (a class) isn't looked for.
+
 ## The mark, on every heading
 The user: "I would love for them to be able to like choose either icon or the word and select whether they want it to be beside the name or to be to
 the right" (`UI/List/HeadMark.lua`).

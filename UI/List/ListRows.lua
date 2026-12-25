@@ -75,7 +75,7 @@ local function makeRow(area)
 	row.name:SetPoint("LEFT", row, "LEFT", U(L.zone.x), 0)
 	row.count = ns.Text(row, F2, C.count)
 	row.count:SetPoint("CENTER", row, "RIGHT", -U(L.quest.padR + L.quest.box.w / 2), 0) -- over the quests' tick boxes
-	K.MakeHeading(row) -- its arrow, and the line from the name to the count
+	K.MakeHeading(row) -- its arrow
 	-- quest row parts: the left slot holds the game's quest icon, the row's end its tick box (UI/List/RowFocus.lua), the
 	-- level right after the icon, the title right after that and the chain icon after its words; a complete quest shows by its
 	-- title's colour
@@ -138,8 +138,7 @@ end
 function K.DressRow(row)
 	local Z, font = L.zone, L.row.font
 	ns.SetFontSize(row.name, Z.font)
-	ns.SetFontSize(row.count, Z.simple and Z.font or Z.countFont)
-	K.PlaceHeading(row) -- Simple.lua
+	K.PlaceHeading(row, Z.simple or row.simple or false) -- Simple.lua
 	for _, key in ipairs({ "title", "level", "tag", "none" }) do
 		ns.SetFontSize(row[key], font)
 	end
@@ -156,7 +155,7 @@ end
 -- A quest row's own parts (chain, tag, quest icon and tick box, type icons, band) are set by K.FillQuest,
 -- which always follows for a quest row; they are hidden here whenever a row changes to another kind (not only from a
 -- quest: so no part shown out of turn outlasts the change; the list structure review, 15 Dec 2026).
-local ZONE_PARTS = { "fold", "foldShade", "name", "rule", "count" }
+local ZONE_PARTS = { "fold", "foldShade", "name", "count" }
 
 local function showParts(row, kind)
 	if row.kind == kind then

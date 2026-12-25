@@ -63,7 +63,7 @@ end
 -- ready to turn in (zones with none drop out) }. closed: { [zone] = true } for zones the player closed (per character).
 -- here (nil: the log's order, as before round 41): { names = the player's place, town first (Logic.HereOrder),
 -- empty = the zone to name when none of them shows }: your zone's card always shows, bar in a search or an empty log.
--- Returns rows ({ kind = "zone", zone, open, count } / { kind = "quest", q } / { kind = "none", text }; a row of your
+-- Returns rows ({ kind = "zone", zone, open, count } / { kind = "quest", q } / { kind = "none", text, zone = your zone's name on its card }; a row of your
 -- zone's block has here = true, and its heading with nothing to list empty = true and no count; a heading right under another
 -- zone's quests: below = true), allOn (Logic.AllOpen) and held (how many rows at the top are your zone's block: the panel,
 -- ListHere.lua).
@@ -110,7 +110,7 @@ function Logic.Rows(M, S, closed, here, sort)
 	if name ~= "" and search == "" and #M.zones > 0 and not (rows[1] and rows[1].here) then
 		local on = not closed[name]
 		if on then
-			table.insert(rows, 1, { kind = "none", text = nothingHere(M, pins, shown), here = true })
+			table.insert(rows, 1, { kind = "none", text = nothingHere(M, pins, shown), here = true, zone = name })
 		end
 		table.insert(rows, 1, { kind = "zone", zone = name, open = on, here = true, empty = true })
 	end

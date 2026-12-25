@@ -923,6 +923,15 @@ function T.FakeQuestie(opts)
 		function zdb:GetUiMapIdByAreaId(zid)
 			return (Z.ui or {})[zid]
 		end
+		function zdb:GetAreaIdByName(name) -- those with a map, the lowest of a name
+			local least
+			for zid in pairs(Z.ui or {}) do
+				if C_Map.GetAreaInfo(zid) == name and (not least or zid < least) then
+					least = zid
+				end
+			end
+			return least
+		end
 		function zdb:GetParentZoneId(zid)
 			return (Z.parents or {})[zid]
 		end

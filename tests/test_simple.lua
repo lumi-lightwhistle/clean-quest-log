@@ -105,7 +105,7 @@ T.test("every heading one height, folded or open, on whole pixels, its words in 
 			T.near(b.y + b.h / 2, L.zone.h / 2 + L.simple.drop, TOL, r.zone .. ": its capitals in the middle")
 			T.near(b.x, px(20), TOL, r.zone .. ": from the quest icons' side")
 			T.eq(row.count:IsShown(), not r.open, r.zone .. ": how many, only while folded")
-			T.ok(not row.rule:IsShown() and not (row.map and row.map.cut), r.zone .. ": no line after it, no picture of its own")
+			T.ok(not (row.map and row.map.cut), r.zone .. ": no picture of its own")
 			if not r.open then
 				T.near(box(ns, row.count, row).x - ends(ns, row, row.name), px(11), TOL, r.zone .. ": after the name")
 			else
@@ -451,8 +451,12 @@ T.test("Simple: the line under the last picture is as thick as the others at eve
 		ns.KeepSettings({ scale = scale })
 		WOW.Advance(1)
 		T.near(bed(ns, BRD).lip:GetHeight(), find(ns, BRD).over:GetHeight(), 1e-6, scale .. "%")
+		local pixels = find(ns, BRD).over:GetHeight() / ns.Layout.k / ns.Pixel()
+		T.near(pixels, math.max(1, math.floor(pixels + 0.5)), 1e-6, scale .. "%: whole screen pixels, so no line is thinner than the next")
 	end
 end)
+-- a line a fraction of a pixel thick: uneven from row to row
+T.catches("return math.max(ns.Pixel(), ns.Whole(v))", "return v")
 -- the last picture's line keeps the old scale's thickness
 T.catches(", L.k, ns.Pixel(), big or", ", L.k, big or")
 
@@ -468,7 +472,7 @@ T.test("Simple: an empty card's line starts under the zone's name", function()
 	end
 end)
 -- an empty card's line not under its zone's name
-T.catches("row.simple and L.simple.x or ", "")
+T.catches("K.IsSimple(row, r) and L.simple.x or ", "")
 
 T.test("any other heading: the switches too; a battleground's small picture behind its quests, in the drawings' brown", function()
 	for _, look in ipairs({ "map", "paper", "carve" }) do

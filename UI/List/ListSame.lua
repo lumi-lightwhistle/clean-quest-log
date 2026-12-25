@@ -47,7 +47,7 @@ end
 
 -- Where the row is, and as big.
 local function samePlace(a, b)
-	return a.at == b.at and a.h == b.h and a.sized == b.sized and (a.hereMine or false) == (b.hereMine or false)
+	return a.at == b.at and a.h == b.h and a.sized == b.sized and (a.simple or false) == (b.simple or false) and (a.hereMine or false) == (b.hereMine or false)
 end
 
 function S.Row(a, b)
@@ -68,7 +68,7 @@ function S.Words(a, b)
 	end
 	for _, key in ipairs(WORDS) do
 		local t, old = b[key], a[key]
-		local free = L.zone.simple and key ~= "name"
+		local free = b.simple and key ~= "name"
 		if t:IsShown() and old:IsShown() and not free and (not t.GetText or sameInk(t, old)) then
 			t:SetIgnoreParentAlpha(true)
 			old:Hide()

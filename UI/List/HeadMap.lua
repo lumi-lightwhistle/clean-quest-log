@@ -3,7 +3,7 @@
 -- dungeon's, a raid's or a battleground's: its own painting, its kind's colour over its right side and in its lines, and its kind's mark
 -- (HeadMark.lua). In the list all are about as bright; "Old map": little colour until pointed at. On your zone's card a line under it
 -- alone, no map brighter than another, a dungeon's big painting; map and painting carry on down behind the quests, drawn in brown
--- (HereMap.lua). A heading with neither (a class, a profession): the thin line. Under the row's lights (RowArt.lua). What each shows:
+-- (HereMap.lua). A heading with neither (a class, a profession): a "Simple" one (Simple.lua). Under the row's lights (RowArt.lua). What each shows:
 -- HeadPlace.lua; the looks with none: Carved.lua, Simple.lua; rules: HeadRules.lua; sizes: L.headMap, L.headPlace.
 local _, ns = ...
 local L = ns.Layout
@@ -304,7 +304,7 @@ end
 -- Every row that had a map; a carved heading's `cut`: folded, open.
 local mapped, SHUT, OPEN = {}, { carved = 1 }, { carved = 2 }
 
--- Row `row` with r's map or painting behind it, or (r nil, none for it) its thin line. As it is: nothing.
+-- Row `row` with r's map or painting behind it, or (r nil, none for it) nothing. As it is: nothing done.
 function K.FillMap(row, r)
 	local m, p, cut, w, mine = row.map, nil, nil, nil, r and r.here and true or false
 	local look = row.heads or ns.Setting("texHeads") -- row.heads: a settings picture's own
@@ -323,12 +323,10 @@ function K.FillMap(row, r)
 				up(t, false)
 			end
 		end
-		row.rule:SetShown(r ~= nil and not row.simple)
 		return
 	end
 	local strong, paper = ns.Setting("texHeadsStrong"), look == "paper" and not kind and not mine
 	local on = cut.carved and K.ListGround()
-	row.rule:Hide()
 	if m and m.cut == cut and m.kind == kind and m.w == w and m.mine == mine and m.strong == strong and m.k == L.k and m.paper == paper
 		and m.r.cap == r.cap and m.r.foot == r.foot and m.r.below == r.below and m.h == high(r) and m.on == on
 		and m.px == ns.Pixel() and m.worn == C.worn and (not cut.carved or m.r.zone == r.zone) then

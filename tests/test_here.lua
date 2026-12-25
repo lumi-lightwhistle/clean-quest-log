@@ -195,7 +195,7 @@ T.test("in the window, on Ready with nothing ready here: the card held, its line
 end)
 
 T.test("in the window: your zone held at the top, its name gold, 'You are here'; the rest scrolls under it", function()
-	local ns = open(UNGORO)
+	local ns = open(UNGORO, { zoneFirst = true, texHeads = "carve" }) -- (no maps here: a Simple one else)
 	local F, C, K = ns.F, ns.C, ns.ListKit
 	T.ok(F.listHeld and F.listHeld:IsShown(), "the panel shows")
 	local head = F.listHeld.rows[1]
@@ -204,8 +204,7 @@ T.test("in the window: your zone held at the top, its name gold, 'You are here';
 	T.ok(tag:IsShown(), "You are here")
 	T.eq(tag.note:GetText(), "You are here")
 	T.eq(tag.pin:GetAtlas(), "Waypoint-MapPin-Tracked", "with the game's own map pin")
-	local at, note, pin, count, rule = T.box(ns, tag, head), T.box(ns, tag.note, head), T.box(ns, tag.pin, head),
-		T.box(ns, head.count, head), T.box(ns, head.rule, head)
+	local at, note, pin, count = T.box(ns, tag, head), T.box(ns, tag.note, head), T.box(ns, tag.pin, head), T.box(ns, head.count, head)
 	T.near(count.x - (at.x + at.w), ns.Layout.here.count, 0.01, "just before the count")
 	T.ok(at.x < pin.x + pin.w / 2 and pin.x + pin.w / 2 < note.x, "the pin, then the words")
 	local tag0, well = ns.Layout.here.tag, tag.well.fill
@@ -218,7 +217,6 @@ T.test("in the window: your zone held at the top, its name gold, 'You are here';
 	local out = ns.U(tag0.round / 4) -- (its art's clear edge)
 	T.ok(math.abs(l - wl - out) + math.abs(wt - t - out) + math.abs(wr - r - out) + math.abs(foot - wf - out) < 0.04, "in a small dark well")
 	T.ok(tag.well.fill[1]:IsVisible() and tag.well.edge[1]:IsVisible() and tag.well.lip:IsVisible(), "pressed in: dark, edged, lit at its foot")
-	T.near(at.x - (rule.x + rule.w), ns.Layout.zone.line.gap, 0.01, "and the line ends before that")
 	-- the user, 23 Dec 2026: "ensure that this entire row is correctly vertically aligned"
 	local up, fold = ns.Layout.here.up, T.box(ns, head.fold, head)
 	local function mid(b)
@@ -506,8 +504,8 @@ T.catches("return Logic.CardTint", "return Logic.TileTint")
 -- the scrolling card hides its own quests
 T.catches("\tarea.raise = 2\n", "\tarea.raise = 1\n")
 
-T.test("a heading's end, as rows are reused: 'You are here' before the count or in its place, the line up to it", function()
-	local ns = open({ real = "Moonglade" })
+T.test("a heading's end, as rows are reused: 'You are here' before the count or in its place", function()
+	local ns = open({ real = "Moonglade" }, { zoneFirst = true, texHeads = "carve" })
 	local L = ns.Layout
 	local head, under = ns.F.listHeld.rows[1], ns.F.listHeld.rows[2]
 	T.eq(head.data.zone, "Moonglade")
@@ -522,7 +520,6 @@ T.test("a heading's end, as rows are reused: 'You are here' before the count or 
 	WOW.Say("ZONE_CHANGED_NEW_AREA")
 	T.eq(head.data.zone, "The Shaper's Terrace", "the same row")
 	T.near(at(head.count).x - (at(head.hereTag).x + at(head.hereTag).w), L.here.count, 0.01, "before the count")
-	T.near(at(head.hereTag).x - (at(head.rule).x + at(head.rule).w), L.zone.line.gap, 0.01, "the line up to it")
 	-- the same row with a heading that isn't yours
 	local r = {}
 	for k, v in pairs(head.data) do
@@ -533,10 +530,9 @@ T.test("a heading's end, as rows are reused: 'You are here' before the count or 
 	T.eq(head.hereTag:IsShown(), false)
 	T.near(at(head.fold).y + at(head.fold).h / 2, L.zone.h / 2, 0.01, "its arrow in the row's own middle again")
 	T.near(at(head.hover).x, 0, 0.01, "its light edge to edge again")
-	T.near(at(head.count).x - (at(head.rule).x + at(head.rule).w), L.zone.line.gap, 0.01, "the line back to the count")
 end)
--- a reused heading's line stops where You are here was
-T.catches("EndRule(row, mine and ", "EndRule(row, ")
+-- You are here over the count's place
+T.catches('r.count and "count" or "end"', '"end"')
 
 T.test("off by default; on, your zone first and held at the top; one turned off by hand kept; it never scrolls away", function()
 	local fresh = open(UNGORO, {})

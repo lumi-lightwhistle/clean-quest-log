@@ -272,8 +272,9 @@ T.test("our own focus change is read at once, before the game's event (the icon'
 	T.eq(ns.FocusedQuest(), nil, "stopped at once")
 end)
 
-T.test("zone headers: the arrow, the name, a thin line, the count at the row's end; quest icons under the arrow", function()
+T.test("zone headers: the arrow, the name, the count at the row's end; quest icons under the arrow", function()
 	local ns = open()
+	ns.KeepSettings({ texHeads = "carve" }) -- (no maps here: Simple ones else)
 	local L = ns.Layout
 	local Z = L.zone
 	local zone
@@ -285,22 +286,10 @@ T.test("zone headers: the arrow, the name, a thin line, the count at the row's e
 	local function at(o)
 		return T.box(ns, o, zone)
 	end
-	local fold, name, line, count = at(zone.fold), at(zone.name), at(zone.rule), at(zone.count)
+	local fold, name, count = at(zone.fold), at(zone.name), at(zone.count)
 	T.near(fold.x, Z.padL, 0.01)
 	T.near(name.x, Z.x, 0.01, "the name after its arrow")
 	T.near(count.x + count.w / 2, zone:GetWidth() / L.k - L.quest.padR - L.quest.box.w / 2, 0.01, "the count over the tick boxes")
-	T.near(line.x, name.x + name.w + Z.line.gap, 0.01, "the line clear of the name")
-	T.near(line.x + line.w, count.x - Z.line.gap, 0.01, "and of the count")
-	for _, scale in ipairs({ 100, 90, 115 }) do -- the window's sizes
-		ns.KeepSettings({ scale = scale })
-		local pixels = zone.rule:GetHeight() / L.k / ns.Pixel()
-		T.near(pixels, math.floor(pixels + 0.5), 1e-6, scale .. "%: whole screen pixels, so no line is thinner than the next")
-		T.near(pixels, Z.line.h / ns.Pixel(), 0.5 + 1e-6, "as near its size as they come")
-	end
-	ns.KeepSettings({ scale = 100 })
-	T.ok(line.w > 50, "between the two")
-	local g = zone.rule._calls.SetGradient
-	T.ok(g[1] == "HORIZONTAL" and g[2].a > g[3].a, "fading toward the count")
 	local q = quests(ns)[1]
 	local disc = T.box(ns, q.poiDisc, q)
 	T.near(disc.x + disc.w / 2, L.quest.padL + L.quest.ready.w / 2, 0.01)
@@ -311,8 +300,6 @@ end)
 T.catches("level = { x = L.zone.x", "level = { x = px(66)")
 -- a zone's arrow left of its quests' icons
 T.catches("padL = px(33 - 19 / 2", "padL = px(18")
--- a heading's line a fraction of a pixel thick: uneven from row to row
-T.catches("return math.max(ns.Pixel(), ns.Whole(v))", "return v")
 
 -- The user, 23 Dec 2026: "dungeons ... and group quests, they're all flush ... That's the way all of them should be."
 T.test("every quest's level starts right after its icon and its title right after that, with a letter or not", function()

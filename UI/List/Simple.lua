@@ -3,7 +3,9 @@
 -- icons, after it how many quests while it is folded, a dungeon's, a raid's or a battleground's mark (HeadMark.lua), and the arrow only
 -- under the pointer; a fine line between two zones. Every one's row is one height, folded or open, its words in the middle. Behind a
 -- dungeon's row and its quests its painting, faint, at the right, from line to line; a zone's quests have its map: both lie on the
--- list's beds (OpenZone.lua). Sizes: L.simple; the rows' own: Core/Layout/ListSize.lua.
+-- list's beds (OpenZone.lua). With a map or an old map picked, a heading that has neither map nor painting is one too (K.IsSimple), in a
+-- row as high as the others'. row.simple: how a row's words are; L.zone.simple: how the list's rows lie.
+-- Sizes: L.simple; the rows' own: Core/Layout/ListSize.lua.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local U = ns.U
@@ -16,23 +18,35 @@ local S = L.simple
 ----------------------------------------
 -- A row, as the headings picked have it
 ----------------------------------------
--- Its name, count and arrow where a "Simple" heading has them, or where the others do. With the sizes (K.DressRow): a settings picture and
--- the sort panel's groups stay as they were made.
-function K.PlaceHeading(row)
+-- Whether heading r on row is a "Simple" one: picked, or there is nothing to show of it (a class's, a profession's). A carved one's stone
+-- needs no picture.
+function K.IsSimple(row, r)
+	local look = row.heads or ns.Setting("texHeads")
+	return not r.place and (L.zone.simple or look == "line" or look ~= "carve" and not ns.HeadPlace(r.zone)) -- r.place: a group's
+end
+
+-- Its name, count and arrow where a "Simple" heading has them, or where the others do. With the sizes (K.DressRow), and as the row's
+-- heading is another; the sort panel's groups stay as they were made.
+function K.PlaceHeading(row, simple)
 	local Z = L.zone
-	local simple = Z.simple
+	ns.SetFontSize(row.count, simple and Z.font or Z.countFont)
 	if not (simple or row.simple) then
 		return
 	end
 	K.LightSimple(row, 0) -- as it was till now: its painting's light goes with it
+	local other = (row.simple or false) ~= simple
 	row.simple, row.bare, row.hereAt, row.foldUp = simple, {}, nil, nil -- bare: what FillSimple placed last
 	row.name:SetPoint("LEFT", row, "LEFT", U(simple and S.x or Z.x), simple and -U(S.drop) or 0)
-	row.count:ClearAllPoints()
+	if other then
+		row.count:ClearAllPoints()
+	end
 	row.count:SetShown(row.kind == "zone")
 	for i, t in ipairs({ row.fold, row.foldShade }) do
 		local z = U(simple and S.arrow or Z.arrow)
 		t:SetSize(z, z)
-		t:ClearAllPoints()
+		if other then
+			t:ClearAllPoints()
+		end
 		if not simple then
 			t:SetPoint("LEFT", row, "LEFT", U(Z.padL), i == 2 and -U(L.softBox.shade) or 0)
 		end
@@ -47,10 +61,10 @@ function K.PlaceHeading(row)
 end
 
 -- Where row takes the mouse as heading r (nil: a quest): as far as its map reaches past it, so no strip between two takes none; a
--- "Simple" one only down to its first quest, which starts inside its row.
+-- list of "Simple" ones only down to its first quest, which starts inside its row.
 function K.FitMouse(row, r)
 	local over, under = 0, 0
-	if r and not row.simple then
+	if r and (r.place or not L.zone.simple) then
 		over, under = U(L.headMap.over), U(L.headMap.over)
 	elseif r and r.open then
 		under = min(0, U(L.zone.below))
@@ -83,12 +97,19 @@ local function lineOver(row, on)
 		t = row:CreateTexture(nil, "ARTWORK")
 		row.over = t
 		ns.PaintSolid(t, C.boxLip, S.lineA)
-		t:SetPoint("BOTTOMLEFT", row, "TOPLEFT", U(S.x), 0)
-		t:SetPoint("BOTTOMRIGHT", row, "TOPRIGHT", -U(L.quest.padR), 0)
 	end
 	if t then
+		local high, up = ns.Thick(S.line), 0
+		if not L.zone.simple then -- the first pixels of its band, where a map's own line is
+			up = L.zone.over - high
+		end
 		t:SetShown(on)
-		t:SetHeight(U(ns.Thick(S.line)))
+		if t.high ~= U(high) or t.up ~= U(up) then
+			t.high, t.up = U(high), U(up)
+			t:SetHeight(t.high)
+			t:SetPoint("BOTTOMLEFT", row, "TOPLEFT", U(S.x), t.up)
+			t:SetPoint("BOTTOMRIGHT", row, "TOPRIGHT", -U(L.quest.padR), t.up)
+		end
 	end
 end
 

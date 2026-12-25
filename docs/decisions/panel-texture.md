@@ -62,7 +62,7 @@ follows another (to begin with: the user's own settings, `settings.md`, 24 Dec):
   one grey, so it draws as the approved two layers do. On the panel from `SA.ShowArtFrom(y)` down; behind an opened zone's quests on its
   own ground (`UI/List/OpenZone.lua`), the same part of the picture as the panel has there.
 - The stones are grey pictures tinted in the look; in Game classic they are the game's own colours.
-- A heading's map is the zone's own, what you have explored on it over the base (`ns.MapFiles`). A heading with no map (a class, a profession) keeps the thin line.
+- A heading's map is the zone's own, what you have explored on it over the base (`ns.MapFiles`). A heading with no map (a class, a profession) is a Simple one (`simple-headings.md`).
 - The title bar's stone is a frame of its own over the frame's opaque strip, under the buttons (`F.titleArt`).
   The user, 23 Dec: it "doesn't actually extend all the way to the left there behind the icon ... it's actually higher than the frame on
   top of it ... This should actually sit as if it was like underneath the frame". The game's corner picture (the book's ring) has a
