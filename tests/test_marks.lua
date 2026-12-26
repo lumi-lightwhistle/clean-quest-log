@@ -375,8 +375,7 @@ end)
 T.catches("st = ns.SuperTracked", "st = ns.FocusedQuest")
 
 T.test("no Questie: the game's areas whatever is saved, never a glow; nothing of Questie's at all: nothing; no error", function()
-	-- Questie itself not loaded, its database alone: "bz" whatever is saved (the docked map isn't driven to the quest's
-	-- zone without Questie, so the cog test above draws it: Questie gone after the dock)
+	-- Questie itself not loaded, its database alone: "bz" whatever is saved (drawn: the cog test above)
 	T.MockLog()
 	local w = fakeMap()
 	WOW.questsOnMap[AZ_UI] = { 92069, 6805 }
@@ -543,6 +542,32 @@ T.catches("bright = bright or false", "bright = false")
 T.catches("\t\tns.LightQuest(id, true)\n", "")
 -- a page opened under a still pointer lights that line
 T.catches("x == G.cx and y == G.cy", "false")
+
+T.test("no Questie: a quest opened from the list rings the game's own pin, once, the map as bright as it was", function()
+	T.MockLog()
+	Questie, QuestieLoader, GetLibQuestieDB, LibQuestieDB = nil, nil, nil, nil
+	local w = fakeMap()
+	local ns = T.Load({ cdb = { selected = 6805 } })
+	local pin = CreateFrame("Button", nil, w.ScrollContainer.Child)
+	pin.questID, pin.normalizedX, pin.normalizedY = 92069, 0.631, 0.255
+	function w.EnumeratePinsByTemplate(_, t)
+		return pairs(t == "QuestPinTemplate" and { [pin] = true } or {})
+	end
+	ns.HeadPlace = function()
+		return { ui = AZ_UI }
+	end
+	ns.Show()
+	w.deliver()
+	ns.PickQuest(92069)
+	w.deliver()
+	WOW.NextFrame()
+	local Li = ns.MapLight
+	T.eq(ns.Questie.Loaded(), false)
+	T.eq(Li.lit and Li.lit.key, "open:92069", "lit")
+	T.eq(#Li.lit.pts, 1, "the game's pin alone")
+	T.eq(Li.dark:IsShown(), false, "the map stays bright")
+	T.eq(ns.lastError, nil)
+end)
 
 T.test("where the game shows its own pin for the quest: one ring round that, not its goals' places as well (Fix 1)", function()
 	local ns, w = dockOpen(nil, { 92069 })

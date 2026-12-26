@@ -70,6 +70,7 @@ local function buildAuto(b)
 		GameTooltip_Hide()
 	end)
 	ns.ArmRightBack(a) -- on the quest's side: a right-click goes Back, as anywhere there
+	a:SetShown(ns.Questie.Loaded()) -- no chains without it
 	ns.Paint(function()
 		a.key = nil
 		look(a)

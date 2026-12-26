@@ -18,7 +18,7 @@ Decisions: `map.md`, `map-view.md`, `map-light.md`, `map-dim.md`, `path.md`.
 **Header** (`UI/Header/`): title, book and ring, close box, cog, lock; the list header: search, All / Ready, fold. Suites
 layout, list, select, theme, ideas. In game: `/cql check` "list header", "cog". Decisions: `header.md`, `path.md`.
 
-**List** (`UI/List/`): rows, zone headings, search, sorting, the row menu, your zone. Kit `ns.ListKit`. Owns `S.sel`, `S.q`,
+**List** (`UI/List/`): rows, zone headings (a town's map: `Data/Towns.lua`), search, sorting, the row menu, your zone. Kit `ns.ListKit`. Owns `S.sel`, `S.q`,
 `S.qShut`, `S.listPos`, `S.flt`, `cdb.closed`. Suites list, sort, select, here, heremap, openzone, headplace, simple, looks,
 focus, ideas, live. In game: Up / Down; fold; sort; row menu; focus; party pill (`Party.fake`).
 Decisions: `list.md`, `list-left.md`, `list-sort.md`, `list-hover.md`, `open-zone.md`, `zone-first.md`, `zone-headings.md`,

@@ -3,7 +3,8 @@
 3 KB, lines of 160.
 
 ## First release, 1.0.0 (`RELEASING.md`, step 5): sent out 25 Dec, the user's word
-- CurseForge project 1903041, MIT. The fight test: not heard back.
+- CurseForge project 1903041, MIT.
+- 26 Dec: `Towns.lua`, no Questie (`app.md`): in game, committed
 
 ## The rework (`docs/rework.md`): 1 to 4 (speed) in game, committed; 5 (size) in game and committed 25 Dec
 - Next: the user's fight test; "To see in the game"; 6.

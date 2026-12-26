@@ -276,6 +276,7 @@ T.test("the maps are the example's places: the docked one, the path over it, the
 			page(ns, "Quest chain")
 			rest(w)
 			T.eq(w:GetMapID(), 1422)
+			T.eq(ns.F.mapCtx.z, 28, "your step's zone")
 			if ui == 1455 then
 				ns.F.options.done:Click()
 			else

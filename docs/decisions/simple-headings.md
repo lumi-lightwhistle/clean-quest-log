@@ -26,8 +26,9 @@ things should always adhere to something ... it should fall back to like, I don'
 - With Zone map or Old paper, a heading with no map and no painting (a class, a profession, a place nobody knows) has Simple's words: the bare
   name, how many only while folded, the arrow under the pointer, a fine line over it (`K.IsSimple`). Its row is as high as the list's
   others, and its quests keep their ground. A carved one needs no picture and stays carved. The old line after the name is gone.
-- **Towns** (Booty Bay) wear their zone's map also when Questie doesn't know the quest: by the town's name (`ns.Questie.AreaNamed`). One whose quests
-  Questie files under no zone (a class) isn't looked for.
+- **Towns** (Booty Bay) wear their zone's map from our own list (`Data/Towns.lua`, names from the game), with or without Questie (seen in game): a newer Questie
+  knew Booty Bay's quest under no zone, and its map went (the user, 26 Dec: "a fix where it's not as fragile on Questy"). A place not on the list:
+  Questie, by its quests, else by its name (`ns.Questie.AreaNamed`). A class or a profession has no area of its name.
 
 ## The mark, on every heading
 The user: "I would love for them to be able to like choose either icon or the word and select whether they want it to be beside the name or to be to

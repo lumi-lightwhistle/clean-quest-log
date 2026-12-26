@@ -45,7 +45,7 @@ local function questMenu(root, q)
 	local pane = ns.Questie.QuestieReady()
 	enable(root:CreateButton("Show on map", function()
 		ns.PickQuest(id) -- the map turns to the quest's zone (Swap: its page opens)
-	end), pane)
+	end), pane or ns.PlaceReady() and (ns.HeadPlace(q.zone) or {}).ui ~= nil)
 	if pane and ns.Questie.HasChain(id) then
 		root:CreateButton("Show quest chain", function()
 			ns.PickQuest(id, nil, true)

@@ -85,6 +85,11 @@ function ns.MapQuest()
 	return M and S.sel and M.byId[S.sel] or nil
 end
 
+-- Whether the quest's place can be told: Questie's data is in, or there is no Questie to wait for (then its heading's zone).
+function ns.PlaceReady()
+	return not ns.Questie.Loaded() or ns.Questie.QuestieReady()
+end
+
 -- The selected quest's map context (the settings' example chain in its place: your step's place, and no `sel`, so nothing of
 -- the player's is marked for it): { sel, q, chain, pl, z (zone shown), zName, ui, artZ, stepZ (the picked step's), obj,
 -- chips }; also drops a picked place or chosen zone the quest no longer has.
@@ -105,6 +110,9 @@ function ns.MapContext()
 	ctx.z = Logic.MapZone(pl, S.panel.mapZ, ctx.stepZ, home or (turnin and turnin.zoneID))
 	ctx.zName = ctx.z and Q.ZoneName(ctx.z) or q.zone
 	ctx.ui, ctx.artZ = ns.ZoneMap(ctx.z) -- artZ: a dungeon on its entrance's map
+	if not ctx.ui and q.zone then -- no zone of Questie's: no Questie, or a quest it doesn't know
+		ctx.ui = (ns.HeadPlace(q.zone) or {}).ui
+	end
 	ctx.obj = S.panel.obj == "end" and pl["end"] and S.panel.obj or nil
 	ctx.chips = Logic.MapZones(pl)
 	return ctx

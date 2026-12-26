@@ -125,6 +125,31 @@ T.test("no Questie: the heading's own zone, or none where it is no place", funct
 	T.eq(#pieces(ns, true), 0, "nowhere known: none")
 end)
 
+-- Seen in game with Questie turned off, 26 Dec 2026: the map stayed where the player was.
+T.test("no Questie: the docked map's zone is the heading's; no Auto-open chains; Ready's tooltip says no +0 XP", function()
+	local ns = open({ zone = "Western Plaguelands", bare = true })
+	T.eq((ns.F.mapCtx or {}).ui, 1422, "its heading's zone")
+	T.eq(ns.F.swapAuto:IsShown(), false, "there are no chains to open")
+	WOW.RunScript(ns.F.ready, "OnEnter")
+	T.eq(#WOW.tooltip.lines, 2, "its title and how many")
+	ns.M.readyXP = 500
+	WOW.RunScript(ns.F.ready, "OnEnter")
+	T.eq(#WOW.tooltip.lines, 3, "and what they pay")
+	ns = open({ zone = "Miscellaneous", bare = true })
+	T.eq((ns.F.mapCtx or {}).ui, nil, "no place: the map is left as it is")
+	Questie = { API = { isReady = false } }
+	T.eq(ns.PlaceReady(), false, "still loading: waited for, so the map turns once")
+	Questie = nil
+	ns = open({ zone = "Western Plaguelands" })
+	T.ok(ns.F.swapAuto:IsShown(), "with Questie")
+end)
+-- the map stays where the player is
+T.catches("ctx.ui = (ns.HeadPlace(q.zone) or {}).ui", "")
+-- a tick box that does nothing
+T.catches("a:SetShown(ns.Questie.Loaded())", "a:Show()")
+-- "+0 XP"
+T.catches("xp > 0 and { key", "{ key")
+
 T.test("a dungeon: its big painting, or the way in; a battleground: none, its crest in the line under the title", function()
 	local ns = open({ zone = "Blackrock Depths", sort = BRD, tag = "Dungeon" })
 	local big = ns.Layout.headPlace.at[BRD].big

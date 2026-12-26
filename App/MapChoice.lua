@@ -70,7 +70,8 @@ local function write(want)
 	if GetCVar("questPOI") ~= want then
 		SetCVar("questPOI", want)
 	end
-	ns.SaveCharPOI(ns.MapChoiceN(), GetCVar("questPOI") or want, false) -- as it is now (a refused write: not again)
+	-- as it is now (a refused write: not again); without Questie not counted, so the pick is applied again once it is back
+	ns.SaveCharPOI(ns.Questie.Loaded() and ns.MapChoiceN() or nil, GetCVar("questPOI") or want, false)
 	if ns.RefreshOptions then
 		ns.RefreshOptions()
 	end
@@ -114,7 +115,8 @@ local function wait()
 end
 
 -- Applies the account's pick to this character's Quest Objectives: once per pick, never over the player's own change,
--- and not on a character without Questie (Questie only would leave its map with no quest icons at all). `explicit`, a
+-- and not on a character without Questie (Questie only would leave its map with no quest icons at all: one we did that to,
+-- Questie since turned off, gets the game's back). `explicit`, a
 -- pick made here: always; its value now becomes the one we hold, so a /reload before the write keeps the pick.
 function MC.ApplyChar(explicit)
 	local c = ns.MapChoice()
@@ -122,12 +124,13 @@ function MC.ApplyChar(explicit)
 	if not (c and cdb) then
 		return
 	end
+	local gone = not ns.Questie.Loaded()
 	if explicit then
 		ns.SaveCharPOI(cdb.poiN, GetCVar("questPOI"), false)
-	elseif cdb.poiOwn or cdb.poiN == ns.MapChoiceN() or not ns.Questie.Loaded() then
+	elseif cdb.poiOwn or cdb.poiN == (not gone and ns.MapChoiceN() or nil) then
 		return
 	end
-	MC.pending = MC.POI[c]
+	MC.pending = gone and "1" or MC.POI[c] -- gone: the game's own icons, which we had turned off, back on
 	if explicit then
 		now()
 	end

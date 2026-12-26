@@ -340,7 +340,7 @@ function ns.RenderDrawer(how)
 	end
 	ns.SyncDrawer()
 	-- A show keeps the map's context when the quest, its model, chain and pick are the same (lean-down SP3)
-	local ready = ns.Questie.QuestieReady()
+	local ready = ns.PlaceReady()
 	local old, ctx = F.mapCtx, nil
 	if how == "show" and ready and old and old.chain == chain and old.q == ns.MapQuest() and ctxKey() == F.mapCtxKey then
 		ctx = F.mapCtx

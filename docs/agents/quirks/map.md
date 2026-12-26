@@ -11,7 +11,8 @@ topics are beside this file.
   fight, 22 Dec). `WorldMapFrame:Hide()` from us would run its OnHide tainted.
 - Zooming, minimising or maximising the map from add-on code taints its canvas all session (so does a `SetCVar`
   it hears while shown); pins shown in combat call `SetPassThroughButtons` tainted (14, 17 Dec).
-- `PingQuestID` and a data provider's `PingPin` acquire pins from the calling code (14 Dec; `MapGo.lua`).
+- `PingQuestID` and a data provider's `PingPin` acquire pins from the calling code (14 Dec; `MapGo.lua`). The game
+  pings from `QuestMapFrame_ShowQuestDetails` (its log's and tracker's click): plain Lua, no C API or event for any quest (26 Dec).
 - `RegisterGameMenuEscHandler` runs its `table.sort` in our code, so the game's Esc handlers run tainted
   (`SpellStopCasting` refused); Esc is a catcher in `UISpecialFrames` (14 Dec; `App/Keys.lua`).
 - `taintLog 1` logs blocked actions only.

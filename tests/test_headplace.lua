@@ -3,7 +3,8 @@
 -- (UI/List/HeadPlace.lua, HeadMap.lua, HeadRules.lua; L.headPlace).
 local TOL = 1e-6
 local AREAS = { [1584] = "Blackrock Depths", [1477] = "Tempel von Atal'Hakkar, unten", [2717] = "Molten Core", [3277] = "Warsong Gulch", [16606] = "Darkspear Islands", [16611] = "Ruins of Lordaeron",
-	[2918] = "Champions' Hall", [2017] = "Stratholme", [40001] = "New Hold", [618] = "Winterspring", [2255] = "Everlook" }
+	[2918] = "Champions' Hall", [2017] = "Stratholme", [40001] = "New Hold", [618] = "Winterspring", [2255] = "Everlook", [35] = "Booty Bay",
+	[40002] = "Snowden" }
 
 -- A log of `names`' headings, a quest in each (tags[name]: its tag), as drawn.
 local function open(names, opts)
@@ -17,7 +18,7 @@ local function open(names, opts)
 	end
 	T.MockLog()
 	WOW.SetLog(spec)
-	T.FakeQuestie({ extra = extra, zones = { ui = { [618] = 1452, [2255] = 1452 }, dungeons = { [1584] = { "Blackrock Depths" }, [2717] = { "Molten Core" }, [2017] = { "Stratholme" },
+	T.FakeQuestie({ extra = extra, zones = { ui = opts.ui or { [618] = 1452, [40002] = 1452 }, dungeons = { [1584] = { "Blackrock Depths" }, [2717] = { "Molten Core" }, [2017] = { "Stratholme" },
 		[2918] = { "Champions' Hall", { { 618, 50, 50 } } }, [40001] = { "New Hold" } } } })
 	WOW.areaNames = AREAS
 	WOW.mapInfo = { [1452] = { name = "Winterspring", mapType = 3 } }
@@ -202,15 +203,34 @@ end)
 -- a heading with no map keeps the others' arrow and count
 T.catches(' and not ns.HeadPlace(r.zone)) -- r.place', ' and false) -- r.place')
 
-T.test("a town none of whose quests Questie knows: the map of the zone it is in; one it knows under no zone isn't looked for", function()
-	local ns = open({ "Everlook" })
-	T.eq((ns.HeadPlace("Everlook") or {}).ui, 1452, "Winterspring's")
-	T.ok(#parts(heading(ns, "Everlook")) > 0 and not heading(ns, "Everlook").simple, "drawn")
-	ns = open({ "Everlook" }, { quests = { Everlook = { name = "Quest 1", questLevel = 58, zoneOrSort = -81 } } })
-	T.eq(ns.HeadPlace("Everlook"), nil, "a class's or a profession's")
+T.test("a town whose quests Questie doesn't know, or knows under no zone (In Demand, Booty Bay's): the map of the zone it is in", function()
+	local ns = open({ "Snowden" })
+	T.eq((ns.HeadPlace("Snowden") or {}).ui, 1452, "Winterspring's, a place not on the list")
+	ns = open({ "Snowden" }, { quests = { Snowden = { name = "Quest 1", questLevel = 58, zoneOrSort = -81 } } })
+	T.eq((ns.HeadPlace("Snowden") or {}).ui, 1452, "known, under no zone")
+	ns = open({ "Cooking" }, { quests = { Cooking = { name = "Quest 1", questLevel = 58, zoneOrSort = -304 } } })
+	T.eq(ns.HeadPlace("Cooking"), nil, "a profession's: no area of that name")
 end)
 -- a town's name not looked for
-T.catches('not known and ns.Questie.AreaNamed(zone) or nil', 'nil')
+T.catches('filed(zone) or ns.Questie.AreaNamed(zone)', 'filed(zone)')
+
+-- The user, 26 Dec 2026, as a newer Questie took Booty Bay's map: "a fix where it's not as fragile on Questy".
+T.test("a town on the list wears its zone's map whatever Questie says of it: nothing, or no Questie", function()
+	local ns = open({ "Everlook", "Booty Bay" }, { ui = {}, quests = { ["Booty Bay"] = { name = "In Demand", questLevel = 60, zoneOrSort = 0 } } })
+	T.eq((ns.HeadPlace("Everlook") or {}).ui, 1452, "Winterspring's")
+	T.eq((ns.HeadPlace("Booty Bay") or {}).ui, 1434, "Stranglethorn's")
+	T.ok(#parts(heading(ns, "Everlook")) > 0 and not heading(ns, "Everlook").simple, "drawn")
+	ns.Questie.Ready = function()
+		return false
+	end
+	ns.Questie.AreaNamed, ns.Questie.IsDungeon = ns.Questie.Ready, ns.Questie.Ready
+	T.eq((ns.HeadPlace("Booty Bay") or {}).ui, 1434, "kept with none")
+	for area, ui in pairs(ns.TOWNS) do
+		T.ok(not ns.Layout.headPlace.at[area] and ns.Layout.headMap.at[ui], area .. ": no dungeon, its map's slice picked")
+	end
+end)
+-- a town's zone from Questie alone
+T.catches('areaIn(ns.TOWNS, zone)', 'nil')
 
 -- The user's pick "3", 23 Dec 2026: "with a slight bit more pop, just to help differentiate itself".
 T.test("its two thin lines are in its kind's colour, a zone's in the list's gold; its colour less shaded under the count", function()

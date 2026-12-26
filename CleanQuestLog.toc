@@ -65,6 +65,7 @@ Data\QuestieIndex.lua
 Data\QuestieChains.lua
 Data\QuestieRewards.lua
 Data\QuestiePlaces.lua
+Data\Towns.lua
 Data\ExampleChain.lua
 Data\ChainRules.lua
 Data\ChainRoad.lua

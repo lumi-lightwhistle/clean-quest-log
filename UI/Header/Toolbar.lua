@@ -111,10 +111,9 @@ local function buildTabs(ctl)
 		ns.SetFilter("ready")
 	end, function(self)
 		local M = ns.M
-		ns.Tip(self, "Ready to turn in", {
-			{ key = "Quests", value = tostring(M and M.readyN or 0) },
-			{ key = "Experience", value = "+" .. ns.Logic.Fmt(M and M.readyXP or 0) .. " XP" },
-		})
+		local xp = M and M.readyXP or 0 -- none told: at the highest level without Questie
+		ns.Tip(self, "Ready to turn in", { { key = "Quests", value = tostring(M and M.readyN or 0) },
+			xp > 0 and { key = "Experience", value = "+" .. ns.Logic.Fmt(xp) .. " XP" } or nil })
 	end)
 	F.ready:SetPoint("RIGHT", F.hereSwitch, "LEFT", -U(L.listHead.foldGap), 0)
 	F.all:SetPoint("RIGHT", F.ready, "LEFT", 0, 0)

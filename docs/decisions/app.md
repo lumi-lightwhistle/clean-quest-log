@@ -123,11 +123,23 @@ suite mapchoice.
   Objectives off; Blizzard only = the reverse; Both = both on.
 - Every other character applies the newest pick to its own Quest Objectives once, at its next login. A character whose
   player changed Quest Objectives is never written again (Settings > Map says so); a pick made on it
-  applies there. A character without Questie waits until it has it.
+  applies there. A character without Questie waits until it has it (below, "Without Questie").
 - Players saved before the question (schema 1, the user too): never asked, nothing changes; Choose again is there.
 - CQL writes `questPOI` (the user overrode the "point at the map's filter" recommendation): only out of combat, only
   with the world map shut (shown, its quest providers hear `CVAR_UPDATE` in our call: pins tainted, quirks/map.md), once
   per pick per character. Docked: shut, written, redocked at once (`D.Cycle`, 17 Dec); else 0.5 s checks.
+
+## Without Questie (26 Dec 2026)
+The user: "do a run with questy turned off to ensure that we can support that scenario in its entirety". Every part looked at in game, Questie,
+QuestieDB and QuestieTrace off: no error. What was missing, built the same day:
+- **The map's icons**: after "Questie only", Questie turned off left the map with none. The game's come back at the next login (`MC.ApplyChar`), and
+  the pick is applied again once Questie is there; the player's own change is never touched.
+- **The map turns to an opened quest's zone**, by its heading (`ns.PlaceReady`, `ns.MapContext`), and "Show on map" works. A dungeon's quest: it stays.
+- **No "Auto-open chains"** on the page: there are no chains. No "+0 XP" in Ready's tooltip.
+- **Blizzard's ping** (the user: "I'd rather just inactuate blizzards"): a click in its log or tracker turns the map to the quest's zone and pulses
+  the quest's pin there twice, no pin: nothing. An add-on can't set it off safely (`docs/agents/quirks/map.md`). Our ring, "One look for every ping",
+  already lands on that same pin without Questie, once; nothing new built.
+- Only Questie knows: chains and their rewards, who a quest goes to, its places, a reputation reward. Settings say so.
 
 ## No toast: chat (23 Dec 2026)
 - The user: "I don't think we need to do our toast. We can just output it to the chat log". `ns.Print`

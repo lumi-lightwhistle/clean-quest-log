@@ -747,6 +747,19 @@ T.test("right-click on a zone header: this zone, then Collapse all / Expand all 
 	end
 end)
 
+T.test("no Questie: Show on map where the quest's heading is a zone; no chain offered", function()
+	local log = fakeMenu()
+	local ns = open(6184)
+	local q = ns.M.quests[2]
+	ns.HeadPlace = function()
+		return { ui = 1422 }
+	end
+	WOW.RunScript(rowFor(ns, q.id), "OnClick", "RightButton")
+	T.ok(shape(log):find("| Show on map | -- | Collapse this zone", 1, true), shape(log))
+end)
+-- Show on map off without Questie
+T.catches("pane or ns.PlaceReady() and (ns.HeadPlace(q.zone) or {}).ui ~= nil", "pane")
+
 T.test("Show on map selects the quest; Show quest chain also opens its chain", function()
 	local log = fakeMenu()
 	T.MockLog()

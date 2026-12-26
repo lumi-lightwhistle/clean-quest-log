@@ -29,52 +29,54 @@ local function zoneMaps()
 	return byName
 end
 
--- Every listed dungeon's and raid's area by its name, likewise.
-local areas
-local function placeAreas()
-	if areas then
-		return areas
-	end
-	areas = {}
-	for area in pairs(L.headPlace.at) do
-		local ok, name = pcall(C_Map.GetAreaInfo, area)
-		if ok and type(name) == "string" then
-			areas[name] = area
+-- The area of that name among a list's (by area: the dungeons and raids, the towns), or nil; the list's names asked for once.
+local names = {}
+local function areaIn(list, zone)
+	local areas = names[list]
+	if not areas then
+		areas = {}
+		for area in pairs(list) do
+			local ok, name = pcall(C_Map.GetAreaInfo, area)
+			if ok and type(name) == "string" then
+				areas[name] = area
+			end
 		end
+		names[list] = areas
 	end
-	return areas
+	return areas[zone]
 end
 
 ----------------------------------------
 -- A heading's picture
 ----------------------------------------
--- The area a heading's quests are filed under (Questie), or nil; and whether Questie knows any of them: known and under no area, the
--- heading is a class's or a profession's.
+-- The area a heading's quests are filed under (Questie), or nil.
 local function filed(zone)
-	local known = false
 	for _, q in ipairs(ns.M and ns.M.byZone[zone] or {}) do
 		local area = ns.QuestZone(q)
 		if area then
-			return area, true
+			return area
 		end
-		known = known or ns.Questie.Quest(q.id) ~= nil
 	end
-	return nil, known
+	return nil
 end
 
 -- What `zone`'s heading shows, or nil: a dungeon or raid { k = 1 a dungeon, 2 a raid, pic = its row of L.headPlace.at };
--- a map { ui, at = where its slice was picked to start (L.headMap.at), or nil }: the zone of that name, else the one its
--- quests' own zone shows on, else the one the town of that name is in.
+-- a map { ui, at = where its slice was picked to start (L.headMap.at), or nil }: the zone of that name, else the one the
+-- town of that name is in (Data/Towns.lua: no Questie needed), else what Questie says of its quests, or of its name.
 local places, none = {}, {}
 function ns.HeadPlace(zone)
 	local p = places[zone]
 	local ready = p == nil and ns.Questie.Ready()
 	if p == nil and (ready or none[zone] ~= ns.M) then
 		local ui, P = zoneMaps()[zone], L.headPlace
-		local area, known = placeAreas()[zone], true
+		local area = areaIn(P.at, zone)
 		if not (area or ui) then
-			area, known = filed(zone)
-			area = area or not known and ns.Questie.AreaNamed(zone) or nil
+			local town = areaIn(ns.TOWNS, zone)
+			if town then
+				ui = ns.TOWNS[town]
+			else
+				area = filed(zone) or ns.Questie.AreaNamed(zone)
+			end
 		end
 		local pic = area and (P.at[area] or ns.Questie.IsDungeon(area) and P.plain)
 		if pic and not pic.none then

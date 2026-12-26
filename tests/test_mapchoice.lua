@@ -403,7 +403,7 @@ T.test("a character whose player changed Quest Objectives: never written; Settin
 		T.eq(lit(r), "Questie")
 	end)
 -- a character whose player set Quest Objectives is written again
-T.catches("cdb.poiOwn or cdb.poiN", "cdb.poiN")
+T.catches("cdb.poiOwn or cdb.poiN ==", "cdb.poiN ==")
 
 T.test("Both: Questie's icons and Quest Objectives on", function()
 	local ns = load({ mapChoice = "questie", mapChoiceN = 1 }, { selected = 6184, poiN = 1, poiSet = "0" },
@@ -421,12 +421,29 @@ T.test("a character without Questie: the account's pick waits (not applied, not 
 		local db = { mapChoice = "questie", mapChoiceN = 1 }
 		local ns = load(db, { selected = 6184 }, { poi = "1", noQuestie = true })
 		T.eq(#writes, 0, "Questie only without Questie would leave no quest icons at all")
-		T.eq(ns.cdb.poiN, nil, "not counted as applied")
+		T.eq(tostring(ns.cdb.poiN) .. tostring(ns.cdb.poiSet), "nilnil", "not counted as applied, nothing of ours on it")
 		ns = load(db, ns.cdb, { poi = "1" })
 		T.same(writes, { "questPOI=0" }, "Questie loaded: applied")
 	end)
--- the account's pick applied on a character without Questie
-T.catches("or not ns.Questie.Loaded() ", "")
+-- one without Questie counted as applied, or written each login
+T.catches("(not gone and ns.MapChoiceN() or nil)", "ns.MapChoiceN()")
+
+-- Seen in game with Questie turned off, 26 Dec 2026: a map with no quest icons at all, and Settings > Map greyed.
+T.test("Questie turned off after \"Questie only\": the game's icons come back, once; Questie back: the pick again", function()
+	local db = { mapChoice = "questie", mapChoiceN = 2 }
+	local ns = load(db, { selected = 6184, poiN = 2, poiSet = "0" }, { poi = "0", noQuestie = true })
+	T.same(writes, { "questPOI=1" }, "the game's own back on")
+	local cdb = ns.cdb
+	load(db, cdb, { poi = "1", noQuestie = true })
+	T.eq(#writes, 0, "once")
+	ns = load(db, cdb, { poi = "1" })
+	T.same(writes, { "questPOI=0" }, "Questie back: Questie only, as picked")
+	T.eq(ns.cdb.poiN .. " " .. tostring(ns.cdb.poiOwn), "2 nil", "not taken for the player's own change")
+	load(db, { selected = 6184, poiN = 2, poiSet = "0", poiOwn = true }, { poi = "0", noQuestie = true })
+	T.eq(#writes, 0, "the player's own: never written")
+end)
+-- the map left with no quest icons
+T.catches('gone and "1" or MC.POI[c]', "MC.POI[c]")
 
 T.test("login: the character's CVars read once both PLAYER_LOGIN and VARIABLES_LOADED have come, in either order",
 	function()
