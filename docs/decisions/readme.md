@@ -14,8 +14,8 @@ different sections ... that highlight the main features of this add-on, what it 
   beside a close-up of it. Seven headings on the page, at most two sentences under one.
 - **The map film opens the page** (the user, 26 Dec 2026: "at the very top, to be like the hero"). The old opening film went: it "shares a lot of
   similarities" with the map's, and the chain it dug into is "already shown by the section where it says the whole quest chain".
-- **No before and after** (the user, the same day: "I don't really want that"). `hero.webp` and the two wipes stay in `docs/readme/` until the new
-  text is on CurseForge, whose page may show them.
+- **No before and after** (the user, the same day: "I don't really want that"). The old opening film and the two wipes went the
+  same day, once the new text was on CurseForge.
 - **Films start on the defaults** (the user, 26 Dec: "defaulted with the pin on ... That's only if they click it and turns it on"): the pin is off in
   all of them, and the list's film clicks it. It opens with the sort panel and drags Dungeons to the top, "so as we can see that and how dungeons look".
 - **The window never moves in its card.**
