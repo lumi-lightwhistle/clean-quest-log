@@ -3,13 +3,10 @@ The decision: docs/decisions/readme.md.
 
 One dark card for all of them: a gold headline and one sentence, over the window or beside a close-up of it, and a short bar for each step, which
 fills as the step plays: how long until the next one (the user, 25 Dec 2026).
-The window never moves in its card: every film cuts its recording at one place. In the two wipes Blizzard's window is laid
-on ours by its frame: the top, left, right and bottom borders fall on the same lines (under 1% of stretch), so only
-what is inside them changes.
+The window never moves in its card: every film cuts its recording at one place.
 
-Usage: python tools/films.py wipe-list wipe-page              from the four stills in tools/readme-src
-       python tools/films.py <recordings dir> [name ...]     all of them, or: hero list map chain xp themes
-The recordings (300 MB; not kept) are walks.mkv, walks2.mkv and all.mkv, 30 a second; FILMS has the place and the moments each
+Usage: python tools/films.py <recordings dir> [name ...]     all of them, or: list map chain xp themes
+The recordings (300 MB; not kept) are walks.mkv, walks3.mkv and all.mkv, 30 a second; FILMS has the place and the moments each
 film takes from them. The font is read from the mock's assets/friz.js.
 """
 import base64
@@ -21,11 +18,10 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "readme"
-SRC = ROOT / "tools" / "readme-src"
 FRIZ = ROOT.parent / "Clean Quest Log - Mockup" / "assets" / "friz.js"
 
 BG, GOLD, TEXT, EDGE, DIM = (14, 12, 9), (255, 209, 0), (232, 224, 208), (92, 74, 40), (84, 78, 66)
@@ -38,32 +34,25 @@ WHOLE = (14, 56, 1900, 998)  # the window in a recording: x, y, width, height
 # steps: the headline and its sentence. at: when each one comes in. still: one picture of that moment, no film.
 THEMES = ("Game classic", "Quiet gold", "Midnight", "Slate", "Pine", "Wine", "Dusk", "Ember", "Iron", "Copper")
 FILMS = {
-    "hero": dict(rec="walks2", box=WHOLE, clip=(3.0, 16.5), steps=[
-        ("Your quests, beside the map", "Click one to open it."),
-        ("Its page opens in place", "Click the bar at the top to open its chain."),
-        ("The whole quest chain", "Done, yours and still to come. Click any step."),
-        ("Look ahead", "The step's own page, and who gives it on the map."),
-        ("Right-click to go back", "Anywhere on the page: once to your own step, again to the list."),
-    ], at=[0, 5.17, 7.43, 9.90, 11.77]),
-    "list": dict(rec="walks2", box=(1298, 56, 862, 998), side=560, clip=(17.6, 31.6), steps=[
-        ("Your zone comes first", "The zone you are in moves to the top as you travel."),
+    "list": dict(rec="walks3", box=(1298, 56, 862, 998), side=560, clip=(2.0, 19.8), steps=[
+        ("Sort it your way", "Zones, dungeons, raids, battlegrounds: drag the ones you want first to the top."),
+        ("Pin your own zone", "Click the pin, and the zone you are in moves to the top as you travel."),
         ("Ready to hand in", "One click shows only the quests you have finished."),
-        ("Sort it your way", "Drag the groups into your order. Easiest or hardest quests first."),
         ("Who is on it with you", "How many of your party share a quest. Point at the number for their names."),
-    ], at=[0, 20.70, 23.97, 27.77]),
-    "map": dict(rec="walks2", box=WHOLE, clip=(35.5, 44.8), steps=[
+    ], at=[0, 10.27, 12.97, 16.17]),
+    "map": dict(rec="walks3", box=WHOLE, clip=(22.6, 32.4), steps=[
         ("A map full of icons?", "Click the quest you are doing."),
         ("Its places stay bright", "Your other quests fade."),
         ("Point at a goal", "Only the places for that goal stay lit."),
         ("Right-click to go back", "Anywhere on the page, straight to your list."),
-    ], at=[0, 37.90, 39.70, 42.40]),
-    "chain": dict(rec="walks2", box=(872, 56, 1036, 998), side=424, clip=(48.9, 63.3), steps=[
+    ], at=[0, 25.30, 27.10, 29.83]),
+    "chain": dict(rec="walks3", box=(872, 56, 1036, 998), side=424, clip=(36.1, 51.0), steps=[
         ("See where a chain leads", "Finished steps are green, yours is yellow, the ones to come are off-white."),
         ("Finished steps fold away", "Click the line to see them again."),
         ("Where is your party?", "See who is on your step, and who is further along."),
         ("Is it worth finishing?", "Every reward still to come, and the total for the whole chain."),
         ("Right-click to go back", "Anywhere on the page. The chain closes with it."),
-    ], at=[0, 52.63, 55.87, 58.13, 60.80]),
+    ], at=[0, 40.03, 43.37, 45.67, 48.33]),
     "themes": dict(rec="walks", box=WHOLE, clip=(66.8, 78.15), steps=[
         ("Make it yours: " + name, "One of ten themes. Or pick your own colours.") for name in THEMES
     ], at=[0, 68.23, 69.37, 70.47, 71.53, 72.67, 73.77, 74.87, 75.97, 77.07]),
@@ -71,13 +60,6 @@ FILMS = {
         ("XP waiting to be handed in", "Dark blue is what you have earned. Light blue is waiting in finished quests."),
     ]),
 }
-WIPES = {
-    "wipe-list": ("list", ("Blizzard's quest log", "Forty quests, with their goals listed under each."),
-                  ("Clean Quest Log", "The same forty quests, one line each, and a map behind every zone.")),
-    "wipe-page": ("page", ("Blizzard's quest log", "One quest, opened from the list."),
-                  ("Clean Quest Log", "The same quest, with its whole chain beside it.")),
-}
-HOLD_B, HOLD_C, SWEEP = 2000, 3000, 40  # ms on Blizzard's, ms on ours, frames a sweep
 
 
 # ----- The card ----------------------------------------------------------------------------------------------------
@@ -171,10 +153,6 @@ class Card:
         return out
 
 
-def ease(t):
-    return 4 * t ** 3 if t < 0.5 else 1 - (-2 * t + 2) ** 3 / 2
-
-
 def save(name, frames, ms, quality):
     path = OUT / (name + ".webp")
     if len(frames) == 1:
@@ -227,61 +205,11 @@ def film(name, rec, quality=86):
     return save(name, [card.cut(im) for im in frames], ms, quality)
 
 
-# ----- Before and after --------------------------------------------------------------------------------------------
-def borders(im):
-    """Where a window's frame is, on its plain dark sheet: left, top, right, bottom (the round book left out)."""
-    d = ImageChops.difference(im, Image.new("RGB", im.size, BG)).convert("L").point(lambda v: 255 if v > 24 else 0)
-    l, _, r, b = d.getbbox()
-    mid = (l + 400, 0, r - 200, im.height)
-    top = d.crop(mid).getbbox()[1]
-    left = d.crop((0, top + 300, im.width, b - 100)).getbbox()[0]
-    return left, top, r, b
-
-
-def wipe(name, quality=88):
-    kind, before, after = WIPES[name]
-    ours, blz = [ImageOps.expand(Image.open(SRC / ("%s_%s.webp" % (s, kind))).convert("RGB"), 40, BG)
-                 for s in ("ours", "blz")]
-    (l, t, r, b), (L, T, R, B) = borders(ours), borders(blz)
-    x, y, w, h = l - 18, t - 17, r - l + 28, b - t + 27  # ours, with room for the round book
-    sx, sy = (R - L) / (r - l), (B - T) / (b - t)
-    card = Card((w, h), [before, after])
-    size = (card.w, card.h)
-    a = blz.resize(size, Image.LANCZOS, (L - 18 * sx, T - 17 * sy, L + (w - 18) * sx, T + (h - 17) * sy))
-    c = ours.resize(size, Image.LANCZOS, (x, y, x + w, y + h))
-    still_b, still_c = [1.0] * (HOLD_B // 120), [0.0] * (HOLD_C // 120)  # the holds: only the bar moves
-    down = [1 - ease(i / SWEEP) for i in range(1, SWEEP)]
-    shares = still_b + down + still_c + down[::-1]
-    ms = [120] * len(still_b) + [40] * len(down) + [120] * len(still_c) + [40] * len(down)
-    half = 40 * len(down) / 2  # a step runs from the middle of one sweep to the middle of the next
-    long_b, long_c = sum(ms[:len(still_b)]) + 2 * half, sum(ms[len(still_b) + len(down):-len(down)]) + 2 * half
-    frames, t = [], half
-    for p, wait in zip(shares, ms):
-        im, at = c.copy(), round(card.w * p)
-        im.paste(a.crop((0, 0, at, card.h)), (0, 0))
-        if 0 < p < 1:
-            d = ImageDraw.Draw(im)
-            d.rectangle((at - 2, 0, at + 2, card.h), fill=(0, 0, 0))
-            d.rectangle((at - 1, 0, at + 1, card.h), fill=(217, 173, 74))
-        k = min(max((1 - p) * 3 - 1, 0), 1)  # the words change as the line crosses the middle
-        now = t % (long_b + long_c)
-        step, part = (0, now / long_b) if now < long_b else (1, (now - long_b) / long_c)
-        frames.append(card.cut(card.draw(im, Image.blend(card.words[0], card.words[1], k), step, part)))
-        t += wait
-    return save(name, frames, ms, quality) + "; stretch %.2f%% x %.2f%%" % ((1 / sx - 1) * 100, (1 / sy - 1) * 100)
-
-
-def make(job):
-    name, rec = job
-    return wipe(name) if name in WIPES else film(name, rec)
-
-
 if __name__ == "__main__":
     args = sys.argv[1:]
-    rec = Path(args.pop(0)) if args and Path(args[0]).is_dir() else None
-    names = args or (list(FILMS) + list(WIPES) if rec else [])
-    if not names or any(n not in WIPES and not (rec and n in FILMS) for n in names):
+    names = args[1:] or list(FILMS)
+    if not args or not Path(args[0]).is_dir() or any(n not in FILMS for n in names):
         sys.exit(__doc__)
     with ProcessPoolExecutor(8) as pool:
-        for line in pool.map(make, [(n, rec) for n in names]):
+        for line in pool.map(film, names, [Path(args[0])] * len(names)):
             print(line, flush=True)

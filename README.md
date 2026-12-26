@@ -8,16 +8,11 @@
 
 For WoW Forever. Works best with Questie.
 
-![Clean Quest Log, one step at a time: your quests beside the map; a click opens a quest's page; a click on the bar above it opens the whole quest chain; a click on a later step opens its page and moves the map there; a right-click goes back to your step, then to the list.](docs/readme/hero.webp)
+![A map full of quest icons: click a quest and the icons of the others fade; point at a goal and the map darkens around its places; a right-click goes back to the list.](docs/readme/map.webp)
+
+The icons are Questie's. This shows you which ones matter now.
 
 </div>
-
-## Before and after
-Blizzard's quest log, then this one: the same window, in the same place.
-
-![Before and after, the quest list: Blizzard's quest log with goals listed under each quest, then Clean Quest Log in the same place, one line for each quest and a map behind each zone's name.](docs/readme/wipe-list.webp)
-
-![Before and after, one quest opened: Blizzard's page for Fire Plume Forged, then Clean Quest Log's in the same place, with every step of its quest chain beside it.](docs/readme/wipe-page.webp)
 
 ## The whole quest chain
 Every step, before and after yours, beside the quest. Click one to read it and see it on the map. Needs Questie.
@@ -30,12 +25,7 @@ The chain opens with its quest. Untick **Auto-open chains** to open it with a cl
 
 ## Your quests, in your order
 
-![The quest list: your zone moves to the top as you travel; one click shows only finished quests; sort zones, dungeons, raids and battlegrounds in your order; see who in your party is on a quest.](docs/readme/list.webp)
-
-## Find it on the map
-The icons are Questie's. This shows you which ones matter now.
-
-![A map full of quest icons: click a quest and the icons of the others fade; point at a goal and the map darkens around its places; a right-click goes back to the list.](docs/readme/map.webp)
+![The quest list: Dungeons dragged to the top of the sort panel, then the pin clicked so your own zone comes first; one click shows only finished quests; see who in your party is on a quest.](docs/readme/list.webp)
 
 ## Know what your finished quests are worth
 

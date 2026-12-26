@@ -8,25 +8,26 @@ like whenever it switches over it. Making sure that there's no layout shift at a
 different sections ... that highlight the main features of this add-on, what it can do and what it shows." The page of 17 Dec: the archive.
 - **Two copies, the same words**: `README.md` and `docs/curseforge-description.html`, which is pasted into CurseForge's description (source view). Its
   films come from the repo's `main` on GitHub, so push first.
-- **The order**: the hero; Before and after (the list, then one quest opened); the quest chain; the list; the map; the XP bar; the themes; then text: Works
+- **The order**: the map film as the opening; the quest chain; the list; the XP bar; the themes; then text: Works
   with (Questie, Clean Quest Tracker only: no Spoken, no Kerzo), Install and get started, Found a problem? (CurseForge comments).
 - **Films carry the words**, as Clean Quest Tracker's do: a dark card, a gold headline, one sentence, a bar for each step; over the whole window, or
   beside a close-up of it. Seven headings on the page, at most two sentences under one.
-- **No layout shift**: Blizzard's window is laid on ours by its frame, so the top, left, right and bottom borders fall on the same lines (0.75% wider, 0.52%
-  taller); only what is inside changes. In the films the window never moves in its card.
-- **Quicker, after the first look** (the user, the same day: "some of your steps take quite a long time to kind of get to the bloody point"): 9 to 14
-  seconds each, about half; the pointer starts on the window and goes straight from one thing to the next. "I don't think we should start with auto open
+- **The map film opens the page** (the user, 26 Dec 2026: "at the very top, to be like the hero"). The old opening film went: it "shares a lot of
+  similarities" with the map's, and the chain it dug into is "already shown by the section where it says the whole quest chain".
+- **No before and after** (the user, the same day: "I don't really want that"). `hero.webp` and the two wipes stay in `docs/readme/` until the new
+  text is on CurseForge, whose page may show them.
+- **Films start on the defaults** (the user, 26 Dec: "defaulted with the pin on ... That's only if they click it and turns it on"): the pin is off in
+  all of them, and the list's film clicks it. It opens with the sort panel and drags Dungeons to the top, "so as we can see that and how dungeons look".
+- **The window never moves in its card.**
+- **Quicker, after the first look** (the user, 25 Dec: "some of your steps take quite a long time to kind of get to the bloody point"): 9 to 14
+  seconds each (the list, since the drag, 18); the pointer starts on the window and goes straight from one thing to the next. "I don't think we should start with auto open
   chains enabled": every film opens the chain by its bar. "how far along it is on completing its step": each step's bar fills until the next one.
-- **The chain and the right-click are "a main selling feature"**: the chain's section comes first, with the right-click in bold; the hero, chain and map
+- **The chain and the right-click are "a main selling feature"**: the chain's section has the right-click in bold; the chain and map
   films end on it, with a label at the pointer (drawn for the film; not in the add-on).
 - **The XP bar is one picture** with its tooltip ("I don't even think that needs to be even a movie").
 - **Still the rule**: "show what CQL does differently or adds, never re-teach Blizzard's default behaviour".
-- **Honest pictures**: Blizzard's side is the game with Clean Quest Log and Spoken off for one /reload, every heading opened, Questie on as in ours. Two
-  marks of ForeverQuestTint (an infinity sign after a name) were taken off that still. Blizzard's page really shows Tanaris for Fire Plume Forged
-  (`QuestMapFrame_ShowQuestDetails` goes to the quest's zone); ours goes to the goal. Stand-ins in ours: the party (Brannel, Tilly and a third), level 58 with
-  its XP, and where the player is.
-- Made by `python tools/films.py` (it says how): the wipes from the four stills in `tools/readme-src/`; the films from recordings of the game, which are
-  not kept. WebP, 1536 wide, each under 4.5 MB.
+- **Honest pictures**: stand-ins: the party (Brannel, Tilly and a third), level 58 with its XP, and where the player is.
+- Made by `python tools/films.py` (it says how) from recordings of the game, which are not kept. WebP, 1536 wide, each under 4.5 MB.
 - CurseForge's editor and an animated WebP: untried for this page; Clean Quest Tracker's page is made the same way. If one doesn't play there, tell the
   user; don't switch quietly.
 
