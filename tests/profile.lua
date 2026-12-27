@@ -294,6 +294,13 @@ local function item(id, name)
 	WOW.items[id] = { name = name, cached = true, icon = 134400, quality = 3 }
 end
 
+-- What the warm-up shows a tooltip on ahead (App/Ahead.lua).
+local function starters()
+	for _, id in ipairs({ 36, 2092, 35, 2361 }) do
+		item(id, "Starter weapon")
+	end
+end
+
 local TRAY = { extra = { [6182] = { reputationReward = { { 72, 50 } } }, [6187] = { reputationReward = { { 72, 25 },
 	{ 47, 100 } } } }, items = { [5001] = { questRewards = { 6187 } }, [5002] = { questRewards = { 6187 } } } }
 
@@ -357,6 +364,7 @@ function P.session()
 	end
 	T.FakeQuestie(TRAY)
 	item(5001, "Shadowmore's Ring")
+	starters()
 	WOW.mapInfo = { [28] = { name = "Western Plaguelands" }, [16] = { name = "Azshara" } }
 
 	local ns
@@ -366,7 +374,7 @@ function P.session()
 	P.ns = ns
 	local F = ns.F
 	P.measure("Warm-up after login (pre-draws the closed window)", function()
-		WOW.Advance(1.05)
+		WOW.Advance(1.8) -- to its end
 	end, { group = "boot", settle = false })
 	P.measure("Idle 1 s, window closed", function()
 		WOW.Advance(1)
@@ -611,6 +619,7 @@ function P.mapSession()
 	T.MockLog()
 	T.FakeQuestie(TRAY)
 	item(5001, "Shadowmore's Ring")
+	starters()
 	WOW.mapInfo = { [28] = { name = "Western Plaguelands" }, [16] = { name = "Azshara" } }
 	local w = T.FakeMap()
 	if INSTALL then -- the stand-in replaces a function wrapped at load
@@ -636,7 +645,7 @@ function P.mapSession()
 	end, { group = "boot" })
 	P.ns = ns
 	P.measure("Map: warm-up after login", function()
-		WOW.Advance(1.05)
+		WOW.Advance(1.8) -- to its end
 	end, { group = "boot", settle = false })
 	P.measure("Map: open the window (the map docks: 2 deliveries)", opens, { group = "map" })
 	P.measure("Map: idle 1 s, map docked", function()

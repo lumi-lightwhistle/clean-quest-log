@@ -48,6 +48,8 @@ M5's Codex round 2 findings 4 and 5, which "(above)" refers to (BUILD-NOTES, "M5
   login, when Questie is ready (or after 60 s without it), a part a frame, then keeps its pictures and the zone's map art in use.
   Compared in the game 25 Dec, the best kept: none, the first open 31 ms and pictures late for 4 to 13 frames; without the pictures 15 ms and still
   late; with them 16 ms and all there in the first frame.
+- The first hover on a reward stuttered (the user, 27 Dec 2026: "smooth, and imperceivable"): last of all it shows the game's tooltip, for no one
+  to see, on what you wear and four starter weapons, so that other add-ons are ready before it (`docs/agents/quirks/quests.md`).
 
 ## Quest requests from trackers open this window (13 Dec 2026; the user, via the top session)
 (Widened and partly replaced on 15 Dec 2026: "All roads lead here", next section.)

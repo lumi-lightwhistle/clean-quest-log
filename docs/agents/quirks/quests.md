@@ -22,7 +22,14 @@ topics are beside this file.
   listed. The page reads afresh at each opening, adding what QuestieDB has.
 - Item names come late, even after `Item:ContinueOnItemLoad`: there by `GET_ITEM_INFO_RECEIVED` (22 Dec; `Core/Items.lua`).
 - GameTooltip: after `SetItemByID` on an item the client doesn't have, the tooltip stays empty and ignores a following
-  `SetText` (`ClearLines` doesn't help) until `SetOwner` is called again (15 Dec).
+  `SetText` (`ClearLines` doesn't help) until `SetOwner` is called again (15 Dec). Not seen 27 Dec: six items the
+  client didn't have each said "Retrieving item information" at once and the game filled them in itself, one in 29 ms.
+- **A first hover's freeze isn't the item loading** (timed in game, 27 Dec): the game's own part of an item tooltip is under 1 ms, and items asked
+  for once were all still there 81 s on, untouched. It was ForeverLevelingBiS ranking all gear inside the first item tooltip after a /reload
+  (121 ms for the hover), and again for each way to hold weapons (109 ms), the comparison tooltips' too. `App/Ahead.lua` has it done after
+  login: 17 ms each then. It ranks again after your gear changes: the next hover is slow once more. Every hover: 7 to 12 ms, nearly all of it
+  other add-ons' lines, on the item and on the comparison tooltips. With ForeverLevelingBiS off: the first
+  hover 21 ms without the login step (ForeverDungeonJournal gets ready in it), 9 with; the step itself 4 to 7 ms a tooltip, about 30 in all.
 - **No global `GetCoinTextureString`.** Use `C_CurrencyInfo.GetCoinTextureString` (present), or `GetMoneyString`.
   `ns.MoneyText` in UI/Page/PageRewards.lua does this.
 

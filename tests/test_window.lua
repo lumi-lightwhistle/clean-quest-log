@@ -464,6 +464,74 @@ end)
 -- the preloading goes on drawing under the open window
 T.catches("if at > 2 or not ns.frame:IsShown() then", "if true then")
 
+T.test("after login the game's tooltip is put on what you wear and a weapon of each kind, and shut in the same frame: other add-ons are ready before your first hover", function()
+	local shown, real, frame = {}, GameTooltip.SetItemByID, 0
+	GameTooltip.SetItemByID = function(tip, id)
+		shown[#shown + 1] = { id = id, frame = frame }
+		tip:Show()
+		return real(tip, id)
+	end
+	local ok, err = pcall(function()
+		local function login(fight)
+			T.MockLog()
+			shown, frame = {}, 0
+			for _, id in ipairs({ 700, 701, 36, 35, 2361 }) do
+				WOW.items[id] = { name = "Item " .. id, quality = 1, icon = 1, cached = true }
+			end
+			WOW.items[2092] = { name = "Worn Dagger", quality = 1, icon = 1 } -- comes late
+			WOW.worn, WOW.lockdown = { [5] = 700, [16] = 701 }, fight
+			return T.Load({ cdb = { selected = 6184 } })
+		end
+		local function run(n)
+			for _ = 1, n do
+				frame = frame + 1
+				WOW.Advance(0.05)
+				T.eq(GameTooltip:IsShown(), false, "never left up")
+			end
+		end
+		local ns = login()
+		run(60)
+		T.eq(#shown, 5, "each once: what you wear (no off hand), then the weapons loaded")
+		T.eq(shown[1].id, 700)
+		for i = 2, #shown do
+			T.ok(shown[i].frame > shown[i - 1].frame, "one a frame")
+		end
+		WOW.LoadItem(2092)
+		run(10)
+		T.eq(shown[6] and shown[6].id, 2092, "a late one once it has come")
+		run(200)
+		T.eq(#shown, 6, "and no more")
+		T.eq(#ns.errors, 0)
+
+		login(true)
+		run(100)
+		T.eq(#shown, 0, "not in a fight")
+		WOW.lockdown = false
+		GameTooltip:SetOwner(UIParent)
+		GameTooltip:Show()
+		for _ = 1, 20 do
+			WOW.Advance(0.05)
+		end
+		T.eq(#shown, 0, "nor over the tooltip you are reading")
+		T.ok(GameTooltip:IsShown(), "which stays")
+		GameTooltip:Hide()
+		run(30)
+		T.eq(#shown, 5, "then")
+	end)
+	GameTooltip.SetItemByID, WOW.worn, WOW.lockdown = real, nil, false
+	assert(ok, err)
+end)
+-- the first hover got the other add-ons ready
+T.catches("\ttipsAhead,\n}", "}")
+-- the tooltip left up in the corner
+T.catches("pcall(GameTooltip.SetItemByID, GameTooltip, id)\n\tGameTooltip:Hide()", "pcall(GameTooltip.SetItemByID, GameTooltip, id)")
+-- the tooltip you are reading taken away
+T.catches("if ns.InCombat() or GameTooltip:IsShown() then", "if ns.InCombat() then")
+-- in a fight, where another add-on's work can be stopped by the game
+T.catches("if ns.InCombat() or GameTooltip:IsShown() then", "if GameTooltip:IsShown() then")
+-- a late one never shown
+T.catches("\t\t\tdue[#due + 1] = id -- asked for", "\t\t\t-- asked for")
+
 T.test("the window's pictures and your zone's map are in use from login on, by clear frames always in sight", function()
 	T.MockLog()
 	for ui, file in pairs({ [1436] = "MAP:1436", [1433] = "MAP:1433" }) do
