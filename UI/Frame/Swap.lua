@@ -202,6 +202,9 @@ end
 -- Regions of the button, so they show and hide with it and take no clicks; "or" is the label's font and size (the same
 -- baseline as "Back"), the mouse on the button's centre line. No atlas: no hint (the tooltip still says it).
 local function buildHint(b)
+	if ns.Pad.On() then -- B's icon has its place (UI/Pad/PadStrip.lua)
+		return
+	end
 	local W = L.mm.swap.hint
 	local mouse = b:CreateTexture(nil, "ARTWORK")
 	if not ns.Atlas(mouse, "newplayertutorial-icon-mouse-rightbutton") then

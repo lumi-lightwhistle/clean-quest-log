@@ -47,6 +47,8 @@ ns.SETTINGS = {
 		return ns.KeptSetting("xpShow") and levelling()
 	end, needs = "You are at the highest level,\nso there is no XP to show",
 		label = "XP bar", note = "Shows how close you are to your next level, at the bottom of this window" },
+	-- Only with the game's controller interface on (UI/Pad/PadHand.lua).
+	padStock = { bool = false, redraw = "PadChanged" },
 	soundWindow = { bool = true, label = "Open and close", note = "When you open or close this window" },
 	soundFocus = { bool = true, redraw = "StopSwapMotion",
 		label = "Clicks", note = "When you press a button or turn a page" },

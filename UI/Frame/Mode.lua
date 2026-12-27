@@ -42,6 +42,7 @@ end
 
 local function buildMax(f)
 	local b = CreateFrame("Button", nil, f)
+	b.padSkip = true -- the game's map goes full screen by its own key
 	F.maxBtn = b
 	b:SetScript("OnEnter", function(self)
 		ns.Tip(self, "Maximise", { { key = "The world map, full screen", dim = true } })

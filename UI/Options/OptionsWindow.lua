@@ -30,6 +30,7 @@ end
 local function nameButton(i, y)
 	local N = O.nav
 	local b = K.Frame("Button", W.nav, 0, y, N.w, N.row)
+	b.padSkip = true -- LB and RB turn the pages
 	b.y, b.label = y, K.Text(b, O.font.nav, ns.OPTION_PAGES[i].name, N.x, N.row / 2, OC.page)
 	local light = K.Fill(b, OC.gold, 1)
 	light:SetAlpha(0)
@@ -114,6 +115,7 @@ local function buildFoot()
 		for f, a in pairs({ [usual] = 1 - 2 * asks.x, [ask] = 2 * asks.x - 1 }) do
 			f:SetShown(a > 0)
 			f:SetAlpha(ns.Clamp(a, 0, 1))
+			f.padOut = (asks.to == 1) == (f == usual)
 		end
 	end, 0.01, 1, foot)
 	function W.Ask(on)

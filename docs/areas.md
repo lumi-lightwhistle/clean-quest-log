@@ -62,6 +62,10 @@ live, details, gate, chain, check. In game: `/cql check <id>`; `lastError` nil. 
 (`Core/Motion.lua`); the log's blend (`UI/Frame/Blend.lua`). Kit `ns.Opt`. Suites options, optionsview, optionsdark, pagetheme,
 pagelist, kinds, examplechain, motion, hand, blend. Decisions: `settings.md`, `settings-feel.md`.
 
+**Controller** (`UI/Pad/`, `UI/List/ListPad.lua`, `UI/Options/OptionsPad.lua`): the log by controller: handed over and back (`PadHand`), what can be gone
+to (`PadStops`), the pointer (`PadPoint`, `PadSteps`, `PadRules`), the buttons (`PadKeys`), its menu and prompts. Table `ns.Pad`. Suites pad, redirect.
+In game: with the controller interface on: list, page, chain, map and back, a fight. Decisions: `gamepad.md`.
+
 **Colours** (`Core/Look*.lua`, `Core/Colors*.lua`, `Core/TextureRules.lua`, `Core/Paint.lua`, `Settings/Looks.lua`,
 `Settings/Textures.lua`, `UI/Frame/Surface*.lua`, `UI/Frame/BarArt.lua`): the looks, the textures, a part's own colours (`Core/OwnColors.lua`), a quest's (`Core/QuestKinds.lua`).
 Suites colours, textures, headplace, simple. Decisions: `colours.md`, `panel-texture.md`.
@@ -97,6 +101,7 @@ Decisions: `process.md`, `readme.md`.
 - Frame levels: `ns.ApplyLevels`; map draw order: `ns.Stack` (`Window.lua`).
 - A new quest field: `S.Build`, snapshot; an unchanged quest keeps its table; who draws: `ns.OnModel`. Esc: `App/Keys.lua`.
 - A new setting: its row (`Rows.lua`), on its page (`UI/Options/Page*.lua`) and in that page's `fields` (`PageWindow.lua`), rows.
+- A button, for the controller: found by itself (`PadStops.lua`); what a key does: `PadKeys.lua`; pad.
 - Else saved by another area: a setter in `Settings.lua`.
 - Owners: `ns.S` fields in `Core/State.lua`'s header; an `F` key in the file that builds it (the map's `F:`). Kits stay in
   their folder.

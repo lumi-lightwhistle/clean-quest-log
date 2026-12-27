@@ -864,14 +864,26 @@ T.test("in combat: a click opens the window with the map docked; the popup stays
 	WOW.LeaveCombat()
 end)
 
-T.test("with the gamepad UI on, requests stay the game's", function()
+T.test("with a controller: the log's too; the game's where the player keeps that, and in a fight, unless the log is open", function()
 	local ns, w = load()
 	GAME.gamepad = true
+	ns.KeepSettings({ padStock = true })
+	T.eq(ns.Redirect.CanTake(), false, "kept: the game's")
+	ns.KeepSettings({ padStock = false })
 	QuestMapFrame_OpenToQuestDetails(4866)
 	settle()
+	T.ok(w:IsShown() and ns.frame:IsShown(), "ours")
+	WOW.EnterCombat()
+	T.eq(ns.Redirect.CanTake(), true, "open: ours to read")
+	ns.Hide()
+	T.eq(ns.Redirect.CanTake(), false, "shut: the game's own")
+	WOW.LeaveCombat()
+	T.eq(ns.Redirect.CanTake(), true)
 	GAME.gamepad = false
-	T.ok(w:IsShown() and not ns.frame:IsShown())
 end)
+-- a controller always gets the game's log, or in a fight one of ours it can't be handed to
+T.catches("ns.PadWanted() and (ns.frame:IsShown()", "false and (ns.frame:IsShown()")
+T.catches("(ns.frame:IsShown() or not ns.Pad.Restricted())", "true")
 
 ----------------------------------------
 -- Installing

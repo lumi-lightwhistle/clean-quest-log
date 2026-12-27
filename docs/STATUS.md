@@ -4,7 +4,6 @@
 
 ## First release, 1.0.0 (`RELEASING.md`, step 5): sent out 25 Dec, the user's word
 - CurseForge project 1903041, MIT.
-- 26 Dec: `Towns.lua`, no Questie (`app.md`): in game, committed
 
 ## The rework (`docs/rework.md`): 1 to 4 (speed) in game, committed; 5 (size) in game and committed 25 Dec
 - Next: the user's fight test; "To see in the game"; 6.
@@ -23,10 +22,13 @@
   `49-chain-header`,`50-list-spacing`,`56-open-zone`,`64-card-button-chain`,`66-settings-simplify`,`67-faction-foot`,
   `69-chain-colours`,`70-zone-lines`
 
+## 83, the log by controller (`gamepad.md`): in 1.1.0, 27 Dec, closed
+- Never tried with a real controller (the user has none), nor in a fight. Next: what players report.
+
 ## 21 Dec: in game, committed
 - a27ba60 (`map-view.md`): not in game: Blizzard's pins. Hide the list (40, `frame.md`): not:
   the list on the left.
-- Search clears on close, a quest opened, Back (`header.md`): in game; not: combat, a map icon, row menu.
+- Search clears (`header.md`): not in game: combat, a map icon, row menu.
 
 ## Missing choose-one items (22 Dec; `quirks/quests.md`): in game; not yet: login
 
@@ -37,14 +39,14 @@
 - Polish (44): committed. Not in game: the log on the left, combat, a failed quest.
 - In game: 46 (`panel-texture.md`; 45's zipped there), 47, 50, 51, the defaults (`settings.md`), gaps (`list-left.md`), 57 (`page.md`),
   the bar's stone.
-- Closed in combat (`map-view.md`): in game, X and L in a fight. Not: `/cql`, "!", a locked map.
-- 49, 52 to 63, 65, 66 (with 48), 71 to 74, links (their files: `decisions.md`): in game, committed. Not: zone maps always (59);
+- Closed in combat (`map-view.md`): in game. Not: `/cql`, "!", a locked map.
+- 49, 52 to 63, 65, 66 (with 48), 71 to 74, links (their files: `decisions.md`): in game. Not: zone maps always (59);
   +8, flush, glide (56); 4 fixes of 74.
 - 64: the map card (`map-light.md`), the fold button (`header.md`), a bar for each zone (`chain-panel.md`): copied, unseen, committed.
-- 67 (`panel-texture.md`): nine list backgrounds: in game, committed.
+- 67 (`panel-texture.md`): nine list backgrounds: in game.
   Next: title pieces T1, T4, the quieter faction frame (BRIEF).
-- 69 (`colours.md`): finished steps green: in game, committed. No toast (`app.md`): 9d1dea0.
-- 70 (`carved-lines.md`): 1f in game, committed. C1a (stone): committed, unseen; needs a restart.
-- 75 (`settings-feel.md`): in game, committed; example chain (`settings.md`) too. Not: fight, ChainBlend.
-- 77 (`quest-gold.md`): in game, committed. Not: under 60, 2+ reputations.
-- User reviews Map mode.
+- 69 (`colours.md`): finished steps green: in game. No toast (`app.md`): 9d1dea0.
+- 70 (`carved-lines.md`): 1f in game. C1a (stone): committed, unseen; needs a restart.
+- 75 (`settings-feel.md`): in game; example chain (`settings.md`) too. Not: fight, ChainBlend.
+- 77 (`quest-gold.md`): in game. Not: under 60, 2+ reputations.
+- User: review Map mode

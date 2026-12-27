@@ -238,6 +238,9 @@ function K.Points(r, light)
 		lit:SetAlpha(A.row * math.max(r.hot.x, r.base or 0)) -- (base: open, Swatches.lua)
 	end, 0.01, 1, r)
 	r:EnableMouse(true)
+	function r.padSkip() -- a controller's pointer goes to what is on it (OptionsPad.lua)
+		return not r.only or r.only.tiles ~= nil
+	end
 	r:SetScript("OnEnter", r.Enter)
 	r:SetScript("OnLeave", r.Leave)
 	r:EnableMouseWheel(true)
@@ -272,7 +275,7 @@ function K.ReachOver(b, r, x, y, w, h, wide)
 end
 
 function K.Over(b)
-	return b:IsMouseOver(unpack(b.reach or {}))
+	return ns.PadOn(b, true) or b:IsMouseOver(unpack(b.reach or {}))
 end
 
 -- A control that needs something first (spec.gate says no): a cover on it takes its clicks and makes it faint with the panel's own ground (a faint
@@ -288,6 +291,7 @@ local function gate(r, spec)
 		cover:SetHitRectInsets(R1[3], -R1[4], -R1[1], R1[2])
 	end
 	K.PassHover(row, cover)
+	cover.padSkip = true
 	r.cover = cover
 	local veil = cover:CreateTexture(nil, "ARTWORK")
 	veil:SetAllPoints(r)

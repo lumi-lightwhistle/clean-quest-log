@@ -101,7 +101,7 @@ end
 ----------------------------------------
 -- What a row's `redraw` may name besides parts of the window, in the order they are done: those that lay the window out first. Each looks
 -- itself after a window that is hidden, or not made yet.
-local DRAWS = { "ApplyScale", "ApplyHeads", "ApplyListSize", "ApplyMode", "AutoChainChanged", "RenderChooseBox", "RenderHeadMaps",
+local DRAWS = { "ApplyScale", "ApplyHeads", "ApplyListSize", "ApplyMode", "AutoChainChanged", "PadChanged", "RenderChooseBox", "RenderHeadMaps",
 	"RenderListArt", "RenderMarks", "RenderOpenZones", "StopSwapMotion" }
 
 -- Each draw the fields in `changed` need, once.

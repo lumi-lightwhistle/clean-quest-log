@@ -96,7 +96,7 @@ Superseded parts: `docs/history/decisions-archive.md`, Non-goals (v1) (the Edit 
 - No completed-predecessor fallback in the chain walk (Kerzo adds completed quests whose `nextQuestInChain` points
   at a quest with no pre-links; the approved mock was generated without it). If chains look short in game, adding
   it is a later change with its own tests, kept apart from the mock-parity suite.
-- No settings window (cog menu only); English text only; no gamepad.
+- No settings window (cog menu only); English text only; no gamepad (built 27 Dec: `gamepad.md`).
 - No Kerzo art or code; no commits, pushes or GitHub repo unless the user asks.
 
 ## Design rounds rejected or still open (12-15 Dec 2026; session notes)

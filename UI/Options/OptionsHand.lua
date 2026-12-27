@@ -229,6 +229,9 @@ function K.Takes(r, b, c, still)
 	end)
 	if r.hot then
 		r.only = (r.only == nil or r.only == c) and c -- two of them: neither is the row's
+		b.padSkip = function() -- a controller's pointer goes to the row (OptionsPad.lua)
+			return r.only == c and not c.tiles
+		end
 	end
 	if not still then
 		b:EnableMouseWheel(true)

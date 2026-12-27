@@ -153,6 +153,28 @@ function ns.ScrollDrawer(d) -- test hook
 	v.set(v.off() + d)
 end
 
+-- As that, now; true when it moved.
+function ns.ScrollChain(d)
+	local v = K.OnRewards() and gains or steps
+	local was = v.off()
+	ns.StopGlide(v.key)
+	return v.set(was + d) ~= was
+end
+
+-- Where a controller's pointer starts in the chain: the step on the page, else yours.
+function ns.ChainStart()
+	local yours
+	for _, row in ipairs(F.chainRows) do
+		if row:IsVisible() and row.data then -- (on Rewards none is)
+			if row.picked then
+				return row
+			end
+			yours = yours or row.data.state == "current" and row or nil
+		end
+	end
+	return yours
+end
+
 function ns.WheelDrawer(d, dur)
 	local v = K.OnRewards() and gains or steps
 	ns.Glide(v.key, v.off, v.set, d, max(0, v.total - K.ChainAreaH()), dur)

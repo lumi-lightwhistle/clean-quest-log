@@ -52,6 +52,6 @@ Read this whole file. Detail lives in `docs/`: open it when a task needs it.
 
 ## Open when needed
 - What the client does that you wouldn't guess, `docs/agents/quirks/`: `drawing.md` (levels, pictures, text, motion),
-  `map.md` (the game's map, taint, fights), `quests.md` (the log, items, abandoning), `questie.md`.
+  `map.md` (the game's map, taint, fights), `quests.md` (the log, items, abandoning), `questie.md`, `gamepad.md`.
 - `docs/areas.md` ("to change X, edit Y"); `docs/agents/workflow.md` (keeping it lean, the game, reviews);
   `docs/testing.md`; `docs/probes.md` (`/run` probes, the pixel check); `docs/decisions.md` (finding and writing one).

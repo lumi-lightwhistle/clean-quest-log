@@ -176,7 +176,7 @@ function ns.DropRowPress(carriedOnly)
 	pressed, pressKey, lifted, carried = nil, nil, nil, nil
 	ns.SwapLetGo(row.hover, true)
 	sinkTitle(row, false)
-	set(row, hovered == row and row.data and row:IsVisible() and row:IsMouseOver() and 1 or 0)
+	set(row, hovered == row and row.data and row:IsVisible() and (row:IsMouseOver() or ns.PadOn(row)) and 1 or 0)
 end
 
 -- The left button down on a quest row while Swap's list shows with its motion on (ns.SwapRowPress).
@@ -325,7 +325,7 @@ function K.Rehover()
 		return
 	end
 	-- (the client's answer leaves out the hit area's: K.FitMouse)
-	if not (row.data and row:IsVisible() and row:IsMouseOver(row.past or 0, -(row.under or 0), 0, 0)) then
+	if not (row.data and row:IsVisible() and (ns.PadOn(row, true) or row:IsMouseOver(row.past or 0, -(row.under or 0), 0, 0))) then
 		release(row)
 	elseif Logic.RowKey(row.data) ~= hoverKey then
 		rowEnter(row)

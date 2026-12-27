@@ -20,6 +20,7 @@ function I.Build()
 	ns.BuildLock()
 	f:HookScript("OnShow", I.OnShow)
 	f:HookScript("OnHide", I.OnHide)
+	ns.BuildPad() -- after those: the map is asked for before the controller comes, and goes before it leaves
 	ns.WantChain(ns.cdb.drawerWant, true)
 	ns.RestoreSelection()
 	ns.BuildMapMode() -- the map's place and what lies over it, then the one layering walk (UI/Frame/Mode.lua)

@@ -19,6 +19,7 @@ Three layers: the offline suites (a stand-in API) with the mistakes they must no
 | The chain's header, panel, a step (`UI/Drawer/`, `PageChain`, `PageStep`) | chain*, mapchain | a step, Rewards |
 | A place that names a quest | chatlink | shift-click it, chat open and shut |
 | The quest's places (`UI/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
+| A button, a menu line, what a controller's key does (`UI/Pad/`) | pad | with a controller: come to it, press it |
 | A setting | rows, options*, page*, cover, the area's suite | point at it, pick it, on the log |
 | More work per frame or event | `profile.py --check` | no stutter |
 | A new file, a `.toc` change | check_toc, check_lua, every suite | `AGENTS.md` step 4 |

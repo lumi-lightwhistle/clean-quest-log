@@ -152,6 +152,7 @@ UI\List\RowParty.lua
 UI\List\ListPiece.lua
 UI\List\Selection.lua
 UI\List\RowMenu.lua
+UI\List\ListPad.lua
 UI\Page\PageRules.lua
 UI\Page\PagePane.lua
 UI\Page\PageRender.lua
@@ -217,6 +218,15 @@ UI\Options\PageQuests.lua
 UI\Options\PageWindow.lua
 UI\Options\OptionsTurn.lua
 UI\Options\OptionsWindow.lua
+UI\Options\OptionsPad.lua
+UI\Pad\PadRules.lua
+UI\Pad\PadStops.lua
+UI\Pad\PadHand.lua
+UI\Pad\PadPoint.lua
+UI\Pad\PadSteps.lua
+UI\Pad\PadKeys.lua
+UI\Pad\PadMenu.lua
+UI\Pad\PadStrip.lua
 App\Lifecycle.lua
 App\Ahead.lua
 App\Keys.lua
