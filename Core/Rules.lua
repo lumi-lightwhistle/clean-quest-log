@@ -92,7 +92,7 @@ end
 -- The saved window position
 ----------------------------------------
 -- ns.SavePoint's { point, relative point, x, y }: anchor names (upper-cased) and finite numbers, the missing parts
--- filled as the window always did; anything else nil (the window centred). Read at load (Settings/Settings.lua).
+-- filled as the window always did; anything else nil (the window at its first place, Logic.FirstTop). Read at load (Settings/Settings.lua).
 local ANCHORS = { TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENTER = true, RIGHT = true,
 	BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true }
 
@@ -113,4 +113,9 @@ function Logic.ValidPoint(p)
 	if rel and finite(x) and finite(y) then
 		return { point, rel, x, y }
 	end
+end
+
+-- How far under the top of a screen `height` high the window first opens (L.first, Core/Layout.lua), as the game places its own.
+function Logic.FirstTop(first, height)
+	return math.max(0, math.min(first.y, height - first.h - first.foot))
 end

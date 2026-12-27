@@ -21,6 +21,9 @@ local L = {
 	topDrop = 3.9,
 
 	win = { foot = 5.8 }, -- the frame's foot, under the XP bar
+	-- Where the window opens until it is moved: the game's own quest log's place, in UIParent units from its top-left. `y` is less
+	-- on a low screen, so that a window of the game's height (`h`) keeps `foot` free under it (FramePositionDelegate, ClampUIPanelY).
+	first = { x = 16, y = 116, h = 534, foot = 140 },
 	fbg = { x = 1, y = 16, foot = 3 }, -- the stone, from the window's sides, top and foot
 
 ----------------------------------------

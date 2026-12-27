@@ -1,5 +1,5 @@
 -- boot: logging in with odd saves or a failing build (Settings/Settings.lua, App/Boot.lua). A saved position nothing
--- can use centres the window; a build step that fails stands the window down with one chat line and leaves the game's
+-- can use opens the window where the game's own does; a build step that fails stands the window down with one chat line and leaves the game's
 -- quest log in charge; the map's CVars held over a /reload come back; saved keys nothing reads, and retired ideas, go.
 
 local function said(text)
@@ -12,14 +12,14 @@ local function said(text)
 	return n
 end
 
-T.test("a saved position nothing can use: the window built and centred, no error; a good one kept, filled out",
+T.test("a saved position nothing can use: the window built at its first place, no error; a good one kept, filled out",
 	function()
 		for _, p in ipairs({ { 1, 2, 3 }, { "NOWHERE", "X", "a", {} }, { "TOPLEFT", "TOPLEFT", 0 / 0, 5 },
 			{ "TOPLEFT", "TOPLEFT", math.huge, 0 }, { "TOPLEFT", "UP", 1, 2 }, "TOPLEFT" }) do
 			local ns = T.Load({ db = { point = p } })
 			T.ok(ns.frame, "the window built")
 			T.eq(ns.db.point, nil, "the odd save dropped")
-			T.eq(ns.frame:GetPoint(1), "CENTER", "centred")
+			T.near(ns.frame:GetLeft() * ns.frame:GetScale(), 16, 1e-6, "at its first place")
 			T.eq(ns.lastError, nil)
 		end
 		local ns = T.Load({ db = { point = { "TOPLEFT", "TOPLEFT", 120, -55 } } })
@@ -31,6 +31,27 @@ T.test("a saved position nothing can use: the window built and centred, no error
 	end)
 -- a saved position used unchecked
 T.catches("ns.Logic.ValidPoint(db.point)", 'type(db.point) == "table" and db.point or nil')
+
+-- { the screen's height in the game's units, how far under its top the game puts its own quest log }
+T.test("never moved: the window opens with its top-left where the game's own quest log has it, on any screen and at any scale", function()
+	for _, at in ipairs({ { 1200, 116 }, { 790, 116 }, { 768, 94 }, { 700, 26 }, { 640, 0 } }) do
+		for _, scale in ipairs({ 100, 80, 120 }) do
+			local ns = T.Load({ noLogin = true, db = { scale = scale } })
+			UIParent._w, UIParent._h = 2133, at[1]
+			WOW.Fire("PLAYER_LOGIN")
+			local f = ns.frame
+			local s = f:GetScale()
+			T.near(s, ns.WindowScale(scale), 1e-6, "fixture: at " .. scale .. "%")
+			T.near(f:GetLeft() * s, 16, 1e-6, at[1] .. " high, " .. scale .. "%: from the left")
+			T.near(UIParent:GetTop() - f:GetTop() * s, at[2], 1e-6, at[1] .. " high, " .. scale .. "%: from the top")
+			T.eq(ns.db.point, nil, "nothing saved until it is moved")
+		end
+	end
+end)
+-- as far down on a low screen; off a very low one's top; the scale forgotten
+T.catches("math.min(first.y, height - first.h - first.foot)", "first.y")
+T.catches("return math.max(0, math.min(first.y", "return (math.min(first.y")
+T.catches("L.first.x / s, -ns.Logic.FirstTop(L.first, UIParent:GetHeight()) / s", "L.first.x, -ns.Logic.FirstTop(L.first, UIParent:GetHeight())")
 
 T.test("a build step failing at login: one chat line, the window stands down, the game's quest log stays", function()
 	T.ExpectErrors() -- the failing build's, kept as "build"
