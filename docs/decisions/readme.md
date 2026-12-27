@@ -31,16 +31,16 @@ different sections ... that highlight the main features of this add-on, what it 
 - CurseForge's editor and an animated WebP: untried for this page; Clean Quest Tracker's page is made the same way. If one doesn't play there, tell the
   user; don't switch quietly.
 
-## The add-on's icon (17 Dec 2026; round 45-addon-icon, the user's picks)
-Playground: https://claude.ai/artifact/DXiccvFgcfRHHc2AjgpbrF. Asked for: Clean Quest Tracker's icon with CQL's blue in
-place of its green, so the two read as a family. The user's picks: **Earned blue** (`#1f4fbf`, `C.xpfEarned`, the XP
-bar's earned part; offered beside the ready part's ice `#3fc0e8`), **depth 100%** (the leather averages `#1e4dbd`),
-mark **List** (CQT's bookmark and two lines; a painted open-book mark was offered and not taken).
-- Made from CQT's 1254 px painting: only the green leather was rebuilt (OKLab: each pixel's shading kept as a share of
-  the light, the leather's average set on the blue); the gold rim, stitching, ribbon and cream bars are CQT's pixels.
-  The result is `tools/art-src/addon_icon.png`; `tools/make_art.py` makes the rest.
-- In game: `## IconTexture` -> `Media/AddonIcon.tga`, 64 x 64 32-bit, cropped flush like CQT's; the add-on list draws
-  it at 20 x 20 units (`Blizzard_AddOnList/AddonList.lua`), 36 px on the 4K screen. Without it the list showed the
-  game's red question mark.
-- Outside: `docs/icon-400.png` is the CurseForge avatar (CurseForge's moderation policy: "All avatars need to be
-  400x400 pixels"; WebP avoided); `docs/icon.png` (512) and `docs/icon-128.png` match CQT's README files.
+## The add-on's icon (27 Dec 2026; round 85, the user's pick)
+**Quill and needle**: a thin aged-brass square with cut corners, stitched leather in it and a brass compass ring with four points. Here
+the leather is blue and a cream quill lies across the ring; Clean Quest Tracker's is green, with the compass needle on the same slant.
+The user: "Q should be the design language we go for". It replaced the bookmark and two lines of 17 Dec, the same picture in both add-ons.
+- The look: painted like the game's own item icons (seen as a reference, nothing copied): real, worn materials, one clear thing inside, a
+  border and a background. Turned down: smooth, glossy, rounded icons ("plastic ... Play-Doh"), a gold "!" set into a book and a compass
+  ("cartoonish"), a book lying on the compass. Shown beside it: a ribboned journal and compass, a scroll and an arrow, a raven and a wolf.
+- Painted with Codex; squared and the ring set on the middle by us: `tools/art-src/addon_icon.png` (1024 px). `tools/make_art.py` makes
+  the rest. Change one add-on's icon only together with the other's.
+- In game: `## IconTexture` -> `Media/AddonIcon.tga`, 64 x 64 32-bit; the add-on list draws it at 20 x 20 units
+  (`Blizzard_AddOnList/AddonList.lua`), 36 px on the 4K screen. Without it the list showed the game's red question mark.
+- Outside: `docs/icon-400.png` is the CurseForge avatar (CurseForge's moderation policy: "All avatars need to be 400x400 pixels"; WebP
+  avoided), put there by hand; `docs/icon-128.png` heads the README; `docs/icon.png` is 512.

@@ -50,4 +50,5 @@
 - 75 (`settings-feel.md`): in game; example chain (`settings.md`) too. Not: fight, ChainBlend.
 - 77 (`quest-gold.md`): in game. Not: under 60, 2+ reputations.
 - 84 (`chain.md`): in game.
+- 85 (`readme.md`): icon.
 - User: review Map mode
