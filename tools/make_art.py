@@ -51,8 +51,8 @@ Sources:
 - MapAskQuestie and MapAskBlizzard: the map-icons question's card pictures (UI/Map/MapAskArt.lua),
   in-game shots of 17 Dec 2026 (Lumi, Un'Goro Crater round Marshal's Refuge, Pawn Captures Queen picked; Questie only,
   Blizzard only), cut 1:1 at 1.8 px a unit into tools/art-src/ask_*.png (the prototype round's crops).
-- AddonIcon, the add-on list's icon (the .toc's IconTexture), is Clean Quest Tracker's icon with its leather in
-  the XP bar's earned blue (tools/art-src/addon_icon.png; docs/decisions/readme.md, "The add-on's icon"). This script
+- AddonIcon, the add-on list's icon (the .toc's IconTexture), is a quill in a brass compass ring on
+  stitched blue leather (tools/art-src/addon_icon.png; docs/decisions/readme.md, "The add-on's icon"). This script
   also writes its PNGs for CurseForge and the README (docs/icon-400.png, docs/icon.png at 512, docs/icon-128.png).
 Every outside input is kept in tools/art-src/ (copied byte for byte in R1), so --check needs no sibling project.
 Straight alpha. Single-colour art the game tints is white.
@@ -1026,8 +1026,7 @@ def xp_tube():
 
 def addon_icon(size=64):
     """The add-on list's icon (docs/decisions/readme.md, "The add-on's icon"): tools/art-src/addon_icon.png cropped flush
-    to the painting, padded square, averaged down in premultiplied space (as Clean Quest Tracker's make_icon.py), its
-    clear pixels bled. The list draws it at 20 x 20 units."""
+    to the painting, padded square, averaged down in premultiplied space, its clear pixels bled. The list draws it at 20 x 20 units."""
     im = Image.open(os.path.join(SRC, "addon_icon.png")).convert("RGBA")
     l, t, r, b = im.getchannel("A").getbbox()
     side = max(r - l, b - t)
@@ -1038,7 +1037,7 @@ def addon_icon(size=64):
 
 
 def addon_icon_pngs():
-    """The icon's PNGs outside the game, from the whole painting (its thin clear margin kept, as Clean Quest Tracker's):
+    """The icon's PNGs outside the game, from the whole painting:
     the CurseForge avatar (400 x 400; CurseForge asks for that size and warns off WebP) and the README's 512 and 128."""
     im = Image.open(os.path.join(SRC, "addon_icon.png")).convert("RGBa")
     for n, name in ((400, "icon-400.png"), (512, "icon.png"), (128, "icon-128.png")):
