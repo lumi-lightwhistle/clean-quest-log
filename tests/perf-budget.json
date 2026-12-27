@@ -5,9 +5,9 @@
   "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
  },
  "Warm-up after login (pre-draws the closed window)": {
-  "widget": 2279,
-  "api": 589,
-  "raised": "26 Dec 2026: Data/Towns.lua: the towns' names asked of the game, once, at the first heading that is no zone and no dungeon"
+  "widget": 6289,
+  "api": 691,
+  "raised": "27 Dec 2026: measured to the warm-up's end now, not its first second; and the first item tooltip is done ahead (App/Ahead.lua)"
  },
  "Idle 1 s, window closed": {
   "widget": 0,
@@ -259,9 +259,9 @@
   "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
  },
  "Map: warm-up after login": {
-  "widget": 2279,
-  "api": 589,
-  "raised": "26 Dec 2026: Data/Towns.lua: the towns' names asked of the game, once, at the first heading that is no zone and no dungeon"
+  "widget": 6292,
+  "api": 688,
+  "raised": "27 Dec 2026: measured to the warm-up's end now, not its first second; and the first item tooltip is done ahead (App/Ahead.lua)"
  },
  "Map: open the window (the map docks: 2 deliveries)": {
   "widget": 901,

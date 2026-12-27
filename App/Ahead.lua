@@ -1,6 +1,7 @@
 -- Clean Quest Log: what the first open needs, done ahead after login (docs/decisions/app.md): the shut window drawn, a part a frame, so no
 -- frame is held up by it; then its pictures and your zone's map, which the game reads only for what is in sight: a shut window's come 2 to
 -- 6 frames after its words, and it lets go of them as the window shuts. So a frame of ours, clear and a pixel large, has them all the time.
+-- Last, what the first hover on an item needs.
 local _, ns = ...
 local I, Snap = ns.Input, ns.Snapshot
 
@@ -62,6 +63,39 @@ end
 ns.On("ZONE_CHANGED_NEW_AREA", holdZone)
 
 ----------------------------------------
+-- The first tooltip on an item
+----------------------------------------
+-- Another add-on may get ready only as the game first shows an item, in that frame (ForeverLevelingBiS ranks all gear: 95 ms in the
+-- game, and 50 more for each way to hold weapons), and your first hover stood still for it. So the game's tooltip is put on what you wear
+-- and on a starter weapon of each kind, one a look, and shut in the same frame: never seen. Not in a fight, nor over a tooltip in use.
+local EVERY, TRIES = 0.1, 40
+local WORN = { 5, 16, 17 } -- chest, main hand, off hand
+local STARTERS = { 36, 2092, 35, 2361 } -- a mace, a dagger, a staff and a two-handed mace: each class can use one of each sort it has
+
+local function tipsAhead()
+	local due, tries, run = {}, 0, nil
+	for _, slot in ipairs(WORN) do
+		due[#due + 1] = GetInventoryItemID("player", slot)
+	end
+	for _, id in ipairs(STARTERS) do
+		due[#due + 1] = id
+	end
+	run = ns.Every(EVERY, "preloading", function()
+		if ns.InCombat() or GameTooltip:IsShown() then
+			return
+		end
+		tries = tries + 1
+		local id = table.remove(due, 1)
+		if not ns.ItemTipAhead(id) then
+			due[#due + 1] = id -- asked for: its turn comes again
+		end
+		if not due[1] or tries == TRIES then
+			run:Cancel()
+		end
+	end)
+end
+
+----------------------------------------
 -- One thing a frame
 ----------------------------------------
 local STEPS = {
@@ -82,6 +116,7 @@ local STEPS = {
 		I.zone = zone
 		holdZone()
 	end,
+	tipsAhead,
 }
 
 local at

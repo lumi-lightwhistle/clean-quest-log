@@ -14,7 +14,7 @@
 - Seen: every page used, Undo, Reset, left sides. Not: "Show quest icons from", More, no Questie, a fight.
 - Next: those. The game folder's 18 old files go only on the user's word.
 
-## Map mode: on `main` (#2 5d40adc; 71e0242 the maximise arrow). Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
+## Map mode: on `main`. Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
 - In game: all but the settings' map at 120%.
 
 ## Lean-down audit (https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): 3547ac0, in game; not yet: ST3 in a fight
@@ -31,6 +31,7 @@
 ## Missing choose-one items (22 Dec; `quirks/quests.md`): in game; not yet: login
 
 ## Next
+- First hovers (`quests.md`): in 1.0.2.
 - No XP bar at the highest level (`xp-bar.md`): in game, committed. Not: a real level-up.
 - Page links (43): a star chart awaits a pick. https://claude.ai/artifact/6ZgMxYYXoKyZoTjXvJseVU
 - Polish (44): committed. Not in game: the log on the left, combat, a failed quest.

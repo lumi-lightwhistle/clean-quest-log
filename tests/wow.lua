@@ -1666,6 +1666,9 @@ function C_QuestLog.IsUnitOnQuest(unit, id)
 	local m = member(unit)
 	return m and m.quests and m.quests[id] or false
 end
+function GetInventoryItemID(_, slot)
+	return WOW.worn and WOW.worn[slot]
+end
 function UnitClass(unit) -- none: tests that ask for a class say it
 	local m = member(unit)
 	if m then

@@ -93,6 +93,18 @@ function ns.ItemTip(self)
 	GameTooltip:SetShown(ok)
 end
 
+-- Item id's tooltip filled and shut at once, in no one's sight: other add-ons have done their part on it (App/Ahead.lua says why). False
+-- while the item isn't loaded: it is asked for.
+function ns.ItemTipAhead(id)
+	if not ns.ItemInfo(id) then
+		return false
+	end
+	GameTooltip:SetOwner(UIParent, "ANCHOR_NONE")
+	pcall(GameTooltip.SetItemByID, GameTooltip, id)
+	GameTooltip:Hide()
+	return true
+end
+
 ----------------------------------------
 -- The game's modified click on it
 ----------------------------------------
