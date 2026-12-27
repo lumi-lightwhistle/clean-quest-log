@@ -9,13 +9,14 @@ local Q = ns.Questie
 local BUDGET = 2 -- ms a frame
 local all = {}
 
--- The build of QuestieDB an index is made from; nil when it doesn't say: then none is kept.
-local function made()
+-- The build of QuestieDB an index is made from, and how (rev); nil when it doesn't say: then none is kept.
+local function made(rev)
 	local version = Q.Toc("QuestieDB", "Version")
-	return version and version .. " " .. (Q.Toc("QuestieDB", "X-BUILD-COMMIT") or "")
+	return version and version .. " " .. (Q.Toc("QuestieDB", "X-BUILD-COMMIT") or "") .. (rev or "")
 end
 
--- spec: { name (of its errors), kind ("Item", "Quest"), save (its key in the settings), read(get, id, add), told() }. read is given
+-- spec: { name (of its errors), kind ("Item", "Quest"), save (its key in the settings), read(get, id, add), told(), rev (another
+-- one once `read` reads otherwise: one kept from before is not used) }. read is given
 -- each ID: get(id, field) reads one, add(key, id) puts an ID under a key. told: it is all read, or not to be had. Returns { For(key) ->
 -- { id, ... } (maybe empty) once it is there, nil while it builds or can't be had; Pending() -> For may still answer; State() -> nil,
 -- "building", "ready" or "none" (no such reader); Reset() }. For starts it. The text: ";key:id,id;" for each key, read as it is asked for.
@@ -71,7 +72,7 @@ function Q.NewIndex(spec)
 			text[#text + 1] = key .. ":" .. list
 		end
 		index.state, index.text, index.ids, index.gives = "ready", ";" .. table.concat(text, ";") .. ";", nil, nil
-		ns.SaveQuestIndex(spec.save, made(), index.text)
+		ns.SaveQuestIndex(spec.save, made(spec.rev), index.text)
 		return true
 	end
 
@@ -89,7 +90,7 @@ function Q.NewIndex(spec)
 
 	-- The kept index, when this QuestieDB made it; else it is built.
 	local function start()
-		local kept, now = ns.db[spec.save], made()
+		local kept, now = ns.db[spec.save], made(spec.rev)
 		if kept and kept.made == now then
 			index.state, index.text = "ready", kept.text
 			return

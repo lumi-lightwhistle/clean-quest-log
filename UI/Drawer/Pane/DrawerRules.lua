@@ -40,7 +40,7 @@ function Logic.ShortObjective(s)
 	local low, cut = s:lower(), s:find("[%.!?]%s+%u") or #s + 1
 	for _, w in ipairs({ " and bring", " and return", " and speak", " and report", ", then" }) do
 		local i = low:find(w, 1, true)
-		if i and i < cut then
+		if i and i < cut and s:sub(1, i - 1):find(" ") then -- ("Find and speak with ..." is one thing to do)
 			cut = i
 		end
 	end
@@ -81,14 +81,16 @@ end
 -- The chain's rows in parts, one each time the next step is done somewhere else: { name, k (0 a zone, 1 a dungeon, 2 a
 -- raid), z (its zone's id), first, last (row indexes), steps (the step numbers), state ("done", all
 -- of it behind you; "cur", your step in it; "ahead") }. placesOf(row) -> { at = { name, k, z } }; a step no one knows the
--- place of goes by its quest's zone, else with the steps before it (the first ones: with the next).
+-- place of goes by its quest's zone, else with the steps before it (the first ones: with the next). Those of which you do one, and those the
+-- last step opens, are a part of their own, its name what they are (row.choice, row.fork).
 function Logic.ChainParts(rows, placesOf)
 	local out, part = {}, nil
 	for i, r in ipairs(rows) do
 		local p = placesOf(r)
-		p = p and p.at or { name = r.zone, k = 0 }
+		local what = r.fork or r.choice
+		p = what and { name = what } or p and p.at or { name = r.zone, k = 0 }
 		local name = p.name ~= "" and p.name or nil
-		if not part or (part.name and name and part.name ~= name) then
+		if not part or (part.name and name and part.name ~= name) or r.choice and r.step ~= rows[i - 1].step then
 			part = { first = i, steps = {}, k = 0 }
 			out[#out + 1] = part
 		end
@@ -108,13 +110,22 @@ function Logic.ChainParts(rows, placesOf)
 	return out
 end
 
--- The first quest of the step after step n, how many more come with it, and its id; nil after the last.
+-- The first quest of the step after step n, how many more come with it, and its id; nil after the last. What comes is one of several, or
+-- several quests at once: { a word for it, the rest, rows } alone, fourth.
 function Logic.StepAfter(chain, n)
-	local name, more, id = nil, -1, nil
+	local name, more, id, several = nil, -1, nil, nil
 	for _, r in ipairs(chain.rows) do
 		if r.step == n + 1 then
 			name, more, id = name or r.title or "?", more + 1, id or r.id
+			local what = r.fork or r.choice
+			if what then
+				several = several or { what:match("^%a+"), what:match("^%a+ (.+)"), title = what, rows = {} }
+				several.rows[#several.rows + 1] = r
+			end
 		end
+	end
+	if several then
+		return nil, 0, nil, several
 	end
 	return name, math.max(more, 0), id
 end

@@ -3,6 +3,16 @@
 A version written here by hand is the next release, in these words. The others come from the pull requests' titles
 (`docs/RELEASING.md`) and are on the [Releases page](https://github.com/lumi-lightwhistle/clean-quest-log/releases).
 
+## 1.2.0
+
+**The quest chain tells you more**, with Questie installed:
+
+- **What a quest opens:** when a chain splits into several quests, they are listed at the end ("Opens 3 quests"). Click one to read it
+- **Choices:** quests where you can do only one are marked "Choose 1 of 2", and the chain's rewards count one of them
+- **What the next quests need**, such as a level, a profession or a reputation: in red what you're missing, in green what you already have
+- **More complete chains:** steps that were missing are there now, and quests you could never do are gone
+- **Rewards:** the gold of each step adds up to the chain's total, and the last reward shows every item you can choose from
+
 ## 1.1.0
 
 **The whole quest log works with a controller**, when you play with the game's controller interface:

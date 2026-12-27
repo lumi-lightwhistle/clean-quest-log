@@ -132,3 +132,30 @@ Superseded parts: `docs/history/decisions-archive.md`, The chain pane: the whole
   yellow x; its x or a right-click on the quest's side puts it away for good, Back alone doesn't), Options › Quest
   chain › Auto-open chains. The map's chain button and its "No chain" state went (the page's chain line and the row
   menu open and shut the chain); "the quest page" went from the hint.
+
+## Forks, choices, what a quest needs (27 Dec 2026; five pictures, the user's pick: A, "Listed")
+The user: "I would like to go with it ... whenever there's a level requirement, that we show that all the time for any upcoming quests as
+you have it, along with ... the profession requirement". The whole rule was then run over all 5,130 quests, for each race and class.
+1. **A fork.** When several quests ask for the last step and it names none as its next, they are listed under it: "Opens 3 quests", a
+   place's heading, no bar beside them. They are no steps: not in "of N", nor in the experience, gold, reputation and items. Left out: one
+   you did, one shut out, a quest's other version (one of the same name you can do again and again, handed in at another camp, is one), one
+   that comes after another of them. One left: it is simply the next step. A quest that names its next still goes that way alone ("keep it
+   simple", 25 Dec): no other road is drawn.
+2. **A choice.** Quests that shut each other out are one step, "Choose 1 of 2", and the chain goes on where all of them lead. Sums count one
+   of them; as the last step, the panel's foot shows an item of each, "Choose 1 of 2". The Rewards view: one line of gold for the step, "Or
+   step 5" on the second one's items. "Depends on your choice": an earlier choice settles which (the warlock's orb: 4962 or 4963, then 4964
+   or 4975).
+3. **The page's header:** "Opens 3 quests" / "Choose 1 of 2" where the next one's name was, their names in its tooltip; "Opens next, After
+   X" on an opened one; "Step 4" without "of 4" where it opens several.
+4. **What you haven't got**, in red under the name, always, whatever "Show what to do" is; on the quest's page too: "Needs level 57 and
+   Engineering 250", a standing, another quest ("Needs Blackrock Blockade", "Needs 2 other quests"). Questie's word (`IsDoableVerbose`); an
+   older Questie: the level only. "Opens during this quest" for one that starts while yours is in the log. What you have already is green
+   (the user, the same day: "instead of it being included in the red text, maybe like it should be green text"): "Needs Engineering 250"
+   alone, or after what is missing; "Already learned" too. Not your level nor Neutral with a faction, which nearly every quest would say.
+   What is missing is
+   said whole: too long, on two lines in the panel, under the level's line on the page; what you have is cut to one line in the panel. Kept fresh while the window is open: 3 s after a
+   skill or a standing is another (Questie looks 2 s after).
+5. **Wrong chains put right:** "only one of these" is one-way in Questie (it stands on the quest that is shut out); your own race, not your
+   side; quests not in this version of the game are left out unless you had them; a breadcrumb leads to its quest. "Find and speak with X"
+   is no longer cut to "Find".
+6. Left: Carved Centaur Totems (93224, 93225): after its choice each side goes on to its own Economic Warfare; it shows once you have chosen.

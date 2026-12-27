@@ -783,11 +783,24 @@ end
 -- { field = value } } laid over the fixture's quests (reputationReward, build 2); opts.items = { [itemID] = { field =
 -- value } } offers its .Item (with GetAllIds) for the tray's item index (and QuestieDB.QueryItemSingle for the
 -- map's item drops); opts.ready = false: Questie loading, till T.QuestieReady(); opts.mute: it can't say when it is ready.
+-- opts.needs = { [questID] = { { field, value, isMet }, ... } }: what Questie says a quest asks of you; opts.hidden, opts.events = { [questID]
+-- = true }: not in this version of the game, a world event's.
 -- opts.links: its .Quest has GetAllIds, for what comes after a quest (Data/QuestieChains.lua's links).
 -- opts.done = { questID, ... }: the quests you did (default: all that lead to the fixture's).
 -- opts.zones = { ui = { [areaID] = uiMapID }, dungeons = { [areaID] = { name, { { zoneID, x, y } } } } } offers Questie's
 -- ZoneDB (the map, build 3).
 ----------------------------------------
+-- Chain c ends at a fork: its last step opens two quests (what: their heading; choice: a last step of which you do one), the second of
+-- them for level 99 alone.
+function T.Fork(c, what, choice)
+	for i, title in ipairs({ "One Way", "Another Way" }) do
+		c.rows[#c.rows + 1] = { id = 9000 + i, step = c.total + 1, range = tostring(c.total + 1), title = title, level = 60, state = "future", xp = 1000,
+			zone = "Western Plaguelands", obj = "Find and speak with Tirion.", req = i == 2 and 99 or nil, rec = {}, [choice and "choice" or "fork"] = what }
+	end
+	c.opens, c.total = not choice and 2 or nil, c.total + (choice and 1 or 0)
+	return c
+end
+
 function T.FakeQuestie(opts)
 	opts = opts or {}
 	local F = dofile(CQL_ROOT .. "/tests/fixtures/chains.lua")
@@ -948,6 +961,20 @@ function T.FakeQuestie(opts)
 		return q and q.xp or 0
 	end
 	local mods = { QuestieDB = (api ~= "public") and db or nil, QuestXP = xp, ZoneDB = zdb }
+	if opts.needs then
+		function db.IsDoableVerbose(id, _, _, all)
+			return nil, false, nil, all and opts.needs[id] or {}
+		end
+	end
+	mods.QuestieCorrections = opts.hidden and { hiddenQuests = opts.hidden }
+	mods.QuestieEvent = opts.events and { IsEventQuest = function(id)
+		return opts.events[id] == true
+	end }
+	mods.QuestieProfessions = { GetProfessionName = function(_, id)
+		return ({ [202] = "Engineering", [356] = "Fishing" })[id]
+	end, GetSpecializationName = function(_, id)
+		return ({ [20219] = "Gnomish Engineer" })[id]
+	end }
 	QuestieLoader = { ImportModule = function(_, name)
 		return mods[name]
 	end }

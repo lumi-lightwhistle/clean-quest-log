@@ -1706,6 +1706,9 @@ end
 function GetInventoryItemID(_, slot)
 	return WOW.worn and WOW.worn[slot]
 end
+function UnitRace() end -- none: tests that ask for a race say it
+C_Spell = {}
+function C_Spell.GetSpellName() end
 function UnitClass(unit) -- none: tests that ask for a class say it
 	local m = member(unit)
 	if m then

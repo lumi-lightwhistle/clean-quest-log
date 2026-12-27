@@ -14,14 +14,14 @@ local COLOUR = { done = "chainDone", current = "chainYou" } -- anything else is 
 -- Which pieces
 ----------------------------------------
 -- The pieces for the chain's places `parts` (Logic.ChainParts) as plan p has their rows (ChainRender.lua): for each place shown
--- its steps', first to last, { from, to, state }, each as high as its row; a step of several quests: one.
+-- its steps', first to last, { from, to, state }, each as high as its row; a step of several quests: one. None beside those it opens, the last.
 function K.BarPieces(chain, parts, p)
 	local N, out = L.chainLine, {}
 	for _, pt in ipairs(parts) do
 		local steps, last = {}, nil
 		for k = pt.first, pt.last do
 			local at, r = p.rows[k], chain.rows[k]
-			if at then -- (none: folded away)
+			if at and not r.fork then -- (none: folded away)
 				local to = at.y + at.h - p.apart / 2 - N.foot
 				if r.step == last then
 					local s = steps[#steps]

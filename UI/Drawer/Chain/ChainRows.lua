@@ -11,6 +11,7 @@ local Logic = ns.Logic
 local K = ns.DrawerKit
 
 local U = ns.U
+ns.DURING = "Opens during this quest" -- a quest you can take while yours is still in your log
 
 ----------------------------------------
 -- A row's light and its words
@@ -113,36 +114,69 @@ end
 ----------------------------------------
 -- The second line
 ----------------------------------------
--- True when row r has the second line (the setting chainRows).
+-- True when row r has the second line: what it needs, always; else as the setting chainRows says.
 local function twoLines(r, picked)
 	local m = ns.Setting("chainRows")
-	return r.state == "current" or picked or m == "all" or (m == "open" and r.state ~= "done")
+	return r.state == "current" or r.need or r.have or r.during or picked or m == "all" or (m == "open" and r.state ~= "done")
 end
 
--- Row r's second line: what to do, else where; your step ready to turn in: that.
+-- Row r's second line and its colour: what it needs (in green: you have it), that it opens during yours; else what to do, else where; your step ready to turn in: that.
 local function subText(r)
+	local need = Logic.NeedText(r, K.Code(C.note.past))
+	if need or r.during then
+		return need or ns.DURING, need and C.note.failed or C.rowSub
+	end
 	local q = r.state == "current" and ns.M and ns.M.byId[r.id]
 	if q and q.ready then
-		return "Ready to turn in", true
+		return "Ready to turn in", C.done
 	end
-	return Logic.ShortObjective(r.obj) or Logic.StepWhere(r)
+	return Logic.ShortObjective(r.obj) or Logic.StepWhere(r),
+		r.state == "current" and C.rowSub or r.state == "done" and C.placeName.done or C.rowTitle.ahead
 end
 
--- Row r's height, and whether it has the second line.
-function K.RowH(r, picked)
-	local R, two = L.chainRow, twoLines(r, picked)
-	return R.h + (two and R.sub.more + R.sub.lh or 0), two
-end
-
-----------------------------------------
--- Making and filling a row
-----------------------------------------
 local function makeSub(row)
 	local fs = ns.Text(row, L.chainRow.sub.font, C.rowSub)
 	fs:SetMaxLines(1) -- a line break in the text starts no second one
 	fs:SetJustifyV("TOP")
 	return fs
 end
+
+-- What you haven't got is said whole: too long for its line it goes on under it (what you have is cut: its page has it). fs: a second line, made so.
+local function subW()
+	return L.wing.w - L.chainRow.x - L.chainRow.r
+end
+local function whole(fs, on)
+	fs:SetWordWrap(on)
+	fs:SetMaxLines(on and 2 or 1)
+end
+
+-- How much higher row r is for that.
+local ruler
+local function longer(r)
+	if not r.need then
+		return 0
+	end
+	if not ruler then
+		ruler = makeSub(F.drawerContent)
+		whole(ruler, true)
+		ruler:Hide()
+	end
+	ruler:SetWidth(0)
+	ruler:SetText((subText(r)))
+	local w = K.Width(ruler)
+	ruler:SetWidth(U(subW()))
+	return w > subW() and ruler:GetStringHeight() / L.k / 2 or 0
+end
+
+-- Row r's height, and whether it has the second line.
+function K.RowH(r, picked)
+	local R, two = L.chainRow, twoLines(r, picked)
+	return R.h + (two and R.sub.more + R.sub.lh + longer(r) or 0), two
+end
+
+----------------------------------------
+-- Making and filling a row
+----------------------------------------
 
 local function placeSub(row, fs, w)
 	local R, S = L.chainRow, L.chainRow.sub
@@ -153,7 +187,7 @@ end
 -- What row's second line said, over the new one while it goes (ChainBlend.lua): q { words, _, r, g, b }.
 function K.OldLine(row, q)
 	row.was = row.was or makeSub(row)
-	placeSub(row, row.was, L.wing.w - L.chainRow.x - L.chainRow.r)
+	placeSub(row, row.was, subW())
 	row.was:SetText(q[1])
 	ns.InkRGB(row.was, q[3], q[4], q[5])
 	row.was:Show()
@@ -198,10 +232,14 @@ function K.FillRow(row, r, i, y, w, h, two, picked, pt)
 	far = room > 0 and w - R.r or far
 	row.sub:SetShown(two)
 	if two then
-		local text, ready = subText(r)
-		local c = ready and C.done or r.state == "current" and C.rowSub or r.state == "done" and C.placeName.done or C.rowTitle.ahead
+		local text, c = subText(r)
 		ns.Ink(row.sub, c)
 		local most = w - R.x - R.r
+		local long = longer(r) > 0
+		if long ~= (row.long or false) then
+			row.long = long
+			whole(row.sub, long)
+		end
 		placeSub(row, row.sub, most)
 		row.sub:SetText(text)
 		far = math.max(far, R.x + math.min(most, row.sub:GetStringWidth() / L.k))

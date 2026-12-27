@@ -353,6 +353,68 @@ T.catches("if r.step == last then", "if false then")
 -- the steps to come lit again
 T.catches("c and C[c] or BLACK,", "c and C[c] or C.chainEmpty,")
 
+T.test("a fork (the user, 27 Dec 2026): the quests the last step opens under a heading of their own, no bar beside them; what one needs, in red", function()
+	local function drawn(what, choice)
+		local ns = open(6184, { chainRows = "yours" })
+		ns.Questie.Reset() -- (another chain than the one drawn)
+		ns.Questie.AddNeeds(T.Fork(ns.SelectedChain(), what, choice))
+		ns.Redraw({ chain = true })
+		return ns, rows(ns)
+	end
+	local ns, list = drawn("Opens 2 quests")
+	local F, C = ns.F, ns.C
+	T.eq(#list, 8, "six steps, two quests")
+	T.eq(F.chainHeads[4].name:GetText(), "Opens 2 quests")
+	T.ok(px(ns, F.chainHeads[4]).y > px(ns, list[6]).y and px(ns, F.chainHeads[4]).y < px(ns, list[7]).y, "between the steps and the quests")
+	T.eq(#slots(ns), 3, "a bar for each place alone")
+	T.eq(list[7].sub:IsShown(), false, "one you can take: its name alone")
+	T.eq(list[8].sub:GetText(), "Needs level 99", "always said")
+	sameRGB(rgb(list[8].sub), C.note.failed, "in red")
+	local sums = ns.Logic.GoldSums(ns.SelectedChain(), function()
+		return 1
+	end)
+	T.eq(sums.all, 6, "what they pay is no part of the chain's")
+	list[8]:Click()
+	T.eq(ns.StepOnPage().title, "Another Way", "a click: its page")
+	-- what you have: in green, and said too when nothing is missing
+	local last, good = ns.SelectedChain().rows[8], ns.DrawerKit.Code(C.note.past)
+	local function says(need, have)
+		last.need, last.have = need, have
+		ns.Redraw({ chain = true })
+		return list[8].sub:GetText(), px(ns, list[8]).h
+	end
+	local text, h = says("Needs level 99", "and Fishing")
+	T.eq(text, "Needs level 99 " .. good .. "and Fishing|r")
+	T.eq((says(nil, "Needs Fishing")), good .. "Needs Fishing|r")
+	-- too long for one line: the whole of it, the row as much higher
+	local _, high = says("Needs level 60 and Honored with the Argent Dawn")
+	T.ok(high > h + 10, "a second line")
+	T.eq(list[8].sub._calls.SetWordWrap[1], true)
+	_, high = says(nil, "Needs Honored with the Argent Dawn and Leatherworking")
+	T.eq(high, h, "nothing missing: one line, cut short")
+	_, high = says("Needs level 99")
+	T.eq(high, h, "and back")
+	T.eq(list[8].sub._calls.SetWordWrap[1], false)
+	-- one of two: a step like any, its bar with it
+	ns, list = drawn("Choose 1 of 2", true)
+	T.eq(ns.F.chainHeads[4].name:GetText(), "Choose 1 of 2")
+	local bars = slots(ns)
+	T.eq(#bars, 4)
+	T.eq(#pieces(ns, bars[4]), 1, "one piece beside both")
+	-- one that opens while yours is in the log
+	ns = open(6184, { chainRows = "yours" })
+	ns.SelectedChain().rows[4].during = true
+	ns.Redraw({ chain = true })
+	T.eq(rows(ns)[4].sub:GetText(), "Opens during this quest")
+	sameRGB(rgb(rows(ns)[4].sub), ns.C.rowSub, "nothing wrong with it")
+end)
+T.catches("if at and not r.fork then", "if at then")
+T.catches('r.state == "current" or r.need or r.have or r.during or picked', 'r.state == "current" or picked')
+T.catches("need and C.note.failed or C.rowSub", "C.rowSub")
+T.catches("if not r.need then", "if not (r.need or r.have) then")
+T.catches("two and R.sub.more + R.sub.lh + longer(r)", "two and R.sub.more + R.sub.lh")
+T.catches("p = what and { name = what } or", "p =")
+
 -- What is shown on a heading's sheet s, in the picture's pixels under the heading's top: from, to; none: nil.
 local function reach(ns, h, s)
 	local y0, y1
@@ -623,7 +685,14 @@ T.test("Logic.ChainParts: a stretch each time the place changes; an unknown plac
 		"Durotar 1-2 cur k0 znil [1,2]", "the quest's own zone when Questie has no place")
 	T.eq(part({ row(1, 4, "done"), row(2, 4, "done"), row(3, 5, "current") }, { A, A, A }),
 		"Ashenvale 1-3 cur k0 z331 [4,5]", "two quests on one step count once")
+	local rows = { row(1, 1, "current"), row(2, 2, "next"), row(3, 2, "future"), row(4, 3, "future"), row(5, 3, "future") }
+	for i = 2, 5 do
+		rows[i].choice = "Choose 1 of 2"
+	end
+	T.eq(part(rows, { A }), "Ashenvale 1-1 cur k0 z331 [1] | Choose 1 of 2 2-3 ahead k0 znil [2] | Choose 1 of 2 4-5 ahead k0 znil [3]",
+		"two choices on end: a heading each")
 end)
+T.catches(" or r.choice and r.step ~= rows[i - 1].step then", " then")
 
 T.test("the whole chain, scrolled to your step whenever it comes into view; an ordinary redraw leaves the scroll", function()
 	local ns = open(3509)
@@ -988,6 +1057,9 @@ T.test("Logic.ShortObjective: the first sentence, up to 'and bring ...', without
 			"Kill 20 Plague Spreaders" },
 		{ "Mayor Oakley would like you to speak with Smith Ott.", "Speak with Smith Ott" },
 		{ "Tell her she wants you to stay.", "Tell her she wants you to stay" },
+		{ "Find and speak with Elder Mistpaw and Elder Pinespeaker within Barkskin Burrow.",
+			"Find and speak with Elder Mistpaw and Elder Pinespeaker within Barkskin Burrow" },
+		{ "Find the map and speak with Elder Mistpaw.", "Find the map" },
 		{ "", nil },
 	}
 	for _, c in ipairs(cases) do

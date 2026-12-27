@@ -62,6 +62,7 @@ Data\Faction.lua
 Data\MapInfo.lua
 Data\Questie.lua
 Data\QuestieIndex.lua
+Data\QuestNeeds.lua
 Data\QuestieChains.lua
 Data\QuestieRewards.lua
 Data\QuestiePlaces.lua

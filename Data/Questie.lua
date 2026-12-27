@@ -14,7 +14,7 @@ ns.Questie = Q
 ----------------------------------------
 local FIELDS = { "name", "questLevel", "requiredLevel", "requiredRaces", "requiredClasses", "preQuestSingle", "preQuestGroup",
 	"parentQuest", "nextQuestInChain", "childQuests", "startedBy", "finishedBy", "objectivesText", "zoneOrSort",
-	"reputationReward", "objectives", "exclusiveTo" }
+	"reputationReward", "objectives", "exclusiveTo", "breadcrumbForQuestId", "availableStartingWith", "specialFlags" }
 
 -- Questie's module `name` (QuestieLoader:ImportModule), or nil.
 function Q.Module(name)

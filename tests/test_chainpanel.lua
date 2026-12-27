@@ -268,6 +268,26 @@ T.catches("if g.n == chain.total", "if true")
 -- the final reward under the Rewards view too
 T.catches("\t\tF.trayLift = 0\n", "")
 
+T.test("the foot at a fork (the user, 27 Dec 2026): what the last step opens is no part of it; a last step of which you do one: one of theirs", function()
+	local function foot(what, choice, one, other)
+		local ns = open()
+		ns.Questie.Reset()
+		T.Fork(ns.SelectedChain(), what, choice)
+		final(ns, 9001, { one })
+		final(ns, 9002, other)
+		ns.Redraw({ chain = true })
+		return texts(ns.F.trayPool), #used(ns.F.trayPool, "item")
+	end
+	T.eq(foot("Opens 2 quests", false, it(2, "A"), { it(3, "B") })[1], "31,120", "not theirs")
+	local says, n = foot("Choose 1 of 2", true, it(2, "A"), { it(3, "B") })
+	T.same(says, { "Choose 1 of 2", "Final reward" })
+	T.eq(n, 2, "both to be seen")
+	T.eq(foot("Choose 1 of 2", true, it(2, "A"), {})[1], "32,120", "one gives none: what the chain gives")
+	T.eq(foot("Choose 1 of 2", true, it(2, "A"), { it(3, "B"), it(4, "C") })[1], "32,120", "one gives several")
+end)
+T.catches("if not last or of == 0 then", "if true then")
+T.catches("return #one.items == of and one or nil", "return one")
+
 T.test("Quest chain | Rewards: the two halves' look, a click, their hover; another quest starts on the steps; a picked step let go", function()
 	local ns = open()
 	local F, C = ns.F, ns.C
@@ -497,7 +517,25 @@ T.test("Logic.GoldSums / GoldLines: the whole chain's and what is to come; the f
 	T.eq(say(true), "2 done150 E30 F7", "two steps, though three quests: as the steps' own fold counts them")
 	pays[2] = 0
 	T.eq(say(true), "A100 E30 F7", "one that pays: nothing saved, its name stays")
+	chain.rows[7] = { id = 1, step = 6, title = "G", state = "future", choice = "Choose 1 of 2" }
+	chain.rows[8] = { id = 1, step = 6, title = "H", state = "future", choice = "Choose 1 of 2" }
+	T.eq(say(), "A100 E30 F7 Choose 1 of 2100", "of two you do one: one line, as the sum has it")
+	T.eq(Logic.GoldSums(chain, goldOf).all, 237)
 end)
+T.catches("title = r.choice or r.title", "title = r.title")
+
+T.test("the items of a step you do only one quest of: the second is another way to the same step", function()
+	local ns = open()
+	ns.Questie.Reset()
+	T.Fork(ns.SelectedChain(), "Choose 1 of 2", true)
+	final(ns, 9001, { it(2, "A") })
+	final(ns, 9002, { it(3, "B") })
+	ns.SetChainView("rewards")
+	ns.Redraw({ chain = true })
+	local said = table.concat(texts(ns.F.tabPool), ", ")
+	T.ok(said:find("Step 7, One Way, A, Or step 7, Another Way, B", 1, true), said)
+end)
+T.catches("g.choice and \"Or step \" or", "")
 
 -- The chain 6184's gold as the game gives it once loaded: quest id -> copper (none: 0).
 local function pay(ns, list)
@@ -570,7 +608,7 @@ end)
 -- a quest the game hasn't loaded taken as paying nothing
 T.catches("and (n > 0 or HaveQuestRewardData(id)) ", "")
 -- the panel drawn for every quest's gold that comes
-T.catches("return pays and pays.all > 0 and stepToo()", "return chain and stepToo()")
+T.catches("return pays and (pays.all > 0 or F.pageStep) and stepToo()", "return chain and stepToo()")
 
 T.test("the gold come while the window is shut: nothing drawn; there on the next show", function()
 	local ns = coined()
@@ -744,7 +782,22 @@ T.test("another step on the page: its gold beside its experience, once known", f
 	end
 	T.ok(ns.F.pageStep, "the step's page")
 	T.eq(ns.F.pageEntry.money, 3450)
+	-- one the last step opens: asked for too, not waited for
+	ns.Questie.Reset()
+	T.Fork(ns.SelectedChain(), "Opens 2 quests")
+	WOW.loadRequests = {}
+	T.ok(ns.ChainGold(ns.SelectedChain()), "the chain's known")
+	T.eq(WOW.loadRequests[9001], 1)
+	ns.Redraw({ chain = true })
+	ns.F.chainRows[7]:Click()
+	T.eq(ns.StepOnPage().id, 9001)
+	WOW.gold[9001], WOW.rewardData[9001] = 777, true
+	WOW.Say("QUEST_DATA_LOAD_RESULT", 9001, true)
+	T.eq(ns.F.pageEntry.money, 777, "there when it comes")
 end)
+-- what an opened quest pays never asked for; the chain's sum waits for it
+T.catches("for _, r in ipairs(chain.rows) do\n\t\tif not ns.GoldOf", "for _, r in Logic.Steps(chain) do\n\t\tif not ns.GoldOf")
+T.catches("waits = waits or not r.fork", "waits = true")
 
 ----------------------------------------
 -- The items: the index, late names, the game's clicks

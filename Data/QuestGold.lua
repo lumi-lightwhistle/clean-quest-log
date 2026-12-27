@@ -57,12 +57,13 @@ local function ask(ids)
 	end
 end
 
--- What the chain pays: { all, left } (Logic.GoldSums), or nil while one of its quests is waited for.
+-- What the chain pays: { all, left } (Logic.GoldSums), or nil while one of its quests is waited for. Those it opens are asked for
+-- with them, for their own pages; no part of the sum, they aren't waited for.
 function ns.ChainGold(chain)
 	local new, waits = {}, false
 	for _, r in ipairs(chain.rows) do
 		if not ns.GoldOf(r.id) then
-			waits = true
+			waits = waits or not r.fork
 			if not gold.asked[r.id] then
 				new[#new + 1] = r.id
 			end

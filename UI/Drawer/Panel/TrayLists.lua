@@ -70,14 +70,14 @@ local function drawItems(p, y, groups)
 	local G = L.chainGains
 	local S, x, right = G.step, G.x, L.wing.w - G.r
 	y = heading(p, "Items", y)
-	for _, g in ipairs(groups) do
+	for i, g in ipairs(groups) do
 		local dim, word, mid = g.state == "done", WORD[g.state], y + S.mid
 		local own = dim and C.rowTitle.done or word and C[word[2]] or C.chainInk
 		local rw = 0
 		if word then
 			rw = select(2, K.PutMid(p, word[1], S.font, own, mid, nil, right)) + G.gap
 		end
-		local nx = x + select(2, K.PutMid(p, "Step " .. g.n, S.font, own, mid, x)) + G.gap
+		local nx = x + select(2, K.PutMid(p, (i > 1 and groups[i - 1].n == g.n and g.choice and "Or step " or "Step ") .. g.n, S.font, own, mid, x)) + G.gap
 		local fs = K.PutMid(p, g.title or "?", S.font, dim and C.rowLevel.done or C.rowTitle.ahead, mid, nx, nil, right - rw - nx)
 		names[#names + 1] = { fs = fs, id = g.id }
 		y = y + S.lh
