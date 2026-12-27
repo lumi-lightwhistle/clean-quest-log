@@ -305,7 +305,8 @@ function ns.BuildFrame()
 	if p and p[1] then
 		f:SetPoint(p[1], UIParent, p[2] or p[1], p[3] or 0, p[4] or 0)
 	else
-		f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+		local s = f:GetScale()
+		f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", L.first.x / s, -ns.Logic.FirstTop(L.first, UIParent:GetHeight()) / s)
 	end
 	if f.Inset then
 		f.Inset:Hide()

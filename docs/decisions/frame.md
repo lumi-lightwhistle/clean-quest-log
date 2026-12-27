@@ -124,3 +124,10 @@ arrow should be pointing right".
   over; a click on it sends us under), Esc from the list and from a Swap page, X, L, `/cql`, M, no blocked action.
   Forever Leveling BiS is HIGH strata, so it always lies over our MEDIUM window (whole, map included). Combat and the
   abandon popup's Esc: offline only.
+
+## The window first opens where the game's own quest log does (27 Dec 2026)
+- The user: "Is it possible to make it anchored to the top left of where Blizzard's quest log is top left?", then, of the picture beside
+  today's (the middle of the screen, over your character and the chat): "yes, go off and build a".
+- Built: never moved, its top-left is 16 from the left and 116 under the top, in the game's units, as the game's panel manager puts its
+  map; less far down on a low screen, by the game's own rule (`L.first`, `Logic.FirstTop`). A saved place stays as it is.
+- In game 27 Dec: no saved place, the window opened at 16, 116; the game's own map, as its panel manager left it: 16, 116. Not seen: a low screen.
