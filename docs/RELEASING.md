@@ -6,6 +6,7 @@ How a change reaches players. The user's pick: `docs/decisions/process.md`, "Rel
 1. **Branch and PR.** Claude opens the PR from the user's account. The title is the changelog line players read:
    `feat: ...` (New), `fix: ...` (Fixed), `perf: ...` (Faster); `refactor`, `docs`, `chore`, `ci`, `test` stay out.
    A PR with more for players lists them in its description as list items: `- feat: ...` (a long one may wrap).
+   GitHub drops the PR's title and description when it has one commit, and takes the commit's: merge with `--subject` and `--body-file`.
 2. **Checks** (`.github/workflows/ci.yml`, `title.yml`), required on main:
    - `checks`: `tools/prereview.py`.
    - `zip`: the packager builds the zip (uploads nothing) and `tools/zipcheck.py` checks it. The run's page shows the
