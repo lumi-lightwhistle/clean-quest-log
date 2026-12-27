@@ -190,20 +190,22 @@ function K.Track()
 	return top, P.y + P.h - A.y - gap - top
 end
 
--- The pooled rows where S.listPos puts them, the thumb and the fades.
+-- The pooled rows where S.listPos puts them, the thumb and the fades. All that scrolls goes by whole pixels of the screen, as the page and
+-- the chain do (ns.ScrollTo): the client keeps text on one, not art, so between two the names hop while their icons glide.
 local function placeRows()
 	local tops, pos, H = K.tops or {}, listPos(), visibleH()
+	local drawn = ns.Whole(pos)
 	for _, row in ipairs(F.rows) do
 		local top = row.on and tops[row.idx]
-		local y = top and -U(K.heldH + top - pos)
+		local y = top and -U(K.heldH + top - drawn)
 		if y and row.y ~= y then
 			row.y = y
 			row:SetPoint("TOPLEFT", F.listArea, "TOPLEFT", 0, y)
 		end
 	end
 	ns.PlaceThumb(F.listThumb, F.listArea, pos, contentH(), H, L.thumb.r, K.Track())
-	ns.Try("list picture", K.PlaceCard, pos) -- your zone's card (ListHere.lua)
-	ns.Try("list picture", K.PlaceBeds, pos) -- what lies behind an opened zone's quests (OpenZone.lua)
+	ns.Try("list picture", K.PlaceCard, drawn) -- your zone's card (ListHere.lua)
+	ns.Try("list picture", K.PlaceBeds, drawn) -- what lies behind an opened zone's quests (OpenZone.lua)
 	placeFade(F.listFadeTop, pos)
 	placeFade(F.listFade, maxPos() - pos)
 end

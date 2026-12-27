@@ -482,7 +482,7 @@ T.test("too tall to hold: your zone goes first and scrolls with the rest", funct
 	T.ok(fl.card.rim[1]:GetParent():GetFrameLevel() > F.listArea:GetFrameLevel(), "its light over them")
 	ns.S.listPos = K.tops[2] -- a row down: it goes like any zone
 	ns.DrawRows()
-	T.near(cardBox(ns, fl).y, card.y - K.tops[2], 0.01, "the card scrolls with it")
+	T.near(cardBox(ns, fl).y, card.y - ns.Whole(K.tops[2]), 0.01, "the card scrolls with it, by whole pixels as its rows")
 	ns.S.listPos = 0
 	ns.DrawRows()
 	-- alone in the list, its card still shows whole
@@ -496,6 +496,8 @@ T.test("too tall to hold: your zone goes first and scrolls with the rest", funct
 end)
 -- a block too tall for the list held over it
 T.catches(" and K.blockH <= L.ls.h * H.share", "")
+-- the card between two pixels, its rows on them
+T.catches("K.PlaceCard, drawn)", "K.PlaceCard, pos)")
 -- no room between a scrolling card and the next zone
 T.catches("if i > 1 and i == n + 1 then\n\t\t\ty = y + gap", "if i > 1 and i == n + 1 then\n\t\t\ty = y")
 -- your zone's card the list's grey, not warm

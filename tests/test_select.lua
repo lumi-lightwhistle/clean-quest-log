@@ -114,7 +114,7 @@ T.test("the drawn rows each at its place, every one in view drawn; the wheel gli
 			end
 			if row then
 				local _, t, _, b = WOW.AbsRect(row)
-				T.near(t, top - ns.U(y - S.listPos), 0.001, what .. ": row " .. n .. " at its place")
+				T.near(t, top - ns.U(y - ns.Whole(S.listPos)), 0.001, what .. ": row " .. n .. " at its place")
 				T.near(t - b, ns.U(h), 0.001, what .. ": as high as its kind")
 			end
 			y = y + h
@@ -150,6 +150,35 @@ T.test("the drawn rows each at its place, every one in view drawn; the wheel gli
 	T.eq(S.listPos, 0, "another move (a reveal) ends the glide")
 	T.eq(S.sel, 7261, "the wheel never changes the selection")
 end)
+
+-- Seen in game, 27 Dec 2026: between two pixels each icon glided on while its name hopped, one row's before the next's.
+T.test("the list moves by whole pixels of the screen, on its way and at rest: no icon leaves its name", function()
+	local ns = open(7261)
+	local K, px = ns.ListKit, ns.U(ns.Pixel())
+	local moved = 0
+	local function whole(what)
+		for _, row in ipairs(ns.F.rows) do
+			if row:IsShown() then
+				local _, _, _, _, y = row:GetPoint(1)
+				local by = (y + ns.U(K.heldH + K.tops[row.idx])) / px -- how far from its place in a list at its top
+				T.near(by, math.floor(by + 0.5), 1e-6, what .. ": row " .. row.idx)
+				T.near(by * px, ns.U(ns.S.listPos), px / 2 + 1e-6, what .. ": where the list is, to the nearest pixel")
+				moved = math.max(moved, by)
+			end
+		end
+	end
+	for i = 1, 12 do
+		WOW.RunScript(ns.F.list, "OnMouseWheel", -1)
+		WOW.Advance(0.03)
+		whole("on its way, " .. i)
+	end
+	WOW.Advance(1)
+	whole("at rest")
+	K.SetListPos(40.1)
+	whole("dragged")
+	T.ok(moved > 100, "fixture: the list moved")
+end)
+T.catches("local drawn = ns.Whole(pos)", "local drawn = pos")
 
 T.test("the wheel's glide takes 0.2 s, eased out, and notches during it add up (CQT's wheel)", function()
 	local ns = open(7261)

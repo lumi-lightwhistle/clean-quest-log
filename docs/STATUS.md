@@ -31,7 +31,7 @@
 ## Missing choose-one items (22 Dec; `quirks/quests.md`): in game; not yet: login
 
 ## Next
-- First hovers (`quests.md`): in 1.0.2.
+- Whole-pixel list (`list.md`): in 1.0.3.
 - No XP bar at the highest level (`xp-bar.md`): in game, committed. Not: a real level-up.
 - Page links (43): a star chart awaits a pick. https://claude.ai/artifact/6ZgMxYYXoKyZoTjXvJseVU
 - Polish (44): committed. Not in game: the log on the left, combat, a failed quest.
