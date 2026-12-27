@@ -3,6 +3,20 @@
 A version written here by hand is the next release, in these words. The others come from the pull requests' titles
 (`docs/RELEASING.md`) and are on the [Releases page](https://github.com/lumi-lightwhistle/clean-quest-log/releases).
 
+## 1.1.0
+
+**The whole quest log works with a controller**, when you play with the game's controller interface:
+
+- **Read, focus, share or abandon** a quest, see its places on the map and walk its whole chain, all from the D-pad. The buttons are shown under the log
+- **Search, sorting and settings** work with it too
+- **In a fight** the game's own quest log opens instead, as add-ons can't use the controller then
+- **This is new:** nobody has tried it with a real controller yet, or in a fight. If a button does something odd, please
+  [tell us on GitHub](https://github.com/lumi-lightwhistle/clean-quest-log/issues). Settings > Window > "Use the game's quest log" gives you the game's own log back
+
+For the mouse too:
+
+- **"Track all" and "Untrack all"** in a zone's menu
+
 ## 1.0.1
 
 - **Booty Bay and other towns** show their zone's map on their heading again, whichever Questie you have
