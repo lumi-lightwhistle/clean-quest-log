@@ -1,4 +1,4 @@
-## Interface: 16001
+## Interface: 16001, 16002
 ## Title: Clean Quest Log
 ## Notes: A clean, classic quest log: list, parchment page, XP bar and quest chain drawer.
 ## Author: Jack

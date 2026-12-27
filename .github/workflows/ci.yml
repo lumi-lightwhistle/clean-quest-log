@@ -70,6 +70,8 @@ jobs:
           VERSION: ${{ steps.next.outputs.version }}
         run: |
           sed -i "s/^## Version: .*/## Version: $VERSION/" CleanQuestLog.toc
+      - name: The WoW Forever versions it is for (live, and the test realm's)
+        run: python tools/game_versions.py --write | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Install lupa
         run: pip install lupa==2.8
       - name: Take the comments out of the Lua, as a release does
