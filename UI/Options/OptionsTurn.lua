@@ -136,6 +136,7 @@ function K.Turns(f, over, y)
 	end
 	x = ns.Spring(0, draw, 0.002, 1, over)
 	return function(on, snap)
+		f.padOut = not on
 		x:Go(on and 1 or 0, snap, O.turn.kick)
 		draw()
 	end
@@ -180,7 +181,7 @@ function W.Arm()
 end
 
 function W.Come()
-	W.leaving = nil
+	W.leaving, W.panel.padOut = nil, nil
 	seen:Go(1)
 	ns.Wait(O.rest.ready, "settings", function()
 		if W.panel:IsVisible() then
@@ -192,7 +193,7 @@ end
 -- Shown but for a moment more: what shuts with it has shut (W.Left, OptionsWindow.lua).
 function W.Go()
 	if W.panel:IsVisible() and not W.leaving then
-		W.leaving = true
+		W.leaving, W.panel.padOut = true, true
 		W.Left()
 		seen:Go(0)
 	elseif not W.leaving then

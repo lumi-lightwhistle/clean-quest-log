@@ -14,8 +14,8 @@
 -- shrink button with the game's "quest log open" setting, the side-panel button, OpenQuestLog from the bonus tracker or
 -- another add-on) still ends here.
 -- The game's map is left open for the dock to take (its panel parked out of sight, MapDockPanel.lua); the popup is shut
--- with HideUIPanel (the panel manager's secure delegate). Nothing of the game's is replaced. Left to the game: the
--- gamepad UI; in combat, the popup (HideUIPanel is refused then) and a map or panel that is protected.
+-- with HideUIPanel (the panel manager's secure delegate). Nothing of the game's is replaced. Left to the game: with a
+-- controller, what padRefuses says; in combat, the popup (HideUIPanel is refused then) and a map or panel that is protected.
 local _, ns = ...
 
 local R = {}
@@ -37,8 +37,10 @@ local function popup()
 	return rawget(_G, "QuestLogPopupDetailFrame")
 end
 
-local function gamepad()
-	return InputUtil.IsGamepadUIEnabled()
+-- With the game's controller interface on: its own log where the player keeps that, and in a fight, when the controller can't be handed
+-- to a window of ours; one that is open stays, to be read (UI/Pad/PadHand.lua).
+local function padRefuses()
+	return ns.Pad.On() and not (ns.PadWanted() and (ns.frame:IsShown() or not ns.Pad.Restricted()))
 end
 
 -- The quest the game's panel shows on its details page (its own field), else none: the list.
@@ -51,9 +53,9 @@ end
 ----------------------------------------
 -- The router
 ----------------------------------------
--- A request this window can take now: not with the gamepad UI, not in combat when a frame it moves is protected.
+-- A request this window can take now: not in combat when a frame it moves is protected.
 function R.CanTake()
-	if not ns.frame or gamepad() then
+	if not ns.frame or padRefuses() then
 		return false
 	end
 	local D = ns.MapDock

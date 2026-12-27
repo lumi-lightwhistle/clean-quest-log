@@ -127,6 +127,7 @@ local function build()
 		ns.Ink(self.label, c)
 	end)
 	ask.later = later
+	later.padSkip, ask.use.padSkip = true, true -- B and A
 	ns.Paint(function()
 		for _, card in ipairs(ask.cards) do
 			rim(card)
@@ -198,6 +199,15 @@ end
 function ns.HideMapAsk()
 	if ask then
 		ask:Hide()
+	end
+end
+
+-- The card that is picked.
+function ns.MapAskCard()
+	for _, card in ipairs(ask.cards) do
+		if card.kind == ask.sel then
+			return card
+		end
 	end
 end
 

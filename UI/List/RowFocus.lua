@@ -158,7 +158,7 @@ end
 
 local function button(row)
 	local b = CreateFrame("Button", nil, row)
-	b.row = row
+	b.row, b.padSkip = row, true -- X and the menu do its job
 	b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	b:SetScript("OnEnter", enter)
 	b:SetScript("OnLeave", leave)

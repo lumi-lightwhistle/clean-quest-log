@@ -249,7 +249,7 @@ end
 
 -- The pointer left it, or it went.
 function Li.Unpeek(owner)
-	if Li.hush and Li.hush.owner == owner and not owner:IsMouseOver() then
+	if Li.hush and Li.hush.owner == owner and not (owner:IsMouseOver() or ns.PadOn(owner)) then
 		Li.hush = nil
 	end
 	if Li.peek and Li.peek.owner == owner then

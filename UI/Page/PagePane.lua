@@ -376,10 +376,6 @@ local function drawScroll()
 	placeFade(H, total - H - S.pageOff > 0.5)
 end
 
-function ns.ScrollPage(d) -- test hook
-	ns.S.pageOff = (ns.S.pageOff or 0) + d
-	drawScroll()
-end
 K.DrawScroll = drawScroll
 
 function K.PageOff()
@@ -390,4 +386,11 @@ function K.SetPageOff(v)
 	ns.S.pageOff = v
 	drawScroll()
 	return ns.S.pageOff
+end
+
+-- The page d units on, now; true when it moved.
+function ns.ScrollPage(d)
+	local was = K.PageOff()
+	ns.StopGlide("page")
+	return K.SetPageOff(was + d) ~= was
 end

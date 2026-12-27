@@ -22,12 +22,17 @@ local function map(p)
 	K.Setting(p, fade, "map", { note = 440 })
 end
 
+local windows = { "mapSide", "scale", "xpShow" } -- what is on the page
 local function window(p)
 	local wide = { note = 440 }
 	K.Title(p, "Window", "How big this window is, and what goes where in it.")
 	K.Block(p, "mapSide")
 	K.Setting(p, "scale")
 	K.Setting(p, "xpShow", "none", wide)
+	if ns.Pad.On() then
+		windows[#windows + 1] = "padStock"
+		K.Setting(p, { "padStock", label = "Use the game's quest log", note = "With a controller. To see this window again, type /cql" }, nil, wide)
+	end
 end
 
 local function sound(p)
@@ -53,6 +58,6 @@ ns.OPTION_PAGES = {
 	{ group = "Quests", name = "Quest page", build = K.QuestPage, shows = "page", fields = { "swapMotion", "repMedal", "chooseStrong" } },
 	{ name = "Quest chain", build = K.ChainPage, shows = "chain", fields = { "mapChain", "chainRows" } },
 	{ group = "General", name = "Map", build = map, shows = "page", fields = { "dimOthers" } },
-	{ name = "Window", build = window, shows = "list", fields = { "mapSide", "scale", "xpShow" } },
+	{ name = "Window", build = window, shows = "list", fields = windows },
 	{ name = "Sound", build = sound, shows = "list", fields = { "soundWindow", "soundFocus" } },
 }

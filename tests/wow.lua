@@ -114,7 +114,7 @@ NOOP.SetGradient = function(self, way, a, b)
 	self._graded, self._alpha = true, 1
 	return keep(self, way, { r = a.r, g = a.g, b = a.b, a = a.a }, { r = b.r, g = b.g, b = b.b, a = b.a })
 end
-WOW.FORBIDDEN = { EnableKeyboard = true, SetPropagateKeyboardInput = true } -- PLAN.md 4.12: never called
+WOW.FORBIDDEN = { EnableKeyboard = true } -- PLAN.md 4.12: never called
 
 local Frame = {}
 local methods = {}
@@ -346,9 +346,12 @@ function methods:GetFrameStrata()
 	return self._strata or "MEDIUM"
 end
 function methods:EnableMouse(on)
-	self._mouse = on and true or false
+	self._mouse, self._mouseSet = on and true or false, true
 end
 function methods:IsMouseEnabled()
+	if self._mouseSet == nil and (self._kind == "Button" or self._kind == "CheckButton" or self._kind == "EditBox") then
+		return true -- these take it as they are made
+	end
 	return self._mouse
 end
 function methods:GetButtonState()
@@ -606,6 +609,39 @@ function methods:GetRect()
 	return l / es, b / es, (r - l) / es, (t - b) / es
 end
 
+-- As this client: in the screen's own pixels, whatever the frame's scale.
+function methods:GetScaledRect()
+	local l, t, r, b = absRect(self)
+	if l then
+		return l, b, r - l, t - b
+	end
+end
+
+-- With a controller (tests/test_pad.lua turns its interface on). A frame's click is a button's alone; what a frame is told as the pointer
+-- comes to it and leaves; the pad's presses, which a fight refuses an add-on to turn on, off or pass on.
+function methods:HasScript(handler)
+	return handler ~= "OnClick" or self._kind == "Button" or self._kind == "CheckButton"
+end
+function methods:FocusEnter()
+	WOW.RunScript(self, "OnEnter", false)
+end
+function methods:FocusExit()
+	WOW.RunScript(self, "OnLeave", false)
+end
+local function padCall(self, name, v)
+	if not InputUtil.IsGamepadUIEnabled() then
+		WOW.keyboardCalls[#WOW.keyboardCalls + 1] = name
+	elseif InCombatLockdown() then
+		error("blocked: " .. name .. " in combat lockdown", 3)
+	end
+	self[name == "EnableGamePadButton" and "_pad" or "_passes"] = v
+end
+function methods:EnableGamePadButton(on)
+	padCall(self, "EnableGamePadButton", on)
+end
+function methods:SetPropagateKeyboardInput(on)
+	padCall(self, "SetPropagateKeyboardInput", on)
+end
 -- Text
 function methods:SetText(t)
 	if self._kind == "Button" or self._kind == "CheckButton" then
@@ -834,6 +870,7 @@ end
 -- Scroll frames
 function methods:SetVerticalScroll(v)
 	self._vscroll = v
+	run(self, "OnVerticalScroll", v)
 end
 function methods:GetVerticalScroll()
 	return self._vscroll or 0
@@ -1839,6 +1876,25 @@ end
 InputUtil = {}
 function InputUtil.IsGamepadUIEnabled()
 	return false
+end
+-- The game's controller side (tests/test_pad.lua has it do its work): there with a mouse too, with nothing in it.
+GamepadMode = { FrameControlsManager = { shownFrames = {}, isUIFocused = false } }
+SmartNavigation = {}
+function SmartNavigation_MarkScrollFrameMaintainPreviousButtonOnScroll() end
+C_RestrictedActions = {}
+function C_RestrictedActions.IsAddOnRestrictionActive()
+	return WOW.restricted or InCombatLockdown()
+end
+Enum.AddOnRestrictionType = { Combat = 0 }
+Enum.AddOnRestrictionState = { Inactive = 0, Activating = 1, Active = 2 }
+InputIconTextureSetUtility = {}
+function InputIconTextureSetUtility.GetNormalActiveInputIconButtonTexture() end
+function GameTooltip_ShowCompareItem() end
+function DressUpLink(link)
+	WOW.dressed = link
+end
+function C_Item.IsDressableItemByID()
+	return true
 end
 MenuUtil = {}
 function MenuUtil.CreateContextMenu() end -- T.FakeMenu (tests/harness.lua) keeps what it makes

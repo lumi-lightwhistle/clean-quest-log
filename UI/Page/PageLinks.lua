@@ -128,7 +128,7 @@ end
 function K.EndLinks(B)
 	for _, btn in ipairs({ B.metaBtn, B.giverBtn }) do
 		if btn.over then
-			local settle = btn:IsMouseOver() and enter or leave
+			local settle = (btn:IsMouseOver() or ns.PadOn(btn)) and enter or leave
 			settle(btn)
 		end
 	end

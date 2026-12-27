@@ -17,8 +17,23 @@ local function canUntrack()
 	return QuestUtil.CanRemoveQuestWatch() and true or false
 end
 
--- Track or untrack; at the watch limit nothing is added and the game's red line says so, as its own log does; a watch the game
--- holds stays. True when it changed.
+-- Tracked, unless the player is at the watch limit: the game's red line says so then, as its own log does.
+local function watch(id)
+	if C_QuestLog.GetNumQuestWatches() >= Constants.QuestWatchConsts.MAX_QUEST_WATCHES then
+		UIErrorsFrame:AddMessage(OBJECTIVES_WATCH_TOO_MANY, 1.0, 0.1, 0.1, 1.0)
+		return false
+	end
+	C_QuestLog.AddQuestWatch(id)
+	return true
+end
+
+-- The player's own click: shown at once.
+local function watched()
+	Snap.Request(false)
+	ns.OnChanged({ watch = {} })
+end
+
+-- Track or untrack; at the watch limit nothing is added; a watch the game holds stays. True when it changed.
 local function toggleTrack(id)
 	if not id then
 		return false
@@ -28,15 +43,23 @@ local function toggleTrack(id)
 			return false
 		end
 		C_QuestLog.RemoveQuestWatch(id)
-	elseif C_QuestLog.GetNumQuestWatches() >= Constants.QuestWatchConsts.MAX_QUEST_WATCHES then
-		UIErrorsFrame:AddMessage(OBJECTIVES_WATCH_TOO_MANY, 1.0, 0.1, 0.1, 1.0)
+	elseif not watch(id) then
 		return false
-	else
-		C_QuestLog.AddQuestWatch(id)
 	end
-	Snap.Request(false)
-	ns.OnChanged({ watch = {} }) -- the player's own click: shown at once
+	watched()
 	return true
+end
+
+-- All of `ids` tracked (on) or untracked, as one click; at the watch limit the rest stays untracked.
+function ns.TrackAll(ids, on)
+	for _, id in ipairs(ids) do
+		if not on then
+			C_QuestLog.RemoveQuestWatch(id)
+		elseif not watch(id) then
+			break
+		end
+	end
+	watched()
 end
 
 ----------------------------------------
@@ -76,10 +99,16 @@ local function questLink(id)
 	return name and name ~= "" and ("|cff%s|Hquest:%d:0|h[%s]|h|r"):format(YELLOW, id, name) or nil
 end
 
+-- A link has somewhere to go: with a controller only an open chat box, as one opened from here would leave the game's own chat broken
+-- (docs/agents/quirks/gamepad.md).
+function ns.CanLink()
+	return not ns.Pad.On() or ns.ChatBox() ~= nil
+end
+
 -- The quest's link into the open chat box, else a new one opened with it. Returns true when placed.
 function ns.LinkQuest(id)
 	local link = questLink(id)
-	if not link then
+	if not (link and ns.CanLink()) then
 		return false
 	end
 	if ns.ChatBox() then

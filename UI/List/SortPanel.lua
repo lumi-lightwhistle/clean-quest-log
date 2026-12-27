@@ -44,7 +44,7 @@ end
 -- The game's menu: its ground, a title, a divider, a row with a round tick
 ----------------------------------------
 -- Its ground twice: once is a little clear, and the list would show through the words.
-local function ground(p)
+function ns.MenuGround(p)
 	local G = L.sort.ground
 	for i = 1, 2 do
 		local t = p:CreateTexture(nil, "BACKGROUND", nil, i - 8)
@@ -244,6 +244,67 @@ local function press(s, button)
 end
 
 ----------------------------------------
+-- With a controller (UI/Pad/PadKeys.lua): A picks a group up, Up and Down carry it, A puts it down, B back where it was
+----------------------------------------
+local before -- the picks as one was picked up
+
+local function place()
+	drag.strip:SetPoint("TOPLEFT", F.sortPanel, "TOPLEFT", U(L.sort.inset.x - L.sort.strips.lift.x),
+		-U(F.sortPanel.stripsY + slotY(drag.at) - L.sort.strips.lift.y))
+end
+
+function ns.SortCarried()
+	return drag ~= nil and drag.pad == true
+end
+
+function ns.SortPress(stop)
+	if ns.SortCarried() then
+		drop()
+	elseif stop and stop.group then
+		drop()
+		before = { sortGroups = ns.Setting("sortGroups"), sortMine = ns.Setting("sortMine") }
+		for i, group in ipairs(before.sortMine) do
+			if group == stop.group then
+				drag = { strip = stop, at = i, pad = true }
+			end
+		end
+		pickUp()
+		place()
+	elseif stop and stop.Click then
+		stop:Click("LeftButton")
+	end
+end
+
+-- One place on with what is carried; false when nothing is.
+function ns.SortCarry(way)
+	if not ns.SortCarried() then
+		return false
+	end
+	local order, from = ns.Setting("sortMine"), drag.at
+	local to = max(1, min(#order, from + way))
+	if to ~= from then
+		order, drag.at = Logic.MoveGroup(order, from, to), to
+		ns.SetSortMine(order)
+		place()
+	end
+	return true
+end
+
+function ns.SortBack()
+	if ns.SortCarried() then
+		ns.KeepSettings(before)
+		drop()
+	else
+		F.sortPanel:Hide()
+	end
+end
+
+function ns.SortStart()
+	local p = F.sortPanel
+	return ns.Setting("sortGroups") == "mine" and p.strips[ns.Setting("sortMine")[1]] or p.choices[1]
+end
+
+----------------------------------------
 -- The panel
 ----------------------------------------
 -- Over the list, on the header's controls (F.listCtl): it goes with them.
@@ -255,7 +316,7 @@ local function build()
 	p:SetFrameLevel(F.listCtl:GetFrameLevel() + p.raise)
 	p:Hide()
 	p:EnableMouse(true)
-	ground(p)
+	ns.MenuGround(p)
 	p.choices, p.strips = {}, {}
 	local w, y = S.w - 2 * S.inset.x, S.inset.top
 	for _, r in ipairs(ROWS) do

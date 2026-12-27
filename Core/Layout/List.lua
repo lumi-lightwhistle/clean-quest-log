@@ -152,3 +152,10 @@ L.sort = { icon = px(36), raise = 30, w = px(352), out = px(2), down = px(9), in
 	strips = { over = 12, slip = px(4), room = px(196), top = px(8), step = px(47), h = px(42), hang = px(28), icon = 14,
 		grip = { x = px(13), w = px(14), h = px(24), a = 0.55, hot = 0.95 }, off = { a = 0.45, grey = 0.6 },
 		lift = { x = px(14), y = px(7), shade = px(20), a = 0.75 } } }
+
+----------------------------------------
+-- With a controller (UI/Pad/, round 83): clear: this much stays between what the pointer goes to and the end of what scrolls; the strip of
+-- prompts under the window, at the game's own sizes (Blizzard_GamepadSharedUtility); the menu under a row, as the sort panel's.
+----------------------------------------
+L.pad = { clear = 26, strip = { h = 44, pad = 10, icon = 24, gap = 4, apart = 15, slash = { w = 8, h = 14 }, font = TY.body, x = 1, y = 15.5 },
+	menu = { raise = 60, w = 150, words = 13, x = 25, y = 2, hot = 0.17 } }

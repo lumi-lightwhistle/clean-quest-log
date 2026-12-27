@@ -60,6 +60,11 @@ function ns.ItemInfo(id)
 	return name, quality, icon
 end
 
+-- Its link for the chat; nil while it isn't loaded.
+function ns.ItemLink(id)
+	return (select(2, info(id)))
+end
+
 ----------------------------------------
 -- The game's tooltip on it: the quest log's, else the item's, else its name
 ----------------------------------------
@@ -91,6 +96,9 @@ function ns.ItemTip(self)
 		ok = true
 	end
 	GameTooltip:SetShown(ok)
+	if ok and ns.PadOn(self) then -- a controller has no Shift: what you wear beside it at once, as in the game's own log
+		pcall(GameTooltip_ShowCompareItem, GameTooltip)
+	end
 end
 
 -- Item id's tooltip filled and shut at once, in no one's sight: other add-ons have done their part on it (App/Ahead.lua says why). False

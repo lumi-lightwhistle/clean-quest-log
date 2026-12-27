@@ -759,17 +759,17 @@ T.test("right-click on a zone header: this zone, then Collapse all / Expand all 
 	ns.SelectQuest(ns.M.quests[1].id) -- the list's top in view (Map mode's list is short)
 	local z = ns.M.quests[1].zone
 	WOW.RunScript(zoneRow(ns, z), "OnClick", "RightButton")
-	T.eq(shape(log), z .. " | Collapse | -- | Collapse all | Expand all (off)")
+	T.eq(shape(log), z .. " | Collapse | Track all | Untrack all (off) | -- | Collapse all | Expand all (off)")
 	pick(log, "Collapse")
 	T.eq(ns.cdb.closed[z], true)
 	WOW.RunScript(zoneRow(ns, z), "OnClick", "RightButton")
-	T.eq(shape(log), z .. " | Expand | -- | Collapse all | Expand all", "some shut: both")
+	T.eq(shape(log), z .. " | Expand | Track all | Untrack all (off) | -- | Collapse all | Expand all", "some shut: both")
 	pick(log, "Collapse all")
 	for _, r in ipairs(ns.rows) do
 		T.ok(r.kind ~= "zone" or not r.open, "every zone shut, the one shut before too")
 	end
 	WOW.RunScript(zoneRow(ns, z), "OnClick", "RightButton")
-	T.eq(shape(log), z .. " | Expand | -- | Collapse all (off) | Expand all")
+	T.eq(shape(log), z .. " | Expand | Track all | Untrack all (off) | -- | Collapse all (off) | Expand all")
 	pick(log, "Expand all")
 	for _, r in ipairs(ns.rows) do
 		T.ok(r.kind ~= "zone" or r.open, "every zone open")

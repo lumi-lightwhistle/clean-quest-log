@@ -134,7 +134,7 @@ local GRIP_RAISE = 4 -- above the rows (area + 2) and their buttons (+ 3), under
 function ns.ThumbDrag(area, thumb, key, get, set, info)
 	local grip = CreateFrame("Frame", nil, area)
 	thumb.grip = grip
-	grip.raise = GRIP_RAISE
+	grip.raise, grip.padSkip = GRIP_RAISE, true
 	grip:SetFrameLevel(area:GetFrameLevel() + GRIP_RAISE)
 	grip:SetAllPoints(thumb)
 	grip:EnableMouse(true)
@@ -201,7 +201,7 @@ function ns.HoverThumb(pane, thumb)
 		acc = first and HOVER_EVERY or acc + dt -- as the pane comes, at once: the pointer may have left it meanwhile
 		if acc >= HOVER_EVERY then
 			acc = 0
-			over = (thumb.grip and thumb.grip.dragging) or pane:IsMouseOver() -- one widget call a check
+			over = (thumb.grip and thumb.grip.dragging) or pane:IsMouseOver() or ns.PadOn(pane, true) -- one widget call a check
 		end
 		if over and v < 1 then
 			v = min(1, v + dt / inT)

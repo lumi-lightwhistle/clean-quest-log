@@ -7,20 +7,21 @@ local _, ns = ...
 ----------------------------------------
 ns.GameNames = [[
 ABANDON_QUEST_CONFIRM ABANDON_QUEST_CONFIRM_WITH_ITEMS ACCEPT CANCEL COMPLETE ClearOverrideBindings CreateColor CreateFrame
-  DEFAULT_CHAT_FRAME GameTooltipTextLeft1 GameTooltipTextRight1 GameTooltip_Hide GetBindingKey GetCVar GetCVarBool
-  GetCursorPosition GetDifficultyColor GetInventoryItemID GetMaxPlayerLevel GetMouseFoci GetNumQuestLogChoices
-  GetNumQuestLogRewards GetNumSubgroupMembers GetPhysicalScreenSize GetQuestDifficultyColor GetQuestLink GetQuestLogChoiceInfo
-  GetQuestLogItemLink GetQuestLogQuestText GetQuestLogRewardInfo GetQuestLogRewardMoney GetQuestLogRewardXP GetRealZoneText
-  GetSubZoneText GetTime GetUIPanel GetUnitName GetZoneText HOME HandleModifiedItemClick HaveQuestRewardData HideUIPanel
-  ITEM_QUALITY_COLORS InCombatLockdown IsInGroup IsInRaid IsModifiedClick IsModifierKeyDown IsMouseButtonDown IsShiftKeyDown
-  MAP_AND_QUEST_LOG OBJECTIVES_WATCH_TOO_MANY PlaySound RAID_CLASS_COLORS REPUTATION RegisterStateDriver SOUNDKIT
-  STOP_SUPER_TRACK_QUEST SUPER_TRACK_QUEST SetCVar SetOverrideBindingClick SlashCmdList StaticPopup_Visible UIErrorsFrame UIParent
-  UISpecialFrames UnitClass UnitExists UnitFactionGroup UnitGUID UnitLevel UnitName UnitXP UnitXPMax WORLD WorldFrame date
-  debugprofilestop debugstack geterrorhandler hooksecurefunc issecretvalue
+  DEFAULT_CHAT_FRAME DressUpLink GameTooltipTextLeft1 GameTooltipTextRight1 GameTooltip_Hide GameTooltip_ShowCompareItem
+  GetBindingKey GetCVar GetCVarBool GetCursorPosition GetDifficultyColor GetInventoryItemID GetMaxPlayerLevel GetMouseFoci
+  GetNumQuestLogChoices GetNumQuestLogRewards GetNumSubgroupMembers GetPhysicalScreenSize GetQuestDifficultyColor GetQuestLink
+  GetQuestLogChoiceInfo GetQuestLogItemLink GetQuestLogQuestText GetQuestLogRewardInfo GetQuestLogRewardMoney GetQuestLogRewardXP
+  GetRealZoneText GetSubZoneText GetTime GetUIPanel GetUnitName GetZoneText HOME HandleModifiedItemClick HaveQuestRewardData
+  HideUIPanel ITEM_QUALITY_COLORS InCombatLockdown IsInGroup IsInRaid IsModifiedClick IsModifierKeyDown IsMouseButtonDown
+  IsShiftKeyDown MAP_AND_QUEST_LOG OBJECTIVES_WATCH_TOO_MANY PlaySound RAID_CLASS_COLORS REPUTATION RegisterStateDriver SOUNDKIT
+  STOP_SUPER_TRACK_QUEST SUPER_TRACK_QUEST SetCVar SetOverrideBindingClick SlashCmdList SmartNavigation
+  SmartNavigation_MarkScrollFrameMaintainPreviousButtonOnScroll StaticPopup_Visible UIErrorsFrame UIParent UISpecialFrames
+  UnitClass UnitExists UnitFactionGroup UnitGUID UnitLevel UnitName UnitXP UnitXPMax WORLD WorldFrame date debugprofilestop
+  debugstack geterrorhandler hooksecurefunc issecretvalue
 C_AddOns: GetAddOnMetadata IsAddOnLoaded
 C_CurrencyInfo: GetCoinTextureString
 C_GameRules: IsGameRuleActive
-C_Item: GetItemIconByID GetItemInfo
+C_Item: GetItemIconByID GetItemInfo IsDressableItemByID
 C_Map: GetAreaInfo GetBestMapForUnit GetFallbackWorldMapID GetMapArtID GetMapArtLayerTextures GetMapArtLayers GetMapChildrenInfo
   GetMapInfo MapHasArt OpenWorldMap
 C_MapExplorationInfo: GetExploredMapTextures
@@ -30,15 +31,20 @@ C_QuestLog: AbandonQuest AddQuestWatch CanAbandonQuest GetAbandonQuest GetAbando
   GetQuestsOnMap GetSelectedQuest GetTitleForQuestID IsComplete IsFailed IsOnQuest IsPushableQuest IsQuestFlaggedCompleted
   IsUnitOnQuest ReadyForTurnIn RemoveQuestWatch RequestLoadQuestByID SetAbandonQuest SetSelectedQuest
 C_Reputation: GetFactionDataByID
+C_RestrictedActions: IsAddOnRestrictionActive
 C_SuperTrack: ClearAllSuperTracked GetSuperTrackedQuestID SetSuperTrackedQuestID
 C_Texture: GetAtlasInfo
 C_Timer: After NewTicker
 C_TooltipInfo: GetQuestPartyProgress
 ChatFrameUtil: GetActiveWindow InsertLink OpenChat
 Constants.QuestWatchConsts: MAX_QUEST_WATCHES
+Enum.AddOnRestrictionState: Activating Inactive
+Enum.AddOnRestrictionType: Combat
 Enum.GameRule: WorldMapDisabled
 Enum.TooltipDataLineType: QuestPlayer
 GameTooltip: SetItemByID SetQuestLogItem
+GamepadMode.FrameControlsManager: shownFrames
+InputIconTextureSetUtility: GetNormalActiveInputIconButtonTexture
 InputUtil: IsGamepadUIEnabled
 Item: CreateFromItemID
 MenuUtil: CreateContextMenu

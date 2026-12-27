@@ -376,7 +376,7 @@ ONE_WAY = [
     (r"\bOnMouseDown\b", ("Core/Press.lua", "Core/Scroll.lua", "UI/Frame/Swap.lua", "UI/Frame/Window.lua", "UI/List/ListRows.lua", "UI/List/RowParty.lua",
                           "UI/List/SortPanel.lua", "UI/Options/OptionsHand.lua"),
      "a press of its own: ns.Press (Core/Press.lua)"),
-    (r"\bInCombatLockdown\b", ("Core/Core.lua", "App/Keys.lua"), "a fight asked about by hand: ns.InCombat (Core/Core.lua)"),
+    (r"\bInCombatLockdown\b", ("Core/Core.lua", "App/Keys.lua", "UI/Pad/PadHand.lua"), "a fight asked about by hand: ns.InCombat (Core/Core.lua)"),
     (r"\bIsProtected\b", ("Core/Core.lua",), "a locked frame asked about by hand: ns.Locked (Core/Core.lua)"),
     (r"\bOnUpdate\b", ("Core/Clock.lua",), "a clock of its own: ns.EachFrame, ns.Watch or ns.WhileShown (Core/Clock.lua), guarded and in order"),
     (r"\bC_Timer\b", ("Core/Core.lua",), "a timer of its own: ns.After or ns.Every (Core/Core.lua), which keep an error for /cql check"),
@@ -530,8 +530,6 @@ UNUSED_ALLOW = {  # an ns function: why nothing in the add-on calls it
     "QuestRGB": "a frozen name: the ideas and list suites ask a level's colour with it",
     "ScrollDrawer": "a test hook: the chainrows suite scrolls the chain with it",
     "Resting": "a test hook: whether any of the settings' movement still runs",
-    "ScrollPage": "a test hook: the details, ideas and pagefx suites scroll the page with it",
-    "SearchOpen": "a test hook: the ideas, keys and select suites ask whether the search's field is open with it",
 }
 ART_SRC = TOOLS / "art-src"
 

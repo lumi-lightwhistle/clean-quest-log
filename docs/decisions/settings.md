@@ -5,7 +5,7 @@ the pages docked beside the log) are in `docs/history/decisions-archive.md`.
 
 ## Open deviations (BUILD-NOTES: reported, not "fixed")
 - **Untested risk:** another session's review found that `MenuUtil.CreateContextMenu` taints gamepad-mode state in
-  CleanQuestTracker; our cog menu uses the same call. Not tried here with the gamepad UI on.
+  CleanQuestTracker; our cog menu uses the same call. With a controller the log draws its own menus since 27 Dec (`gamepad.md`).
 
 ## Designed again from nothing: ten pages beside the log (round 82, 25 Dec 2026)
 The user: "Completely forget how it looks today ... design the best architecture and partitioning and grouping of information"; "It can't be cluttered. It
