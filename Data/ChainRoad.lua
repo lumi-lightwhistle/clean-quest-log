@@ -34,12 +34,13 @@ end
 Logic.Has = has
 
 -- The links of the quests that count for you, as qid's list needs them, each asked once: the other faction's are none (mask), nor
--- another class's (class; never qid itself).
+-- another class's (class; never qid itself), nor one that isn't in the game (db.hidden; you have done it: it is).
 function Logic.ChainLinks(qid, db, mask, class)
 	local rec, L = recReader(db), {}
 	local function ok(id)
 		local r = rec(id)
 		return id == qid or next(r) ~= nil and Logic.FactionOK(r, mask) and Logic.ClassOK(r, class)
+			and not (db.hidden and db.hidden(id) and not L.had(id))
 	end
 	local function once(find)
 		local kept = {}
@@ -75,13 +76,14 @@ function Logic.ChainLinks(qid, db, mask, class)
 	L.parts = once(function(id, add)
 		each(ids(rec(id).childQuests), add)
 	end)
-	-- What it asks for itself: every one of `all`, any one of `any`.
-	local function asks(field)
-		return once(function(id, add)
-			each(ids(rec(id)[field]), add)
-		end)
-	end
-	L.all, L.any = asks("preQuestGroup"), asks("preQuestSingle")
+	-- What it asks for itself: every one of `all` (the one it opens during too), any one of `any`.
+	L.all = once(function(id, add)
+		each(ids(rec(id).preQuestGroup), add)
+		each(ids(rec(id).availableStartingWith), add)
+	end)
+	L.any = once(function(id, add)
+		each(ids(rec(id).preQuestSingle), add)
+	end)
 	-- The quests that lead to it.
 	L.before = once(function(id, add)
 		local function own(q)
@@ -93,78 +95,172 @@ function Logic.ChainLinks(qid, db, mask, class)
 		each(L.parts(id), add)
 		each(ids(rec(id).parentQuest), own)
 	end)
-	-- What it leads to: the next one it names, what it is a part of. lone: when it says neither, those that ask for it: the next when it is
-	-- one.
+	-- What it leads to: the next one it names (or is there to send you to), what it is a part of. askers: when it says neither, those that
+	-- ask for it.
 	L.after = once(function(id, add)
 		each(ids(rec(id).nextQuestInChain), add)
+		each(ids(rec(id).breadcrumbForQuestId), add)
 		each(ids(rec(id).parentQuest), add)
 	end)
-	L.lone = once(function(id, add)
-		for _, n in ipairs(db.after and db.after(id) or {}) do
-			if ok(n) then
-				add(n)
-				each(L.parts(n), add)
+	L.askers = once(function(id, add)
+		each(db.after and db.after(id), add)
+	end)
+	local function shuts(a, b) -- a done or in your log: b can't be had
+		return has(ids(rec(b).exclusiveTo), a)
+	end
+	-- Whether you can no longer do it: Questie's "only one of these", said by the one shut out.
+	function L.locked(id)
+		for _, x in ipairs(ids(rec(id).exclusiveTo)) do
+			if x == qid or L.had(x) then
+				return true
 			end
 		end
-	end)
+		return false
+	end
+	-- Two versions of one quest, from two givers: one name, and you do one of them, or it is one you can do again and again (the Argent
+	-- Dawn's scourgestones, at three camps).
+	function L.twins(a, b)
+		local x, y = rec(a), rec(b)
+		local again = x.specialFlags == 1 and y.specialFlags == 1 and x.questLevel == y.questLevel
+		return x.name ~= nil and x.name == y.name and (again or shuts(a, b) or shuts(b, a))
+	end
+	-- Whether you do only one of these quests, several: "choice" when each shuts out every other, "settled" when a quest that one needs
+	-- shuts out the other (you chose before); else false.
+	local function against(a, b)
+		if shuts(a, b) or shuts(b, a) then
+			return "choice"
+		end
+		for _, p in ipairs(L.all(b)) do
+			if shuts(p, a) then
+				return "settled"
+			end
+		end
+		return false
+	end
+	function L.oneOf(list)
+		local all = #list > 1 and "choice"
+		for i = 2, #list do
+			for k = 1, i - 1 do
+				local is = against(list[k], list[i])
+				all = is == "choice" and all or is and all and is
+			end
+		end
+		return all
+	end
 	return L
 end
 
 ----------------------------------------
 -- The quests on the list, and their order
 ----------------------------------------
+-- Whether quest n comes after one of `list` too: that one must be done before it, itself or for what it needs.
+local function later(n, list, L)
+	local seen, queue, at = { [n] = true }, { n }, 1
+	while queue[at] and at < LIMIT do
+		local any = L.any(queue[at])
+		for _, need in ipairs({ L.all(queue[at]), any[2] and {} or any }) do
+			for _, p in ipairs(need) do
+				if not seen[p] and L.had(p) ~= 1 then
+					if has(list, p) then
+						return true
+					end
+					seen[p], queue[#queue + 1] = true, p
+				end
+			end
+		end
+		at = at + 1
+	end
+	return false
+end
+
+-- Where quest id leads: what it says itself; else the quests that ask for it and can still be had, one of each quest's versions (with none
+-- of those, the one you did), without those that come after another of them.
+local function leads(id, L)
+	local nxt = L.after(id)
+	if nxt[1] then
+		return nxt
+	end
+	local open, did = {}, {}
+	for _, n in ipairs(L.askers(id)) do
+		if L.had(n) == 1 then
+			did[#did + 1] = n
+		elseif not L.locked(n) then
+			local twin = false
+			for _, o in ipairs(open) do
+				twin = twin or L.twins(o, n)
+			end
+			open[#open + 1] = not twin and n or nil
+		end
+	end
+	local first = {}
+	for _, n in ipairs(open) do
+		first[#first + 1] = not later(n, open, L) and n or nil
+	end
+	return first[1] and first or open[1] and open or not did[2] and did or {}
+end
+
+-- What all of `list` lead to.
+local function shared(list, L)
+	local out = {}
+	for _, n in ipairs(leads(list[1], L)) do
+		local all = true
+		for i = 2, #list do
+			all = all and has(leads(list[i], L), n)
+		end
+		out[#out + 1] = all and n or nil
+	end
+	return out
+end
+
 -- Quest qid's list (the user, 25 Dec 2026: docs/decisions/chain.md): the quests you did that led to it, and those still to come: what
--- it leads to, and what that still needs. Every other branch is left out, and one you can no longer do (Questie's "only one of
--- these"). done, ahead: { id, ... }; nil when both are empty.
+-- it leads to, and what that still needs. Every other branch is left out, and one you can no longer do. Several at once with nothing to
+-- say which is next: a step when you do only one of them, else the list ends there and they are what it opens (the user, 27 Dec 2026).
+-- done, ahead, opens: { id, ... }; nil when all are empty.
 function Logic.ChainRoad(qid, L)
 	local had = L.had
-	local done, ahead, seen, taken = {}, {}, { [qid] = true }, { qid }
+	local done, ahead, opens, seen = {}, {}, {}, { [qid] = true }
 	local queue, at = { qid }, 1
 	while at <= #queue and #queue < LIMIT do
 		for _, p in ipairs(L.before(queue[at])) do
 			if not seen[p] then
 				seen[p], queue[#queue + 1] = true, p
 				if had(p) == 1 then
-					done[#done + 1], taken[#taken + 1] = p, p
+					done[#done + 1] = p
 				end
 			end
 		end
 		at = at + 1
 	end
-	local function locked(id)
-		for _, x in ipairs(ids(L.rec(id).exclusiveTo)) do
-			if x == qid or had(x) then
-				return true
-			end
-		end
-		for _, x in ipairs(taken) do
-			if has(ids(L.rec(x).exclusiveTo), id) then
-				return true
-			end
-		end
-		return false
-	end
 	local on = { [qid] = true }
 	for _, id in ipairs(done) do
 		on[id] = true
 	end
-	queue, at = { qid }, 1
+	queue = { qid }
 	local function take(id)
-		if not on[id] and #queue < LIMIT and not locked(id) then
+		if not on[id] and #queue < LIMIT and not L.locked(id) then
 			on[id], queue[#queue + 1] = true, id
 			local to = had(id) == 1 and done or ahead
 			to[#to + 1] = id
+			return true
 		end
 	end
-	while queue[at] do -- what it leads to
-		local nxt = L.after(queue[at])
-		if not nxt[1] and not L.lone(queue[at])[2] then
-			nxt = L.lone(queue[at])
+	local road, i = { qid }, 1
+	while road[i] do -- what it leads to
+		local nxt = leads(road[i], L)
+		local several = nxt[2] and not L.after(road[i])[1]
+		if several and not L.oneOf(nxt) then
+			opens, nxt = i == #road and nxt or opens, {}
 		end
+		local new = {}
 		for _, n in ipairs(nxt) do
-			take(n)
+			new[#new + 1] = take(n) and n or nil
 		end
-		at = at + 1
+		for _, n in ipairs(several and new[1] and shared(new, L) or new) do
+			if not several or take(n) then
+				road[#road + 1] = n
+			end
+		end
+		i = i + 1
 	end
 	at = 1
 	while queue[at] do -- what those need; of yours, its parts; of one you did, what you did
@@ -186,13 +282,17 @@ function Logic.ChainRoad(qid, L)
 					one = p
 					break
 				end
-				one = one or not locked(p) and p or nil
+				one = one or not L.locked(p) and p or nil
 			end
 			need({ one })
 		end
 		at = at + 1
 	end
-	return (done[1] or ahead[1]) and done, ahead
+	local rest = {}
+	for _, id in ipairs(opens) do
+		rest[#rest + 1] = not on[id] and id or nil
+	end
+	return (done[1] or ahead[1] or rest[1]) and done, ahead, rest
 end
 
 -- stepOf(id): the longest way to quest id through the list's (lists: { { id, ... }, ... }), by what either names of the other.

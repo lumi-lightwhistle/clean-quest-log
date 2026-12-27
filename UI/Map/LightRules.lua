@@ -143,5 +143,8 @@ end
 -- What the label says of who a chain step names: how step i of the chain's n stands, and the note's kind (C.note).
 function Logic.StepNote(state, i, n)
 	local done = state == "done"
+	if i > n then -- one the last step opens
+		return "Opens next", "not"
+	end
 	return (done and "Step %d: done" or "Step %d of %d: later"):format(i, n), done and "past" or "not"
 end

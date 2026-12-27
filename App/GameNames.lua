@@ -16,8 +16,8 @@ ABANDON_QUEST_CONFIRM ABANDON_QUEST_CONFIRM_WITH_ITEMS ACCEPT CANCEL COMPLETE Cl
   IsShiftKeyDown MAP_AND_QUEST_LOG OBJECTIVES_WATCH_TOO_MANY PlaySound RAID_CLASS_COLORS REPUTATION RegisterStateDriver SOUNDKIT
   STOP_SUPER_TRACK_QUEST SUPER_TRACK_QUEST SetCVar SetOverrideBindingClick SlashCmdList SmartNavigation
   SmartNavigation_MarkScrollFrameMaintainPreviousButtonOnScroll StaticPopup_Visible UIErrorsFrame UIParent UISpecialFrames
-  UnitClass UnitExists UnitFactionGroup UnitGUID UnitLevel UnitName UnitXP UnitXPMax WORLD WorldFrame date debugprofilestop
-  debugstack geterrorhandler hooksecurefunc issecretvalue
+  UnitClass UnitExists UnitFactionGroup UnitGUID UnitLevel UnitName UnitRace UnitXP UnitXPMax WORLD WorldFrame date
+  debugprofilestop debugstack geterrorhandler hooksecurefunc issecretvalue
 C_AddOns: GetAddOnMetadata IsAddOnLoaded
 C_CurrencyInfo: GetCoinTextureString
 C_GameRules: IsGameRuleActive
@@ -32,6 +32,7 @@ C_QuestLog: AbandonQuest AddQuestWatch CanAbandonQuest GetAbandonQuest GetAbando
   IsUnitOnQuest ReadyForTurnIn RemoveQuestWatch RequestLoadQuestByID SetAbandonQuest SetSelectedQuest
 C_Reputation: GetFactionDataByID
 C_RestrictedActions: IsAddOnRestrictionActive
+C_Spell: GetSpellName
 C_SuperTrack: ClearAllSuperTracked GetSuperTrackedQuestID SetSuperTrackedQuestID
 C_Texture: GetAtlasInfo
 C_Timer: After NewTicker

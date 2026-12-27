@@ -346,6 +346,74 @@ T.test("the header redraws only what changed; in a new look all of it is made ag
 	b.word.SetText = real
 end)
 
+T.test("the header at a fork (the user, 27 Dec 2026): how many the last step opens, their names under the pointer; on one of them, what it comes after", function()
+	local ns = open()
+	local b, F = ns.F.chainBar, ns.F
+	local function fork(...)
+		ns.Questie.Reset()
+		local c = T.Fork(ns.SelectedChain(), ...)
+		ns.Questie.AddNeeds(c)
+		ns.Redraw({ chain = true })
+	end
+	local function says()
+		return plain(b.word) .. " | " .. (b.next:IsShown() and plain(b.next) .. " " or "") .. plain(b.name)
+	end
+	fork("Opens 2 quests")
+	T.eq(says(), "Step 3 of 6 | Next " .. ns.SelectedChain().rows[4].title, "yours is not the last")
+	F.chainRows[6]:Click()
+	T.eq(says(), "Step 6 | Opens 2 quests", "the last isn't the end")
+	local real, red = GameTooltip.AddDoubleLine, nil
+	GameTooltip.AddDoubleLine = function(self, ...)
+		red = select(7, ...)
+		return real(self, ...)
+	end
+	over(b)
+	GameTooltip.AddDoubleLine = real
+	local t = WOW.tooltip.lines
+	T.eq(t[1].text, "Opens 2 quests")
+	T.eq(t[2].text, "[60] One Way")
+	T.eq(t[3].text .. " " .. t[3].right, "[60] Another Way Needs level 99")
+	T.near(red, ns.C.note.failed[2], 1e-6, "in red")
+	T.eq(t[4].text, "Hide the chain over the map")
+	off(b)
+	F.chainRows[8]:Click()
+	T.eq(says(), "Opens next | After Order Must Be Rest...", "the step it comes after")
+	T.eq(T.StateWord(F.pageBlocks.levelState), "Needs level 99", "its page says it too")
+	-- its page: what you have in green; a need too long for the line whole under it, what follows below that
+	local B, last = F.pageBlocks, ns.SelectedChain().rows[8]
+	local function page(need, have)
+		last.need, last.have = need, have
+		ns.Redraw({ page = true })
+		return B.levelUnder:IsShown() and B.levelUnder or B.levelState
+	end
+	local good = "|cff" .. ns.PageKit.Hex(ns.C.stepDone)
+	local function objective()
+		return T.box(ns, B.capLines[1], F.pageContent).y
+	end
+	local was = objective()
+	T.eq(T.StateWord(page("Needs level 99", "and Fishing")), "Needs level 99 " .. good .. "and Fishing|r")
+	T.eq(B.levelState:IsShown(), true, "beside the level")
+	local long = "Needs level 60 and Friendly with Gelkis Clan Centaur and Leatherworking 225"
+	T.eq(page(long):GetText(), long)
+	T.eq(B.levelUnder:IsShown() and not B.levelState:IsShown(), true, "under it")
+	T.eq(B.level:GetText():find("Level 60", 1, true) ~= nil, true, "the level still said")
+	T.ok(objective() >= was + B.levelUnder:GetStringHeight() - 0.5, "the text goes down with it")
+	T.ok(B.levelUnder:GetStringHeight() > 20, "fixture: on two lines")
+	page("Needs level 99")
+	T.near(objective(), was, 0.01, "and back")
+	fork("Choose 1 of 2", true)
+	F.chainRows[6]:Click()
+	T.eq(says(), "Step 6 of 7 | Choose 1 of 2")
+	F.chainRows[7]:Click()
+	T.eq(says(), "Step 7 of 7 | The last step", "one of them")
+end)
+T.catches('chain.opens and at == chain.total and "Step %d" or', "")
+T.catches('word, name, more, id = "After", Logic.StepAfter(chain, chain.total - 1)', "name = nil")
+T.catches('state = done and "Done" or need or', 'state = done and "Done" or')
+T.catches("under = l.whole and stop <", "under = false and stop <")
+T.catches("h = h + fs:GetStringHeight() / L.k", "")
+T.catches("vr, vg, vb = unpack(ns.C.note.failed)", "vr, vg, vb = 1, 1, 1")
+
 ----------------------------------------
 -- A step on the page
 ----------------------------------------

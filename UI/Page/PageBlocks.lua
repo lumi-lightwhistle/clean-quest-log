@@ -75,7 +75,8 @@ end
 
 -- The line under the title (rounds 44 and 61, docs/decisions/page-head.md): "Level 54 · (icon) Dungeon", then the one
 -- thing to know of the quest (l.state, in l.color), and a rule running on from the words. l: { level, words, icon, kind,
--- state, color }; never a place's name (the user, 23 Dec 2026). Another step's page has the same line (PageStep.lua).
+-- state, color, whole }; never a place's name (the user, 23 Dec 2026). Another step's page has the same line (PageStep.lua); whole: a state
+-- too long for the line stands under it.
 local function dot(c)
 	return " |cff" .. K.Hex(c or C.levelDot) .. "\194\183|r"
 end
@@ -88,6 +89,12 @@ local function say(fs, content, text, x, right, mid) -- one line from x, cut at 
 	fs:SetPoint("LEFT", content, "TOPLEFT", U(x), -U(mid))
 	K.Show(fs)
 	return x + w / L.k
+end
+
+local function wide(fs, text)
+	fs:SetWidth(0)
+	fs:SetText(text)
+	return fs:GetStringWidth() / L.k
 end
 
 local function levelLine(ctx, top, l)
@@ -103,17 +110,18 @@ local function levelLine(ctx, top, l)
 	if not l.icon then
 		words[#words + 1] = l.kind
 	end
-	local state = l.state and ((#words > 0 or l.icon) and dot(C.level) .. " " or "") .. l.state
+	local level = table.concat(words, dot() .. " ") .. (l.icon and dot() or "")
+	local I = l.icon and (V.icon[l.icon] or V.icon.kind)
+	local state, under = l.state and ((#words > 0 or l.icon) and dot(C.level) .. " " or "") .. l.state, false
 	if state then -- whole, whatever is cut before it
-		B.levelState:SetText(state)
-		B.levelState:SetWidth(0)
-		stop = right - B.levelState:GetStringWidth() / L.k
+		stop = right - wide(B.levelState, state)
+		under = l.whole and stop < x + wide(B.level, level) + (I and 2 * V.iconGap + I.w + wide(B.levelKind, l.kind) or 0)
+		stop = under and right or stop
 	end
 	if #words > 0 then
-		x = say(B.level, content, table.concat(words, dot() .. " ") .. (l.icon and dot() or ""), x, stop, mid)
+		x = say(B.level, content, level, x, stop, mid)
 	end
 	if l.icon then
-		local I = V.icon[l.icon] or V.icon.kind
 		x = #words > 0 and x + V.iconGap or x
 		if ns.SetIcon(B.levelIcon, l.icon) or l.icon == "PvPBadge" then
 			ns.PlaceSwirl(B.levelIcon, content, x, mid - I.h / 2, I.h)
@@ -123,18 +131,29 @@ local function levelLine(ctx, top, l)
 		K.Show(B.levelIcon)
 		x = say(B.levelKind, content, l.kind, x + I.w + V.iconGap, stop, mid)
 	end
-	if state then
+	local h = V.h
+	if under then
+		local fs = B.levelUnder
+		ns.Ink(fs, l.color)
+		fs:SetText(l.state)
+		fs:SetWidth(U(ctx.W))
+		fs:SetPoint("TOPLEFT", content, "TOPLEFT", U(ctx.x0), -U(top + h))
+		K.Show(fs)
+		h = h + fs:GetStringHeight() / L.k
+	elseif state then
 		ns.Ink(B.levelState, l.color)
 		x = say(B.levelState, content, state, x, right, mid)
 	end
 	K.PlaceRun(ctx, B.rule.line, x, mid, right)
-	return V.h
+	return h
 end
 
 function K.BuildLevel(B, content)
 	B.level = K.Fixed(ns.Text(content, L.type.body, C.level, nil, "OVERLAY", false))
 	B.levelKind = K.Fixed(ns.Text(content, L.type.body, C.level, nil, "OVERLAY", false))
 	B.levelState = K.Fixed(ns.Text(content, L.type.body, C.stepDone, nil, "OVERLAY", false))
+	B.levelUnder = K.Fixed(ns.Text(content, L.type.body, C.stepNotYet, nil, "OVERLAY", false))
+	B.levelUnder:SetWordWrap(true)
 	B.levelIcon = K.Fixed(content:CreateTexture(nil, "ARTWORK"))
 end
 

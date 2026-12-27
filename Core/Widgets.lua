@@ -162,7 +162,7 @@ function ns.SetGradient(tex, top, bottom)
 end
 
 ----------------------------------------
--- GameTooltip helpers (gold keys, white values, grey lines, a line's own colour: `color`)
+-- GameTooltip helpers (gold keys, white values, grey lines, a line's own colour: `color`; bad: its value in red)
 ----------------------------------------
 -- At the pointer, or `beside` its owner (to the right of it: what the owner says stays readable).
 function ns.Tip(owner, title, lines, beside)
@@ -181,6 +181,9 @@ function ns.Tip(owner, title, lines, beside)
 			kr, kg, kb, vr, vg, vb = 0.616, 0.616, 0.616, 0.616, 0.616, 0.616
 		elseif line.color then
 			kr, kg, kb = line.color[1], line.color[2], line.color[3]
+		end
+		if line.bad then
+			vr, vg, vb = unpack(ns.C.note.failed)
 		end
 		if line.value then
 			GameTooltip:AddDoubleLine(line.key, line.value, kr, kg, kb, vr, vg, vb)

@@ -7,7 +7,7 @@ local Logic = ns.Logic -- created in Core/Rules.lua
 ----------------------------------------
 function Logic.XPLeft(chain)
 	local n = 0
-	for _, r in ipairs(chain and chain.rows or {}) do
+	for _, r in Logic.Steps(chain, true) do
 		if r.step >= (chain.current or 0) then
 			n = n + (r.xp or 0)
 		end
@@ -18,7 +18,7 @@ end
 -- What the chain pays: { all, left (from your step on) }. goldOf(id): a quest's, in copper (ns.GoldOf).
 function Logic.GoldSums(chain, goldOf)
 	local out = { all = 0, left = 0 }
-	for _, r in ipairs(chain.rows) do
+	for _, r in Logic.Steps(chain, true) do
 		local n = goldOf(r.id) or 0
 		out.all = out.all + n
 		out.left = out.left + (r.step >= chain.current and n or 0)
@@ -27,16 +27,16 @@ function Logic.GoldSums(chain, goldOf)
 end
 
 -- The Rewards view's gold, a line for each quest that pays: { { title, id, state, gold } }. short: the finished steps' in
--- one, { done (how many steps), state, gold }, once two of their quests or more pay.
+-- one, { done (how many steps), state, gold }, once two of their quests or more pay. A step you do only one quest of: one line, by its words.
 function Logic.GoldLines(chain, goldOf, short)
 	local out, one, paid, seen = {}, { state = "done", gold = 0, done = 0 }, 0, {}
-	for _, r in ipairs(chain.rows) do
+	for _, r in Logic.Steps(chain, true) do
 		local n, done = goldOf(r.id) or 0, r.step < chain.current
 		if done and not seen[r.step] then
 			seen[r.step], one.done = true, one.done + 1
 		end
 		if n > 0 then
-			out[#out + 1] = { title = r.title, id = r.id, state = r.state, gold = n }
+			out[#out + 1] = { title = r.choice or r.title, id = r.id, state = r.state, gold = n }
 			one.gold, paid = one.gold + (done and n or 0), paid + (done and 1 or 0)
 		end
 	end
@@ -92,7 +92,7 @@ end
 -- Reputation still to come per faction from step `from` (default yours; 0 = whole chain): { { id, name, amount } }.
 function Logic.RepLeft(chain, repOf, from)
 	local by, list = {}, {}
-	for _, r in ipairs(chain and chain.rows or {}) do
+	for _, r in Logic.Steps(chain, true) do
 		if r.step >= (from or chain.current or 0) then
 			for _, e in ipairs(repOf(r.id) or {}) do
 				local t = by[e.id]

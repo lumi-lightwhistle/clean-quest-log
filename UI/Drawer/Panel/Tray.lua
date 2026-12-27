@@ -42,14 +42,27 @@ end
 ----------------------------------------
 -- What it says
 ----------------------------------------
--- The last step's reward group (Logic.RewardGroups), or nil.
+-- The last step's reward group (Logic.RewardGroups), or nil. When you do only one of its quests: their items, of which you get one; nil
+-- when one of them gives none, or several.
 local function finalGroup(chain)
+	local last, of = nil, 0
 	for _, g in ipairs(K.RewardGroups(chain)) do
 		if g.n == chain.total then
-			return g
+			last = last or {}
+			last[#last + 1] = g
 		end
 	end
-	return nil
+	for _, r in Logic.Steps(chain) do
+		of = of + (r.choice and r.step == chain.total and 1 or 0)
+	end
+	if not last or of == 0 then
+		return last and last[1]
+	end
+	local one = { id = last[1].id, items = {}, kind = "one" }
+	for _, g in ipairs(last) do
+		one.items[#one.items + 1] = #g.items == 1 and g.items[1] or nil
+	end
+	return #one.items == of and one or nil
 end
 
 -- What the whole chain gives in its place: { xp (nil: none of it is yours), name, amount, more (factions beside it), gold }, or

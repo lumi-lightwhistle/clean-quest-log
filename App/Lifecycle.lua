@@ -56,16 +56,19 @@ local CHANGED = {
 		parts.page = parts.page or Snap.Details.ItemsKnown() or nil
 		return parts
 	end },
-	{ "gold", function() -- what quests pay: once the whole chain's is known, and only when it pays (Data/QuestGold.lua)
+	{ "gold", function() -- what quests pay: once the whole chain's is known, when it pays or a step is on the page
 		local chain = ns.SelectedChain()
 		local pays = chain and ns.ChainGold(chain)
-		return pays and pays.all > 0 and stepToo()
+		return pays and (pays.all > 0 or F.pageStep) and stepToo()
 	end },
 	{ "xp", function() -- yours alone, the log the same
 		ns.SettleXPBar()
 		return { xp = true, gives = true }
 	end },
 	{ "standing", { gives = true } }, -- yours with a faction
+	{ "needs", function() -- a skill or a standing the chain's quests ask for
+		return ns.Questie.AddNeeds(ns.SelectedChain()) and { page = F.pageStep ~= nil or nil, chain = true }
+	end },
 	{ "screen", { list = true, page = true, xp = true, chain = true } }, -- its size or scale: every line and cut name
 	{ "place", function() -- you are in another zone or sub-zone (UI/List/ListHere.lua): no motion, the quest you picked kept in view
 		return { list = ns.ListElsewhere() and "reveal" or nil, rest = true }

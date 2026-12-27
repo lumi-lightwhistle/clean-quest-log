@@ -8,18 +8,18 @@ local Logic, Q = ns.Logic, ns.Questie
 ----------------------------------------
 -- What a quest doesn't say of itself, by the quests that name it: under its ID those that ask for it and that it doesn't name as its next;
 -- under "b" and its ID those it comes next after and doesn't ask for.
-local links = Q.NewIndex({ name = "quest links", kind = "Quest", save = "questLinks",
+local links = Q.NewIndex({ name = "quest links", kind = "Quest", save = "questLinks", rev = " 2",
 	read = function(get, id, add)
 		local ids = Logic.Ids
 		local function asks(q)
-			return ids(get(q, "preQuestGroup"), ids(get(q, "preQuestSingle")))
+			return ids(get(q, "availableStartingWith"), ids(get(q, "preQuestGroup"), ids(get(q, "preQuestSingle"))))
 		end
 		for _, p in ipairs(asks(id)) do
 			if ids(get(p, "nextQuestInChain"))[1] ~= id then
 				add(p, id)
 			end
 		end
-		local nxt = ids(get(id, "nextQuestInChain"))[1]
+		local nxt = ids(get(id, "breadcrumbForQuestId"), ids(get(id, "nextQuestInChain")))[1]
 		for _, p in ipairs(nxt and asks(nxt) or {}) do
 			nxt = p ~= id and nxt or nil
 		end
@@ -45,10 +45,23 @@ Q.accessor = {
 	before = function(id)
 		return links.For("b" .. id)
 	end,
+	-- Questie's word that it isn't in this version of the game; one of a world event's is, when its time comes.
+	hidden = function(id)
+		local fix, event = Q.Module("QuestieCorrections"), Q.Module("QuestieEvent")
+		if not (fix and type(fix.hiddenQuests) == "table" and fix.hiddenQuests[id] == true) then
+			return false
+		end
+		local ok, is = ns.CallOut("Questie", event and event.IsEventQuest or type, id)
+		return not (ok and is == true)
+	end,
 }
 
+-- Your race as Questie has it (its bit goes by no rule: the Skyborne's), else your side's races.
 function Q.FactionMask()
-	return Logic.FACTION_MASK[UnitFactionGroup("player") or ""]
+	local lib = Q.Lib()
+	local of = lib and type(lib.Enum) == "table" and lib.Enum.raceMaskById
+	local mine = type(of) == "table" and of[select(3, UnitRace("player")) or 0]
+	return type(mine) == "number" and mine or Logic.FACTION_MASK[UnitFactionGroup("player") or ""]
 end
 
 ----------------------------------------
@@ -70,6 +83,7 @@ function Q.Chain(id)
 		return c or nil
 	end
 	local ok, res = read(Logic.Chain, id)
+	Q.AddNeeds(ok and res)
 	chainCache[id] = not ok and FAILED or res or false
 	return ok and res or nil
 end
@@ -89,7 +103,7 @@ function Q.HasChain(id)
 end
 
 -- Whether the chains still hold as quest id's is about to be shown: a step's XP follows your buffs (Questie leaves them out in a fight),
--- and id's own, asked for once more, tells it for every step. If they don't they go: true. A read that failed is tried again.
+-- and id's own, asked for once more, tells it for every step; what its quests still need, your skills and standings. If they don't they go: true. A read that failed is tried again.
 function Q.Recheck(id)
 	for k, c in pairs(chainCache) do
 		if c == FAILED then
@@ -100,8 +114,9 @@ function Q.Recheck(id)
 	if not c or ns.InCombat() then
 		return false
 	end
+	local same = not Q.AddNeeds(c)
 	for _, r in ipairs(c.rows) do
-		if r.id == id and r.xp == Q.QuestXP(id) then
+		if r.id == id and r.xp == Q.QuestXP(id) and same then
 			return false
 		end
 	end

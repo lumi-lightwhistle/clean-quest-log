@@ -32,7 +32,9 @@ local function drawPlace(p, i, row, passing)
 	if b then
 		K.ShadeHead(b, math.max(0, unpack(p.far, pt.first, pt.last)))
 	end
-	K.DrawBar(F.chainLine, i, p.bars[i])
+	if p.bars[i] then
+		K.DrawBar(F.chainLine, i, p.bars[i])
+	end
 end
 
 local function begin(p)
@@ -95,7 +97,7 @@ function K.DrawSteps(p, on, turn)
 	end
 	K.HideFrom(F.chainHeads, turn and 1 or #p.heads + 1)
 	K.HideFrom(F.chainRows, #p.chain.rows + 1, "data")
-	K.EndBars(F.chainLine, turn and 0 or #p.places)
+	K.EndBars(F.chainLine, turn and 0 or #p.bars)
 	for k in ipairs(p.chain.rows) do
 		if turn or not p.rows[k] then -- (none: folded away)
 			hideRow(k)

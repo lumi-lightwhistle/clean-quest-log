@@ -59,7 +59,7 @@ end
 -- Its own blocks
 ----------------------------------------
 -- The line under its title, as your own quest's (PageBlocks.lua): the kind of place it takes you to, unless outdoors, then
--- "Done" or "Not yet".
+-- "Done", what it needs of you (in green: you have it), or "Not yet".
 local KINDS = { "Dungeon", "Raid", "PvP" } -- a place's kind (Logic.PlaceKind)
 function K.AddStepLevel(ctx)
 	local r = ctx.step
@@ -67,8 +67,9 @@ function K.AddStepLevel(ctx)
 	local pic = at and L.headPlace.at[at.z]
 	local kind = at and KINDS[pic and pic.k or at.k]
 	local done = r.state == "done"
-	K.AddLevelLine(ctx, { icon = K.KIND_ICON[kind or ""], level = r.level, kind = kind,
-		state = done and "Done" or "Not yet", color = done and C.stepDone or C.stepNotYet })
+	local need = not done and ns.Logic.NeedText(r, "|cff" .. K.Hex(C.stepDone)) or nil
+	K.AddLevelLine(ctx, { icon = K.KIND_ICON[kind or ""], level = r.level, kind = kind, whole = need ~= nil,
+		state = done and "Done" or need or r.during and ns.DURING or "Not yet", color = done and C.stepDone or C.stepNotYet })
 end
 
 -- "Given by", and who, a link to them on the map; an item's or an unknown start has no one to name.

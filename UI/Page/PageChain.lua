@@ -3,7 +3,8 @@
 -- groove holding every step, longer with the chain up to the most the name may take. The whole bar shows or hides the chain
 -- over the map; open, it is one band with the panel's strip (UI/Frame/ChainBand.lua). It stands under the header's own foot
 -- line, over the page's scroll area, which starts under it (F.pageBar). With a chain step on the page (UI/Page/PageStep.lua) it
--- says that step and what follows it, its piece of the bar brighter. A quest with no chain has none.
+-- says that step and what follows it, its piece of the bar brighter. Where the chain opens several quests at once it says how many,
+-- and names them under the pointer (27 Dec 2026, docs/decisions/chain.md). A quest with no chain has none.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -19,7 +20,12 @@ local BLACK = { 0, 0, 0 }
 -- Building
 ----------------------------------------
 local function tip(b)
-	ns.Tip(b, "Quest chain", { { key = (b.open and "Hide" or "Show") .. " the chain over the map", dim = true } })
+	local lines = {}
+	for i, r in ipairs(b.several and b.several.rows or {}) do
+		lines[i] = { key = Logic.StepTitle(r), value = Logic.NeedText(r, "|cff" .. K.Hex(C.note.past)), bad = true }
+	end
+	lines[#lines + 1] = { key = (b.open and "Hide" or "Show") .. " the chain over the map", dim = true }
+	ns.Tip(b, b.several and b.several.title or "Quest chain", lines)
 end
 
 -- The quest under the pointer: the one that comes next, on its name; else the one whose step the header says.
@@ -84,13 +90,23 @@ end
 ----------------------------------------
 -- Drawing
 ----------------------------------------
--- What comes after step `at`: "Next" and the first quest of it, cut to the room both have ("+2": as many more at once); after
--- the last, "The last step". Returns where the words start (units).
+-- What comes after step `at`: "Next" and the first quest of it, cut to the room both have ("+2": as many more at once); "Opens 3 quests",
+-- "Choose 1 of 2"; after the last, "The last step"; on one the last step opens, "After" and that step's quest. Returns where the words
+-- start (units).
 local function drawNext(b, chain, at)
 	local N, right = B.next, L.page.w - B.r
 	local y = -U(N.y + L.head.ink * N.font)
-	local name, more, id = Logic.StepAfter(chain, at)
-	b.nextId = id
+	local name, more, id, several = Logic.StepAfter(chain, at)
+	local word = "Next"
+	if several then
+		word, name = several[1], several[2]
+	elseif at > chain.total then
+		word, name, more, id = "After", Logic.StepAfter(chain, chain.total - 1)
+		if not name then -- (you did one of several)
+			name, more = "the last step", 0
+		end
+	end
+	b.nextId, b.several = id, several
 	b.next:SetShown(name ~= nil)
 	b.name:SetPoint("RIGHT", b, "TOPLEFT", U(right), y)
 	b.name:SetWidth(0)
@@ -100,7 +116,7 @@ local function drawNext(b, chain, at)
 		b.name:SetWidth(U(w + 0.1))
 		return right - w
 	end
-	b.next:SetText("Next")
+	b.next:SetText(word)
 	local label = b.next:GetStringWidth() / L.k + N.gap
 	local plus = more > 0 and " +" .. more or ""
 	b.name:SetText(plus)
@@ -161,9 +177,11 @@ local function draw(b, chain)
 	end
 	b.key = nil
 	b.word:SetPoint("LEFT", b, "TOPLEFT", U(B.word.x), -U(L.chainBand.mid + L.head.ink * B.word.font))
-	b.word:SetText(("Step %d of %d"):format(at, chain.total))
+	-- where it opens several it isn't over: no "of 4"
+	b.word:SetText((at > chain.total and "Opens next" or chain.opens and at == chain.total and "Step %d" or "Step %d of %d"):format(at, chain.total))
 	local words = math.min(drawNext(b, chain, at), drawBar(b, chain.total, chain.current, shown))
-	local place = ns.ChainPlace(ns.ChainPart(chain, r or at))
+	local own = r and (r.fork or r.choice) and (ns.Questie.StepPlaces(r) or {}).at -- (its part is no place)
+	local place = ns.ChainPlace(own or ns.ChainPart(chain, r or at))
 	ns.DrawChainBand(b.band, W, B.ground, open and B.open or 1, place, words)
 	b.key = key
 end

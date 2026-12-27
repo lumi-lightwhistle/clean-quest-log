@@ -38,8 +38,8 @@ Decisions: `page.md`, `page-head.md`, `page-links.md`, `page-rewards.md`, `medal
 lime. Decisions: `xp-bar.md`.
 
 **Chain** (`UI/Drawer/Pane/`, `UI/Drawer/Chain/`): the drawer over the map: title, Steps | Rewards, by place; its band and the
-page's chain header: `UI/Frame/ChainBand.lua`; `Data/QuestieChains.lua`, `ChainRules.lua`, `ChainRoad.lua`, `Party.lua`. Kit `ns.DrawerKit`. Owns
-`S.want` (`ns.WantChain`), `S.panel` (its pick and place: `ns.SetPick`): `ChainState.lua`. Suites chain*, mapchain. In game: a
+page's chain header: `UI/Frame/ChainBand.lua`; `Data/QuestieChains.lua`, `ChainRules.lua`, `ChainRoad.lua`, `QuestNeeds.lua`, `Party.lua`. Kit `ns.DrawerKit`.
+Owns `S.want` (`ns.WantChain`), `S.panel` (its pick and place: `ns.SetPick`): `ChainState.lua`. Suites chain*, mapchain. In game: a
 chain; a place, a step, Esc. Decisions: `chain.md`, `chain-panel.md`, `chain-tabs.md`.
 
 **Chain rewards** (`UI/Drawer/Panel/`): the drawer's Rewards view and its foot; `Data/QuestieRewards.lua`, `QuestieIndex.lua`.

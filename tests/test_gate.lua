@@ -192,7 +192,7 @@ T.test("a chain's XP follows Questie's buffs at a show, a pick and a change of t
 	WOW.LeaveCombat()
 end)
 -- the chains kept whatever your buffs say
-T.catches("if r.id == id and r.xp == Q.QuestXP(id) then", "if r.id == id then")
+T.catches("if r.id == id and r.xp == Q.QuestXP(id) and same then", "if r.id == id and same then")
 -- a fight takes the buffs off the chain's XP
 T.catches("if not c or ns.InCombat() then\n\t\treturn false", "if not c then\n\t\treturn false")
 

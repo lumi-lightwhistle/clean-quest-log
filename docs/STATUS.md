@@ -46,7 +46,8 @@
 - 67 (`panel-texture.md`): nine list backgrounds: in game.
   Next: title pieces T1, T4, the quieter faction frame (BRIEF).
 - 69 (`colours.md`): finished steps green: in game. No toast (`app.md`): 9d1dea0.
-- 70 (`carved-lines.md`): 1f in game. C1a (stone): committed, unseen; needs a restart.
+- 70 (`carved-lines.md`): 1f in game. C1a: unseen.
 - 75 (`settings-feel.md`): in game; example chain (`settings.md`) too. Not: fight, ChainBlend.
 - 77 (`quest-gold.md`): in game. Not: under 60, 2+ reputations.
+- 84 (`chain.md`): in game.
 - User: review Map mode

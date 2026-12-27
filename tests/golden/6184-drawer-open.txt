@@ -1089,6 +1089,7 @@ F.pageBlocks.objective FontString parent=F.pageContent hidden layer=OVERLAY:0 fo
 F.pageBlocks.level FontString parent=F.pageContent layer=OVERLAY:0 size=66x- points=LEFT@^.TOPLEFT(16,-39.333) text="Level 60 |cffa5793f·|r" font="Fonts\\FRIZQT__.TTF",12,"" color=0.341,0.224,0.102,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(false)
 F.pageBlocks.levelKind FontString parent=F.pageContent layer=OVERLAY:0 size=30x- points=LEFT@^.TOPLEFT(105,-39.333) text="Elite" font="Fonts\\FRIZQT__.TTF",12,"" color=0.341,0.224,0.102,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(false)
 F.pageBlocks.levelState FontString parent=F.pageContent layer=OVERLAY:0 size=72x- points=LEFT@^.TOPLEFT(135,-39.333) text=" |cff57391a·|r Complete" font="Fonts\\FRIZQT__.TTF",12,"" color=0.051,0.42,0.051,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(false)
+F.pageBlocks.levelUnder FontString parent=F.pageContent hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",12,"" color=0.478,0.29,0.102,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(true)
 F.pageBlocks.levelIcon Texture parent=F.pageContent layer=ARTWORK:0 size=15x15 points=TOPLEFT@^.TOPLEFT(86,-31.833) atlas="nameplates-icon-elite-gold" SetTexCoord(0,1,0,1)
 F.pageContent/Texture1 layer=BACKGROUND:0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\BadgePill" SetTexCoord(0,0.25,0,0.25)
 F.pageContent/Texture2 layer=BACKGROUND:0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\BadgePill" SetTexCoord(0.25,0.75,0,0.25)
@@ -1565,7 +1566,7 @@ GameFontNormal Font name=GameFontNormal
 GameFontHighlight Font name=GameFontHighlight
 GameFontNormalSmall Font name=GameFontNormalSmall
 NumberFontNormalSmall Font name=NumberFontNormalSmall
-Frame1 level=0 scripts=OnEvent events=ADDON_LOADED,DISPLAY_SIZE_CHANGED,GET_ITEM_INFO_RECEIVED,GLOBAL_MOUSE_DOWN,GLOBAL_MOUSE_UP,GROUP_ROSTER_UPDATE,MAP_EXPLORATION_UPDATED,PLAYER_ENTERING_WORLD,PLAYER_LEVEL_UP,PLAYER_LOGIN,PLAYER_REGEN_DISABLED,PLAYER_REGEN_ENABLED,PLAYER_XP_UPDATE,QUEST_ACCEPTED,QUEST_DATA_LOAD_RESULT,QUEST_LOG_UPDATE,QUEST_REMOVED,QUEST_TURNED_IN,QUEST_WATCH_LIST_CHANGED,QUEST_WATCH_UPDATE,SUPER_TRACKING_CHANGED,UI_SCALE_CHANGED,UNIT_QUEST_LOG_CHANGED,UPDATE_BINDINGS,UPDATE_FACTION,VARIABLES_LOADED,ZONE_CHANGED,ZONE_CHANGED_INDOORS,ZONE_CHANGED_NEW_AREA
+Frame1 level=0 scripts=OnEvent events=ADDON_LOADED,DISPLAY_SIZE_CHANGED,GET_ITEM_INFO_RECEIVED,GLOBAL_MOUSE_DOWN,GLOBAL_MOUSE_UP,GROUP_ROSTER_UPDATE,MAP_EXPLORATION_UPDATED,PLAYER_ENTERING_WORLD,PLAYER_LEVEL_UP,PLAYER_LOGIN,PLAYER_REGEN_DISABLED,PLAYER_REGEN_ENABLED,PLAYER_XP_UPDATE,QUEST_ACCEPTED,QUEST_DATA_LOAD_RESULT,QUEST_LOG_UPDATE,QUEST_REMOVED,QUEST_TURNED_IN,QUEST_WATCH_LIST_CHANGED,QUEST_WATCH_UPDATE,SKILL_LINES_CHANGED,SUPER_TRACKING_CHANGED,UI_SCALE_CHANGED,UNIT_QUEST_LOG_CHANGED,UPDATE_BINDINGS,UPDATE_FACTION,VARIABLES_LOADED,ZONE_CHANGED,ZONE_CHANGED_INDOORS,ZONE_CHANGED_NEW_AREA
 Frame2 level=0
 Frame3 level=0 scripts=OnEvent events=GLOBAL_MOUSE_DOWN
 Frame4 level=0 scripts=OnEvent

@@ -189,3 +189,17 @@ for event, what in pairs({ PLAYER_XP_UPDATE = "xp", UPDATE_FACTION = "standing",
 		ns.DataChanged(what)
 	end)
 end
+
+-- "needs": what quests ask of you, a skill or a standing being another: once Questie has it, which looks 2 seconds after.
+local SETTLED, soon = 3, false
+for _, event in ipairs({ "SKILL_LINES_CHANGED", "UPDATE_FACTION" }) do
+	ns.On(event, function()
+		if not soon and shown() then
+			soon = true
+			ns.After(SETTLED, "needs", function()
+				soon = false
+				ns.DataChanged("needs")
+			end)
+		end
+	end)
+end

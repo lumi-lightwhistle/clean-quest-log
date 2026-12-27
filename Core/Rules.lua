@@ -26,7 +26,7 @@ end
 -- Bitwise AND of two non-negative whole numbers, taken mod 2^32 as the game's bit.band does (pure Lua, so it also
 -- runs where the bit library is missing).
 function Logic.Band(a, b)
-	a, b = floor(a) % 4294967296, floor(b) % 4294967296
+	a, b = floor(a), floor(b)
 	local out, bit = 0, 1
 	while a > 0 and b > 0 do
 		if a % 2 == 1 and b % 2 == 1 then

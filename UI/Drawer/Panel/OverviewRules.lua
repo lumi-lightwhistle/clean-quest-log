@@ -36,13 +36,13 @@ end
 ----------------------------------------
 -- Rewards a step at a time
 ----------------------------------------
--- A group per row that gives items: { n, id, title, items, kind, nChoice, state ("done", "cur", "ahead" against
+-- A group per row that gives items: { n, id, title, items, kind, nChoice, choice (the row's), state ("done", "cur", "ahead" against
 -- cur) }. kind (Logic.GiveSplit): "one", "split" (one of the first nChoice, plus the rest), "some" (database items that
 -- can't tell: one or more) or nil (one item, or all given). itemsOf(id) -> { items, choose, nChoice, guess } or nil
 -- while unknown (Q.PanelItems). Returns the groups, the items' count and whether any step is unknown.
 function Logic.RewardGroups(chain, itemsOf, cur)
 	local out, count, pending = {}, 0, false
-	for _, r in ipairs(chain and chain.rows or {}) do
+	for _, r in Logic.Steps(chain) do
 		local it = itemsOf(r.id)
 		if it == nil then
 			pending = true
@@ -51,7 +51,7 @@ function Logic.RewardGroups(chain, itemsOf, cur)
 			local choose, fixed = Logic.GiveSplit(it)
 			local kind = #choose > 0 and (#fixed > 0 and "split" or "one") or (it.guess and #it.items > 1 and "some")
 				or nil
-			out[#out + 1] = { n = n, id = r.id, title = r.title, items = it.items, kind = kind, nChoice = #choose,
+			out[#out + 1] = { n = n, id = r.id, title = r.title, items = it.items, kind = kind, nChoice = #choose, choice = r.choice,
 				state = n < (cur or 0) and "done" or (n == cur and "cur" or "ahead") }
 			count = count + #it.items
 		end

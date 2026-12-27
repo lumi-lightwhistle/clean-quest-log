@@ -7,19 +7,14 @@ local tostring, type, ipairs, pairs = tostring, type, ipairs, pairs
 ----------------------------------------
 -- Quest chain
 ----------------------------------------
-Logic.FACTION_MASK = { Alliance = 77, Horde = 178 }
+Logic.FACTION_MASK = { Alliance = 4294967373, Horde = 8589934770 } -- (the Skyborne's bits are over 2 ^ 32)
 
+-- The quests a field names (a number or a list), after those of `out`. Questie's minus is "this very one, no other in its place".
 local function ids(v, out)
 	out = out or {}
-	if type(v) == "number" then
-		if v > 0 then
-			out[#out + 1] = v
-		end
-	elseif type(v) == "table" then
-		for _, x in ipairs(v) do
-			if type(x) == "number" and x > 0 then
-				out[#out + 1] = x
-			end
+	for _, x in ipairs(type(v) == "table" and v or { v }) do
+		if type(x) == "number" and x ~= 0 then
+			out[#out + 1] = math.abs(x)
 		end
 	end
 	return out
@@ -41,6 +36,7 @@ function Logic.FirstPlace(by, place)
 	return oid and place(oid, "object") or nil
 end
 
+-- Whether a quest is for you (mask: your race's bit, or your side's).
 function Logic.FactionOK(rec, mask)
 	if not mask then
 		return true
@@ -64,10 +60,7 @@ end
 -- One of each quest's versions (24 Dec 2026): of steps with one name and one place, of which Questie says you can do only one (The
 -- Great Masquerade, from either of two givers), the first. Those of one name it doesn't mark are quests of their own (Beached Sea
 -- Turtle). steps: in step order.
-local function oneVersion(steps)
-	local function marks(a, b)
-		return Logic.Has(ids(a.rec.exclusiveTo), b.id)
-	end
+local function oneVersion(steps, L)
 	local out = {}
 	for _, s in ipairs(steps) do
 		local twin
@@ -76,7 +69,7 @@ local function oneVersion(steps)
 			if o.step ~= s.step then
 				break
 			end
-			twin = twin or o.rec.name and o.rec.name == s.rec.name and (marks(o, s) or marks(s, o))
+			twin = twin or L.twins(o.id, s.id)
 		end
 		if not twin then
 			out[#out + 1] = s
@@ -105,47 +98,108 @@ function Logic.IsChain(qid, db, mask, class)
 	return Logic.ChainRoad(qid, Logic.ChainLinks(qid, db, mask, class)) and true or false
 end
 
+-- The rows of a step of which you do only one: `choice`, the heading over them.
+local function markChoices(rows, L)
+	local i = 1
+	while rows[i] do
+		local to, list = i, { rows[i].id }
+		while rows[to + 1] and rows[to + 1].step == rows[i].step do
+			to = to + 1
+			list[#list + 1] = rows[to].id
+		end
+		local one = rows[i].state == "future" and L.oneOf(list)
+		for k = i, one and to or 0 do
+			rows[k].choice = one == "choice" and "Choose 1 of " .. #list or "Depends on your choice"
+		end
+		i = to + 1
+	end
+end
+
+-- The quests the last step opens at once, under the steps (the user, 27 Dec 2026): rows as a step's, `fork` their heading, `also` what
+-- each needs besides, a quest you don't have done and that is no step of the list.
+local function addOpens(rows, step, quests, L, row)
+	local on = {}
+	for _, r in ipairs(rows) do
+		on[r.id] = true
+	end
+	for _, id in ipairs(quests) do
+		local r = row(id, step, "future")
+		r.fork = ("Opens %d quests"):format(#quests)
+		for _, p in ipairs(L.all(id)) do
+			if not on[p] and L.had(p) ~= 1 and not L.locked(p) then
+				r.also = r.also or {}
+				r.also[#r.also + 1] = L.rec(p).name
+			end
+		end
+		rows[#rows + 1] = r
+	end
+end
+
+-- An ipairs of the chain's own steps: without the quests it opens, which are no part of it and stand last.
+-- once (for a sum): of a step you do only one quest of, the first alone.
+function Logic.Steps(chain, once)
+	local rows, n = chain and chain.rows or {}, 0
+	while rows[n + 1] and not rows[n + 1].fork do
+		n = n + 1
+	end
+	return function(_, i)
+		repeat
+			i = i + 1
+		until not (once and rows[i] and rows[i].choice and rows[i - 1] and rows[i - 1].step == rows[i].step)
+		if i <= n then
+			return i, rows[i]
+		end
+	end, rows, 0
+end
+
 -- The drawer's rows. db: { quest(id) -> raw fields, place(npcID) -> { name, zone, x, y } or nil, zoneName(zoneOrSort),
--- xp(id), had(id) -> 2 in your log, 1 done, else nil; before(id), after(id): the quests that name it, or nil (Data/QuestieLinks.lua) }.
+-- xp(id), had(id) -> 2 in your log, 1 done, else nil; before(id), after(id): the quests that name it, or nil (Data/QuestieLinks.lua);
+-- hidden(id): not in this version of the game }.
 -- Returns { total, current, rows } or nil when there is none (Logic.ChainRoad). The finished ones, yours, then those to come, numbered so: a
 -- step below `current` is done. A row per quest (same-titled steps stay apart): { id, step, range, title, level, req, xp, zone, ... rec }.
+-- Last, when nothing says which quest comes after them, those the last step opens, each with `fork` (addOpens); opens: how many.
 function Logic.Chain(qid, db, mask, class)
 	local L = Logic.ChainLinks(qid, db, mask, class)
-	local done, ahead = Logic.ChainRoad(qid, L)
+	local done, ahead, opens = Logic.ChainRoad(qid, L)
 	if not done then
 		return nil
 	end
 	local mine = { qid }
 	local stepOf = Logic.ChainSteps({ done, mine, ahead }, L)
 	local rows, n, current = {}, 0, nil
+	local function row(id, step, state)
+		local r, xp = L.rec(id), db.xp(id)
+		local lv, obj = r.questLevel, r.objectivesText
+		return {
+			id = id, step = step, range = tostring(step), title = r.name, level = lv ~= 0 and lv or nil,
+			req = r.requiredLevel, xp = xp ~= 0 and xp or nil, zone = db.zoneName(r.zoneOrSort),
+			start = Logic.FirstPlace(r.startedBy, db.place), ["end"] = Logic.FirstPlace(r.finishedBy, db.place),
+			obj = type(obj) == "table" and type(obj[1]) == "string" and obj[1] ~= "" and obj[1] or nil,
+			state = state, rec = r, during = state == "future" and r.availableStartingWith == qid or nil,
+		}
+	end
 	local function add(steps, state)
 		local last
 		for _, s in ipairs(steps) do
 			if s.step ~= last then
 				last, n = s.step, n + 1
 			end
-			local r = s.rec
-			local lv, xp, obj = r.questLevel, db.xp(s.id), r.objectivesText
-			rows[#rows + 1] = {
-				id = s.id, step = n, range = tostring(n), title = r.name, level = lv ~= 0 and lv or nil,
-				req = r.requiredLevel, xp = xp ~= 0 and xp or nil, zone = db.zoneName(r.zoneOrSort),
-				start = Logic.FirstPlace(r.startedBy, db.place), ["end"] = Logic.FirstPlace(r.finishedBy, db.place),
-				obj = type(obj) == "table" and type(obj[1]) == "string" and obj[1] ~= "" and obj[1] or nil,
-				state = state, rec = r,
-			}
+			rows[#rows + 1] = row(s.id, n, state)
 		end
 	end
 	add(inOrder(done, L, stepOf), "done")
 	add(inOrder(mine, L, stepOf), "current")
 	current = n
-	add(oneVersion(inOrder(ahead, L, stepOf)), "future")
+	add(oneVersion(inOrder(ahead, L, stepOf), L), "future")
+	markChoices(rows, L)
 	for _, r in ipairs(rows) do
 		if r.state == "future" then
 			r.state = "next"
 			break
 		end
 	end
-	return { total = n, current = current, rows = rows }
+	addOpens(rows, n + 1, opens, L, row)
+	return { total = n, current = current, rows = rows, opens = opens[1] and #opens or nil }
 end
 
 function Logic.DefaultStep(chain) -- test hook
@@ -167,7 +221,7 @@ end
 
 function Logic.ChainXP(chain)
 	local total = 0
-	for _, r in ipairs(chain.rows) do
+	for _, r in Logic.Steps(chain, true) do
 		total = total + (r.xp or 0)
 	end
 	return total

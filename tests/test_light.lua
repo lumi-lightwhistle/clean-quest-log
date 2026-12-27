@@ -1259,7 +1259,9 @@ T.test("a step's note", function()
 	local note = T.Load().Logic.StepNote
 	T.same({ note("done", 2, 10) }, { "Step 2: done", "past" })
 	T.same({ note("ahead", 7, 10) }, { "Step 7 of 10: later", "not" })
+	T.same({ note("future", 11, 10) }, { "Opens next", "not" }, "one the last step opens")
 end)
+T.catches("if i > n then -- one the last", "if false then -- one the last")
 
 ----------------------------------------
 -- The looks
