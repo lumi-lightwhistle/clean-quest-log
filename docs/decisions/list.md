@@ -134,3 +134,12 @@ My calls:
 - The arrow turns only on the heading you click: never on Fold all, a redraw or an opening.
 - The line is a whole number of screen pixels (`K.FitRule`): in game it was 1 on some rows, 2 on others.
 - "You are here" sits between the line and the count. The Back strip's Auto-open box is ours too (round 60).
+
+## The list moves by whole pixels (27 Dec 2026; the user, of a review of scrolling: "yes, make the quest list move in whole pixels")
+- **Why**: the client puts text on whole pixels of the screen, not art. In close-ups a quarter of a pixel apart each quest icon went 0.25,
+  0.5, 0.75 while its name stood still, then hopped a whole one, one row's before the next's.
+- **Built** (`placeRows`, `UI/List/ListPane.lua`): the rows, your zone's scrolling card and what lies behind an open zone are drawn at the
+  nearest pixel, as the page and the chain are (`ns.ScrollTo`). `S.listPos`, the glide, the bar and the fades keep the exact place.
+- **The review** (33 quests, 14 zones open, 115 frames a second): our work a frame 0.2 to 0.3 ms in the list (2.2 at most), 0.1 to 0.15 on
+  the page, the chain and its rewards (1.6), 3.5 for a jump of the bar; of some 7700 frames 3 were late, with 1.9 ms of ours at most. Nothing to speed up.
+- In game 27 Dec: the same close-ups, names and icons in one step; as quick as before; `/cql check`. Not seen: your zone's card scrolling with the list.

@@ -423,7 +423,7 @@ T.catches("row.on, row.memo = false, nil\n\t\trow:Hide()\n\tend\nend\nK.FillRow"
 -- a heading goes with its picture
 T.catches('ns.Try("list picture", K.FillMap, row, r)', "K.FillMap(row, r)")
 -- what is behind the rows failing leaves the fades as they were
-T.catches('ns.Try("list picture", K.PlaceBeds, pos)', "K.PlaceBeds(pos)")
+T.catches('ns.Try("list picture", K.PlaceBeds, drawn)', "K.PlaceBeds(drawn)")
 
 T.test("a block of the page that fails, made or placed: the rest of the page, and nothing of the quest before", function()
 	local ns = open()

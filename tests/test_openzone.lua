@@ -108,12 +108,14 @@ T.test("it moves with the rows, and is laid out again only when they are", funct
 		size = size + 1
 	end
 	K.SetListPos(30)
-	T.near(T.box(ns, b, F.list).y, was - 30, 0.01, "as far as the list")
+	T.near(T.box(ns, b, F.list).y, was - ns.Whole(30), 0.01, "as far as the list, by whole pixels as its rows")
 	local r = row(ns, "Silverpine Forest")
 	T.near(T.box(ns, b, F.list).y, T.box(ns, r, F.list).y + L.zone.h + L.headMap.over, 0.01, "still under its heading")
 	ns.RenderList()
 	T.eq(size, 0, "the same list drawn again: nothing made anew")
 end)
+-- the ground between two pixels, its quests on them
+T.catches("K.PlaceBeds, drawn)", "K.PlaceBeds, pos)")
 
 -- The client lays what you explored over the bare map, each as strong as the approved picture's two; the bare map alone as
 -- strong as both.
@@ -443,7 +445,7 @@ T.test("a zone opened near the foot: the list glides down until its last quest i
 	end
 	T.ok(steps > 8, "over many frames, not in a jump: " .. steps)
 	local _, foot = extent(ns, 16, 90096)
-	T.near(foot, ns.Layout.ls.h - clear, 0.01, "all of it in view, clear of the fade")
+	T.near(foot, ns.Layout.ls.h - clear, ns.Pixel() / 2 + 0.01, "all of it in view, clear of the fade")
 	row(ns, "Zone 16"):Click()
 	WOW.Advance(1)
 	row(ns, "Zone 2"):Click()
@@ -458,14 +460,14 @@ T.test("a zone too tall for the list: from its heading on, clear of the top's fa
 	row(ns, "Zone 6"):Click()
 	WOW.Advance(1)
 	local head = T.box(ns, row(ns, "Zone 6"), ns.F.listArea).y - ns.Layout.headMap.over
-	T.near(head, clear, 0.01, "its heading under the fade")
+	T.near(head, clear, ns.Pixel() / 2 + 0.01, "its heading under the fade")
 	ns.ListKit.SetListPos(ns.ListKit.ListPos() - 0.5 * clear) -- Zone 5 half in the fade
 	local five = row(ns, "Zone 5")
 	T.ok(T.box(ns, five, ns.F.listArea).y < clear, "fixture")
 	five:Click()
 	WOW.Advance(1)
 	local top = extent(ns, 5, 90030)
-	T.near(top, clear, 0.01, "down out of it")
+	T.near(top, clear, ns.Pixel() / 2 + 0.01, "down out of it")
 end)
 -- a tall zone's heading scrolled away
 T.catches("clear), top - clear, ", "clear), ")
@@ -490,7 +492,7 @@ T.test("the glide to an opened zone: from the row's menu too, never for one shut
 	T.same(went, { "Zone 16" }, "by the menu")
 	WOW.Advance(1)
 	local _, foot = extent(ns, 16, 90096)
-	T.near(foot, ns.Layout.ls.h - clear, 0.01)
+	T.near(foot, ns.Layout.ls.h - clear, ns.Pixel() / 2 + 0.01)
 	row(ns, "Zone 16"):Click()
 	T.eq(ns.GlideLeft("list"), 0, "shut: no glide")
 	WOW.Advance(1)
