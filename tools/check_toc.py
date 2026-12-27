@@ -1,5 +1,5 @@
-"""Proof check 3 (PLAN.md 6.3): the .toc lists every add-on Lua file and each one exists; Interface 16001; the
-saved-variable names; the optional dependencies. Exit 1 on any problem.
+"""Proof check 3 (PLAN.md 6.3): the .toc lists every add-on Lua file and each one exists; Interface has only
+WoW Forever numbers (16001, 16002: tools/game_versions.py); the saved-variable names; the optional dependencies. Exit 1 on any problem.
 
 Usage: python tools/check_toc.py [--self-test]
 
@@ -8,6 +8,7 @@ folders, the root's own included, so a new folder (App, Settings) is covered wit
 finds them the same way. --self-test runs the check on a made-up add-on whose file under a new folder isn't in its
 .toc: that must fail.
 """
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -15,7 +16,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NOT_ADDON = {"tools", "tests", "docs"}
 WANT = {
-    "Interface": "16001",
     "SavedVariables": "CleanQuestLogDB",
     "SavedVariablesPerCharacter": "CleanQuestLogCharDB",
     "OptionalDeps": "Questie, QuestieDB, Spoken, Spoken_Quests, TomTom, CleanQuestTracker",
@@ -46,6 +46,8 @@ def check(root):
     for k, v in WANT.items():
         if tags.get(k) != v:
             bad.append("## %s is %r, want %r" % (k, tags.get(k), v))
+    if not re.fullmatch(r"16\d{3}(, 16\d{3})*", tags.get("Interface", "")):
+        bad.append("## Interface is %r, want WoW Forever numbers (16001, 16002)" % tags.get("Interface"))
     listed = set()
     for f in files:
         p = root / f.replace("\\", "/")
@@ -67,9 +69,12 @@ def self_test():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text("-- %s\n" % rel, encoding="utf-8")
         toc = ["## %s: %s" % kv for kv in WANT.items()] + ["Core\\Core.lua"]
-        (root / "CleanQuestLog.toc").write_text("\n".join(toc) + "\n", encoding="utf-8")
-        _, bad = check(root)
-    ok = bad == ["not listed: App/Boot.lua"]
+        found = []
+        for interface in ("16001, 16002", "16001, 120107"):
+            (root / "CleanQuestLog.toc").write_text("\n".join(["## Interface: " + interface] + toc) + "\n", encoding="utf-8")
+            found.append(check(root)[1])
+    bad = found[0]
+    ok = bad == ["not listed: App/Boot.lua"] and len(found[1]) == 2
     print("self-test: an add-on file under a new folder, missing from the .toc, is %s%s"
           % ("flagged" if ok else "MISSED", "" if ok else " (problems: %s)" % bad))
     return 0 if ok else 1

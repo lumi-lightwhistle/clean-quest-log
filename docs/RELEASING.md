@@ -47,6 +47,11 @@ How a change reaches players. The user's pick: `docs/decisions/process.md`, "Rel
 
 ## Packaging
 - `BigWigsMods/packager@v2`, config `.github/pkgmeta.yml`. Interface 16001 is WoW Forever, game version 1.60.1.
+- **Game versions need nothing by hand.** Each release looks up what is live and what is on the test realm (`tools/game_versions.py`)
+  and writes it in the zip's `## Interface`; the packager makes CurseForge's Supported Game Versions from that. The live version is
+  always in it. The repo's own line is what is used when the lookup gets no answer (the run then shows a warning).
+- **After a game patch:** a hotfix (the same 1.60.x) needs nothing. For a new 1.60.x the last release already covers, because it was
+  on the test realm then, nothing either. Otherwise release once more; with nothing new for players, give the version by hand.
 - `tools/zipcheck.py ZIP`: one `CleanQuestLog/` folder; a real version; every file the `.toc` names, every Lua file
   named; nothing but the `.toc`, `CHANGELOG.md`, `LICENSE`, `Core`, `Data`, `UI`, `App`, `Settings`, `Media`.
 - Players get the Lua without its comments (`tools/strip.py`; the repo and the copy in your game keep them): 40% less to load from disk.

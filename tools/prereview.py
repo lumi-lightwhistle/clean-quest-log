@@ -709,6 +709,7 @@ COMMANDS = [("check_lua", "tools/check_lua.py"), ("check_toc", "tools/check_toc.
             ("self sync_game", "tools/sync_game.py", "--self-test"), ("self space", "tools/space.py", "--self-test"),
             ("self repomap", "tools/repomap.py", "--self-test"), ("self unmissed", "tools/unmissed.py", "--self-test"),
             ("self runtests", "tools/runtests.py", "--self-test"), ("self strip", "tools/strip.py", "--self-test"),
+            ("self game_versions", "tools/game_versions.py", "--self-test"),
             ("art", "tools/make_art.py", "--check"), ("tests", "tools/runtests.py"), ("perf", "tools/profile.py", "--check")]
 
 
