@@ -28,7 +28,7 @@
   the list on the left.
 - Search clears (`header.md`): not: combat, a map icon, row menu.
 
-## 87, our own list of quests' choices (`quest-rewards.md`, `feat/reward-backup`): built, pull request open; all 800 in it
+## 87, our own list of quests' choices (`quest-rewards.md`, `feat/reward-backup`): merged 28 Dec; all 800 in it
 - In game 28 Dec: 800 of 800 right; a chain, a page. Next: once the game was shut, `quest_choices.py` again (late answers).
 - `dispatch.trace` renewed: accepting reads the page again.
 
