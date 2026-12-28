@@ -29,7 +29,7 @@ T.test("Logic.GiveSplit / RewardGroups / ChoiceWords: one of, one of 2 plus the 
 	T.eq(split({ items = { a }, choose = true, nChoice = 1 }), "0+1", "a lone choice is simply given")
 	T.eq(split({ items = { a, b }, guess = true }), "0+2")
 	T.eq(split(nil), "0+0")
-	local chain = { total = 5, rows = { { id = 1, step = 1 }, { id = 2, step = 2, title = "Two" }, { id = 3, step = 3 },
+	local chain = { total = 5, steps = { { id = 1, step = 1 }, { id = 2, step = 2, title = "Two" }, { id = 3, step = 3 },
 		{ id = 4, step = 4 }, { id = 5, step = 5 } } }
 	local items = { [1] = { items = {} }, [2] = { items = { a } }, [4] = { items = { a, b }, guess = true },
 		[5] = { items = { a, b, c }, choose = true, nChoice = 2 } }
@@ -66,7 +66,7 @@ T.test("Logic.XPLine / XPLeft: P% to Q%, or up a level and how far in; the XP fr
 		"the maximum level: no percentages, nothing to come (the user, 21 Dec 2026)")
 	T.same(Logic.XPLine(me(60, 0, 0), 500), { level = 60, capped = true }, "no bar: the same")
 	T.eq(Logic.XPLine(me(20, 10, 100), 0), nil, "no XP to come")
-	T.eq(Logic.XPLeft({ current = 2, rows = { { step = 1, xp = 100 }, { step = 2, xp = 50 }, { step = 3 },
+	T.eq(Logic.XPLeft({ current = 2, steps = { { step = 1, xp = 100 }, { step = 2, xp = 50 }, { step = 3 },
 		{ step = 4, xp = 7 } } }), 57)
 end)
 -- the maximum level promises a percentage
@@ -77,7 +77,7 @@ T.test("Logic.StandAfter / RepLeft / StandRows: a better standing first, then th
 	T.same({ Logic.StandAfter(5, 5900, 200) }, { 6, 100 }, "Friendly 5900 + 200: Honored 100")
 	T.same({ Logic.StandAfter(4, 100, -300) }, { 3, 2800 }, "a loss can drop you")
 	T.same({ Logic.StandAfter(8, 990, 50) }, { 8, 1000 }, "Exalted stays")
-	local chain = { current = 2, rows = { { id = 1, step = 1 }, { id = 2, step = 2 }, { id = 3, step = 3 } } }
+	local chain = { current = 2, steps = { { id = 1, step = 1 }, { id = 2, step = 2 }, { id = 3, step = 3 } } }
 	local rep = { [1] = { { id = 9, amount = 500, name = "Old" } }, [2] = { { id = 7, amount = 75, name = "A" } },
 		[3] = { { id = 7, amount = 25, name = "A" }, { id = 8, amount = -10, name = "B" } } }
 	local left = Logic.RepLeft(chain, function(id)
@@ -502,7 +502,7 @@ T.test("Logic.GoldSums / GoldLines: the whole chain's and what is to come; the f
 	local function goldOf(id)
 		return pays[id]
 	end
-	local chain = { current = 3, rows = { { id = 1, step = 1, title = "A", state = "done" }, { id = 2, step = 1, title = "B", state = "done" },
+	local chain = { current = 3, steps = { { id = 1, step = 1, title = "A", state = "done" }, { id = 2, step = 1, title = "B", state = "done" },
 		{ id = 3, step = 2, title = "C", state = "done" }, { id = 4, step = 3, title = "D", state = "current" },
 		{ id = 5, step = 4, title = "E", state = "next" }, { id = 6, step = 5, title = "F", state = "future" } } }
 	T.same(Logic.GoldSums(chain, goldOf), { all = 187, left = 37 }, "an unknown one counts as nothing")
@@ -517,8 +517,8 @@ T.test("Logic.GoldSums / GoldLines: the whole chain's and what is to come; the f
 	T.eq(say(true), "2 done150 E30 F7", "two steps, though three quests: as the steps' own fold counts them")
 	pays[2] = 0
 	T.eq(say(true), "A100 E30 F7", "one that pays: nothing saved, its name stays")
-	chain.rows[7] = { id = 1, step = 6, title = "G", state = "future", choice = "Choose 1 of 2" }
-	chain.rows[8] = { id = 1, step = 6, title = "H", state = "future", choice = "Choose 1 of 2" }
+	chain.steps[7] = { id = 1, step = 6, title = "G", state = "future", choice = "Choose 1 of 2" }
+	chain.steps[8] = { id = 1, step = 6, title = "H", state = "future", choice = "Choose 1 of 2" }
 	T.eq(say(), "A100 E30 F7 Choose 1 of 2100", "of two you do one: one line, as the sum has it")
 	T.eq(Logic.GoldSums(chain, goldOf).all, 237)
 end)
@@ -896,8 +896,8 @@ T.test("another step on the page: its gold beside its experience, once known", f
 	T.eq(ns.F.pageEntry.money, 777, "there when it comes")
 end)
 -- what an opened quest pays never asked for; the chain's sum waits for it
-T.catches("for _, r in ipairs(chain.rows) do\n\t\tif not ns.GoldOf", "for _, r in Logic.Steps(chain) do\n\t\tif not ns.GoldOf")
-T.catches("waits = waits or not r.fork", "waits = true")
+T.catches("for _, r in ipairs(chain.rows) do\n\t\tif not (ns.GoldOf", "for _, r in ipairs(chain.steps) do\n\t\tif not (ns.GoldOf")
+T.catches("for _, r in ipairs(chain.steps) do\n\t\tif not ns.GoldOf", "for _, r in ipairs(chain.rows) do\n\t\tif not ns.GoldOf")
 
 ----------------------------------------
 -- The items: the index, late names, the game's clicks

@@ -26,6 +26,21 @@ local function partyOn(chain)
 	return on, table.concat(parts, "|")
 end
 
+-- Everyone on the rows `from` to `to`, each once: as one row's, or nil.
+local function together(on, from, to)
+	local out, met = nil, {}
+	for k = from, to do
+		for _, m in ipairs(on[k] and on[k].who or {}) do
+			out = out or { who = {}, size = on[k].size }
+			if not met[m.name] then
+				met[m.name] = true
+				out.who[#out.who + 1] = m
+			end
+		end
+	end
+	return out
+end
+
 ----------------------------------------
 -- Where everything goes
 ----------------------------------------
@@ -50,42 +65,57 @@ function ns.ChainPart(chain, r)
 	return nil
 end
 
--- The part your step is in; nil with none.
+-- The index of the part your step is in; nil with none.
 local function mineOf(chain)
 	for i, pt in ipairs(chainParts(chain)) do
 		if pt.state == "cur" then
-			return i, pt
+			return i
 		end
 	end
 end
 
 -- The plan of the steps from part `from` on: { total, high (how far down your place starts), heads = { { part, y } },
--- rows = { [row index] = { y, h, two } }, places = { { part, head (its index in heads; nil: no name) } }, apart (what each row is
--- higher by) } (units in the content; two: with its second line);
+-- rows = { [row index] = { y, h, two } } (none for one shut in), more = { n (how many), [index of the first row under it] = a line of
+-- ChainMore.lua: { nth, y, h, n, under, open, party } }, places = { { part, head (its index in heads; nil: no name), top, foot } }, apart (what
+-- each row is higher by) } (units in the content; two: with its second line); high: down to part `mine`. on: who is on each row;
 -- pick: the row with its second line shown beside yours. Once drawn (ChainSteps.lua) it has far, need (the panel's height), box (its
--- left) and off (the steps' scroll) too.
-local function plan(chain, from, pick)
-	local R, P = L.chainRow, L.chainPlace
-	local out, all = { chain = chain, parts = chainParts(chain), heads = {}, rows = {}, places = {} }, chainParts(chain)
+-- left) and off (the steps' scroll) too. open: which "more" lines you opened or shut (S.panel.more).
+local function plan(chain, from, pick, on, mine, open)
+	local R, P, S = L.chainRow, L.chainPlace, L.chainSide
+	local all = chainParts(chain)
+	local hidden, more = ns.Logic.SidesShown(chain.rows, open, S.most, S.first)
+	local out = { chain = chain, parts = all, heads = {}, rows = {}, places = {}, more = { n = 0 } }
 	local one = #all == 1 and all[1].name ~= nil -- all done in one place: its steps a little apart
 	out.apart = one and P.one.row or 0
 	local y = 0
 	for i = from, #all do
 		local pt = all[i]
-		if i == mineOf(chain) then
+		if i == mine then
 			out.high = y
 		end
+		local place = { part = pt, top = y }
+		out.places[#out.places + 1] = place
 		if pt.name then
 			out.heads[#out.heads + 1] = { part = pt, y = y }
+			place.head = #out.heads
 			y = y + P.h + P.under
 		end
-		out.places[#out.places + 1] = { part = pt, head = pt.name and #out.heads or nil }
 		for k = pt.first, pt.last do
-			local h, two = K.RowH(chain.rows[k], pick == k)
-			h = h + out.apart
-			out.rows[k] = { y = y, h = h, two = two }
-			y = y + h
+			local m = more[k]
+			if m then
+				m.y, m.h, m.party = y, R.h + out.apart, not m.open and together(on, k, k + m.n - 1) or nil
+				out.more.n = out.more.n + 1
+				m.nth, out.more[k] = out.more.n, m
+				y = y + m.h
+			end
+			if not hidden[k] then
+				local h, two = K.RowH(chain.rows[k], pick == k)
+				h = h + out.apart
+				out.rows[k] = { y = y, h = h, two = two }
+				y = y + h
+			end
 		end
+		place.foot = y
 		if one then
 			y = y + P.one.foot
 		end
@@ -95,29 +125,24 @@ local function plan(chain, from, pick)
 	return out
 end
 
--- The finished steps to fold ({ part (the first one shown), n, names, party }): the places before yours, when the whole chain
--- is higher than the panel can be; else nil. on: who is on each row (partyOn).
+-- The finished steps to fold ({ part (the first one shown), n, names, party }) when the whole chain is higher than the panel can be: the
+-- places from the top on, down to yours or to one with a side quest you haven't done (the user, 28 Dec 2026); else nil. on: partyOn's.
+-- As high as it is before you open a "more" line: opening one folds nothing away.
 local function foldOf(chain, on)
-	local i = mineOf(chain)
-	if not i or i < 2 or L.chainTabs.h + (F.trayLift or 0) + plan(chain, 1).total <= L.mmBox.map.h then
+	local mine, all, i = mineOf(chain), chainParts(chain), 1
+	while mine and i < mine and not all[i].left do
+		i = i + 1
+	end
+	if i < 2 or L.chainTabs.h + (F.trayLift or 0) + plan(chain, 1, nil, on, nil, {}).total <= L.mmBox.map.h then
 		return nil
 	end
-	local out, seen, met = { part = i, n = 0, names = {} }, {}, {}
+	local out, seen = { part = i, n = 0, names = {}, party = together(on, 1, all[i].first - 1) }, {}
 	for p = 1, i - 1 do
-		local pt = chainParts(chain)[p]
+		local pt = all[p]
 		out.n = out.n + #pt.steps
 		if pt.name and not seen[pt.name] then
 			seen[pt.name] = true
 			out.names[#out.names + 1] = pt.name
-		end
-		for k = pt.first, pt.last do
-			for _, m in ipairs(on[k] and on[k].who or {}) do
-				out.party = out.party or { who = {}, size = on[k].size }
-				if not met[m.name] then
-					met[m.name] = true
-					out.party.who[#out.party.who + 1] = m
-				end
-			end
 		end
 	end
 	return out
@@ -193,8 +218,11 @@ end
 -- it gave its box (a new lay-out undoes it); party: the party signature.
 local function drawKey(chain, party)
 	local S, W, M = ns.S, L.wing, ns.M
-	local q = M and M.byId[S.sel] -- its step's second line: ready to turn in
-	return table.concat({ tostring(S.sel), tostring(q and q.ready), tostring(chain), tostring(S.panel.pick), tostring(S.panel.view),
+	local ready = {} -- the second line of yours, and of its side quests in your log: ready to turn in
+	for i, r in ipairs(M and chain and chain.rows or {}) do
+		ready[#ready + 1] = M.byId[r.id] and M.byId[r.id].ready and i or nil
+	end
+	return table.concat({ tostring(S.sel), table.concat(ready, ","), tostring(chain), tostring(S.panel.pick), tostring(S.panel.view),
 		tostring(K.FoldOpen()), W.w, W.h, L.k, party, M and M.player.level or 0, settingsPrint() }, "|")
 end
 
@@ -216,7 +244,7 @@ local function drawPanel(chain, on, sig, turn)
 	F.trayLift = K.PrizeH(chain)
 	local fold = foldOf(chain, on)
 	K.SetFold(fold)
-	local p = plan(chain, fold and not K.FoldOpen() and fold.part or 1, ns.S.panel.pick)
+	local p = plan(chain, fold and not K.FoldOpen() and fold.part or 1, ns.S.panel.pick, on, fold and fold.part, ns.S.panel.more)
 	p.folded, p.foot = fold ~= nil, F.trayLift
 	p.steps = L.chainTabs.h + (fold and L.chainFold.h or 0) + F.trayLift + p.total
 	F.chainNeed = p.steps

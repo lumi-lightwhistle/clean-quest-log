@@ -17,29 +17,39 @@ local function footOf(p, i)
 	return p.heads[i + 1] and p.heads[i + 1].y or p.total
 end
 
--- Place i of plan p: its heading, its rows put by row(k, their place in p), the shade behind their words, its bar. passing: on their
--- way to another plan's, for one frame.
-local function drawPlace(p, i, row, passing)
+-- Place i of plan p: its heading, its rows put by row(k, their place in p) and the "11 more" lines by more(n, theirs), each giving where its
+-- words end, the shade behind them, its bars. passing: on their way to another plan's, for one frame.
+local function drawPlace(p, i, row, more, passing)
 	local at = p.places[i]
 	local pt, b = at.part, at.head and pooled(F.chainHeads, at.head, K.MakeHead)
 	if b then
 		local y = p.heads[at.head].y
 		K.FillHead(b, pt, F.drawerContent, y, L.wing.w, footOf(p, at.head) - y, passing)
 	end
+	local far = 0
 	for k = pt.first, pt.last do
-		row(k, p.rows[k])
+		local m = p.more[k]
+		if m then
+			m.far = more(m.nth, m) or m.far
+		end
+		if p.rows[k] then -- (none: shut in)
+			row(k, p.rows[k])
+		end
+		far = math.max(far, m and m.far or 0, p.far[k] or 0)
 	end
 	if b then
-		K.ShadeHead(b, math.max(0, unpack(p.far, pt.first, pt.last)))
+		K.ShadeHead(b, far)
 	end
-	if p.bars[i] then
-		K.DrawBar(F.chainLine, i, p.bars[i])
+	for n, bar in ipairs(p.bars) do
+		if bar.place == i then
+			K.DrawBar(F.chainLine, n, bar)
+		end
 	end
 end
 
 local function begin(p)
 	K.DrawFoldGround(p.folded and K.FoldOpen() and p.high or 0)
-	p.bars = K.BarPieces(p.chain, p.parts, p)
+	p.bars = K.BarPieces(p)
 end
 
 ----------------------------------------
@@ -55,6 +65,8 @@ local function fill(i)
 	end
 	drawPlace(p, i, function(k, at)
 		p.far[k] = K.FillRow(pooled(F.chainRows, k, K.MakeRow), p.chain.rows[k], k, at.y, L.wing.w, at.h, at.two, ns.S.panel.pick == k, on[k])
+	end, function(n, m)
+		return K.FillMore(pooled(F.chainMore, n, K.MakeMore), m, m.party)
 	end)
 end
 
@@ -63,9 +75,7 @@ function K.DrawRest(from, to)
 	local r = rest
 	for i, at in ipairs(r and r.p.places or {}) do
 		if r.left[i] then
-			local a, b = r.p.rows[at.part.first], r.p.rows[at.part.last]
-			local top = at.head and r.p.heads[at.head].y or a.y
-			if not from or top < to and math.max(b.y + b.h, at.head and footOf(r.p, at.head) or 0) > from then
+			if not from or at.top < to and math.max(at.foot, at.head and footOf(r.p, at.head) or 0) > from then
 				fill(i)
 			end
 		end
@@ -97,6 +107,7 @@ function K.DrawSteps(p, on, turn)
 	end
 	K.HideFrom(F.chainHeads, turn and 1 or #p.heads + 1)
 	K.HideFrom(F.chainRows, #p.chain.rows + 1, "data")
+	K.HideFrom(F.chainMore, turn and 1 or p.more.n + 1, "more")
 	K.EndBars(F.chainLine, turn and 0 or #p.bars)
 	for k in ipairs(p.chain.rows) do
 		if turn or not p.rows[k] then -- (none: folded away)
@@ -114,6 +125,7 @@ end
 function K.ClearSteps()
 	rest = nil
 	K.HideFrom(F.chainHeads, 1)
+	K.HideFrom(F.chainMore, 1, "more")
 	K.EndBars(F.chainLine, 0)
 	for k in ipairs(F.chainRows) do
 		hideRow(k)
@@ -135,6 +147,8 @@ function K.PlacePlan(p, passing)
 	for i in ipairs(p.places) do
 		drawPlace(p, i, function(k, at)
 			ns.Place(F.chainRows[k], F.drawerContent, 0, at.y, L.wing.w, at.h)
+		end, function(n, m)
+			ns.Place(F.chainMore[n], F.drawerContent, 0, m.y, L.wing.w, m.h)
 		end, passing)
 	end
 	ns.S.panel.off = p.off
@@ -154,6 +168,7 @@ end
 function K.BuildSteps()
 	local content = F.drawerContent
 	F.chainRows = {}
+	F.chainMore = {}
 	F.chainHeads = {}
 	local over = CreateFrame("Frame", nil, content) -- the bars, over the rows' lights
 	over:SetAllPoints(content)

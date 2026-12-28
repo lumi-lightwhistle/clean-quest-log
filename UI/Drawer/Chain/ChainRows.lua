@@ -16,13 +16,13 @@ ns.DURING = "Opens during this quest" -- a quest you can take while yours is sti
 ----------------------------------------
 -- A row's light and its words
 ----------------------------------------
-local STATE = { done = "done", current = "current" } -- anything else is ahead
+local STATE = { done = "done", current = "current", log = "current" } -- anything else is ahead
 local function stateOf(r)
-	return STATE[r.state] or "ahead"
+	return r.again and r.state ~= "log" and "again" or STATE[r.state] or "ahead"
 end
 
 -- "[60] Name" in the chain's own colours, whatever the quest names wear in the list (the user, 25 Dec 2026, docs/decisions/colours.md): green
--- finished, gold yours, off-white to come, the level quieter; both brighter under the pointer and on the step shown on the page: yours, a
+-- finished, gold yours, blue what you can do again and again (28 Dec 2026), off-white to come, the level quieter; both brighter under the pointer and on the step shown on the page: yours, a
 -- gold as bright as it goes, paler.
 local function words(row)
 	local r, k = row.data, (row.over or row.picked) and L.chainRow.lit or 1
@@ -33,9 +33,10 @@ local function words(row)
 	return Logic.StepTitle(r, K.Code(K.Lit(level, k)))
 end
 
+-- row.words, row.click, row.who: its own, for a line that is no step (ChainMore.lua).
 local function lookRow(row)
 	local R, c = L.chainRow, C.rowLight
-	row.title:SetText(words(row))
+	row.title:SetText((row.words or words)(row))
 	row.light:SetShown(row.over or row.picked or false)
 	row.light:SetColorTexture(c[1], c[2], c[3], row.picked and R.pick or R.hot)
 	for _, t in ipairs(row.edges) do
@@ -45,9 +46,11 @@ end
 
 -- Every row on show in the colours worn now.
 function ns.InkChain()
-	for _, row in ipairs(F.chainRows) do
-		if row.data and row:IsVisible() then
-			lookRow(row)
+	for _, rows in ipairs({ F.chainRows, F.chainMore }) do
+		for _, row in ipairs(rows) do
+			if (row.data or row.more) and row:IsVisible() then
+				lookRow(row)
+			end
 		end
 	end
 end
@@ -60,14 +63,16 @@ end
 local function rowLeave(row) -- (or the row hidden: nothing to undo unless the pointer was on it)
 	if row.over then
 		row.over = nil
-		if row.data then -- (none: folded away)
+		if row.data or row.more then -- (none: folded away)
 			lookRow(row)
 		end
 	end
 end
 
 local function rowClick(row)
-	if not ns.LinkClick(row.data.id, true) then
+	if row.click then
+		row:click()
+	elseif not ns.LinkClick(row.data.id, true) then
 		ns.PickStep(row.index)
 	end
 end
@@ -81,7 +86,7 @@ local function makeParty(row)
 	row.party = p
 	p:SetScript("OnEnter", function(self)
 		rowEnter(row)
-		ns.PartyTip(self, "On this step", self.party)
+		ns.PartyTip(self, row.who or row.data.under and "On this quest" or "On this step", self.party)
 	end)
 	p:SetScript("OnLeave", function()
 		rowLeave(row)
@@ -117,7 +122,7 @@ end
 -- True when row r has the second line: what it needs, always; else as the setting chainRows says.
 local function twoLines(r, picked)
 	local m = ns.Setting("chainRows")
-	return r.state == "current" or r.need or r.have or r.during or picked or m == "all" or (m == "open" and r.state ~= "done")
+	return stateOf(r) == "current" or r.need or r.have or r.during or picked or m == "all" or (m == "open" and r.state ~= "done")
 end
 
 -- Row r's second line and its colour: what it needs (in green: you have it), that it opens during yours; else what to do, else where; your step ready to turn in: that.
@@ -126,12 +131,12 @@ local function subText(r)
 	if need or r.during then
 		return need or ns.DURING, need and C.note.failed or C.rowSub
 	end
-	local q = r.state == "current" and ns.M and ns.M.byId[r.id]
+	local q = stateOf(r) == "current" and ns.M and ns.M.byId[r.id]
 	if q and q.ready then
 		return "Ready to turn in", C.done
 	end
 	return Logic.ShortObjective(r.obj) or Logic.StepWhere(r),
-		r.state == "current" and C.rowSub or r.state == "done" and C.placeName.done or C.rowTitle.ahead
+		stateOf(r) == "current" and C.rowSub or r.state == "done" and C.placeName.done or C.rowTitle.ahead
 end
 
 local function makeSub(row)
@@ -141,9 +146,14 @@ local function makeSub(row)
 	return fs
 end
 
+-- Where row r's words start: a side quest's further in.
+local function startOf(r)
+	return L.chainRow.x + (r.under and L.chainSide.x or 0)
+end
+
 -- What you haven't got is said whole: too long for its line it goes on under it (what you have is cut: its page has it). fs: a second line, made so.
-local function subW()
-	return L.wing.w - L.chainRow.x - L.chainRow.r
+local function subW(r)
+	return L.wing.w - startOf(r) - L.chainRow.r
 end
 local function whole(fs, on)
 	fs:SetWordWrap(on)
@@ -164,8 +174,8 @@ local function longer(r)
 	ruler:SetWidth(0)
 	ruler:SetText((subText(r)))
 	local w = K.Width(ruler)
-	ruler:SetWidth(U(subW()))
-	return w > subW() and ruler:GetStringHeight() / L.k / 2 or 0
+	ruler:SetWidth(U(subW(r)))
+	return w > subW(r) and ruler:GetStringHeight() / L.k / 2 or 0
 end
 
 -- Row r's height, and whether it has the second line.
@@ -178,16 +188,16 @@ end
 -- Making and filling a row
 ----------------------------------------
 
-local function placeSub(row, fs, w)
+local function placeSub(row, fs)
 	local R, S = L.chainRow, L.chainRow.sub
-	fs:SetPoint("TOPLEFT", row, "TOPLEFT", U(R.x), -U(R.mid + S.y + (L.head.ink - 0.5) * S.font))
-	fs:SetWidth(U(w))
+	fs:SetPoint("TOPLEFT", row, "TOPLEFT", U(startOf(row.data)), -U(R.mid + S.y + (L.head.ink - 0.5) * S.font))
+	fs:SetWidth(U(subW(row.data)))
 end
 
 -- What row's second line said, over the new one while it goes (ChainBlend.lua): q { words, _, r, g, b }.
 function K.OldLine(row, q)
 	row.was = row.was or makeSub(row)
-	placeSub(row, row.was, subW())
+	placeSub(row, row.was)
 	row.was:SetText(q[1])
 	ns.InkRGB(row.was, q[3], q[4], q[5])
 	row.was:Show()
@@ -218,33 +228,38 @@ function K.MakeRow(parent)
 	return row
 end
 
--- Fills row r (index i of the chain) and places it at y in the content, w x h; two: with its second line; picked: it stands
--- on the page; pt: the party on it ({ who, size }) or nil. Returns where its words end.
-function K.FillRow(row, r, i, y, w, h, two, picked, pt)
+-- A line of the steps at y in the content, w x h, its words from x on; pt: the party on it ({ who, size }) or nil. Returns where its
+-- words end.
+function K.FillLine(row, y, w, h, x, pt)
 	local R = L.chainRow
-	local mid = R.mid
-	row.index, row.data, row.picked = i, r, picked
 	ns.Place(row, F.drawerContent, 0, y, w, h)
-	local room = fillParty(row, pt, w - R.r, mid) -- the party at the right of the name
+	local room = fillParty(row, pt, w - R.r, R.mid) -- the party at the right of the name
 	room = room > 0 and room + R.clear or 0
-	row.title:SetPoint("LEFT", row, "TOPLEFT", U(R.x), -U(mid + L.head.ink * R.font))
-	local far = R.x + K.Fit(row.title, words(row), w - R.x - R.r - room)
-	far = room > 0 and w - R.r or far
+	row.title:SetPoint("LEFT", row, "TOPLEFT", U(x), -U(R.mid + L.head.ink * R.font))
+	local far = x + K.Fit(row.title, (row.words or words)(row), w - x - R.r - room)
+	lookRow(row)
+	row:Show()
+	return room > 0 and w - R.r or far
+end
+
+-- Fills row r (index i of the chain) and places it at y in the content, w x h; two: with its second line; picked: it stands
+-- on the page; pt: as above. Returns where its words end.
+function K.FillRow(row, r, i, y, w, h, two, picked, pt)
+	row.index, row.data, row.picked = i, r, picked
+	local x = startOf(r)
+	local far = K.FillLine(row, y, w, h, x, pt)
 	row.sub:SetShown(two)
 	if two then
 		local text, c = subText(r)
 		ns.Ink(row.sub, c)
-		local most = w - R.x - R.r
 		local long = longer(r) > 0
 		if long ~= (row.long or false) then
 			row.long = long
 			whole(row.sub, long)
 		end
-		placeSub(row, row.sub, most)
+		placeSub(row, row.sub)
 		row.sub:SetText(text)
-		far = math.max(far, R.x + math.min(most, row.sub:GetStringWidth() / L.k))
+		far = math.max(far, x + math.min(subW(r), row.sub:GetStringWidth() / L.k))
 	end
-	lookRow(row)
-	row:Show()
 	return far
 end

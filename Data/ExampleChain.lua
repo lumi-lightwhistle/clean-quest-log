@@ -48,7 +48,7 @@ local function build(level)
 			rep = s.rep and { { id = 529, name = "Argent Dawn", amount = s.rep } } or {} }
 	end
 	local r, todo = rows[YOU], STEPS[YOU][6]
-	chain = { total = #rows, current = YOU, rows = rows }
+	chain = { total = #rows, current = YOU, steps = rows, opened = {}, rows = rows }
 	quest = { id = r.id, title = r.title, level = r.level, xp = r.xp, zone = r.zone, rep = r.rep,
 		goals = { { name = todo, text = todo, have = 1, need = 3 } } }
 	WORDS.money, WORDS.choices, WORDS.rewards = r.gold, ns.Logic.GiveSplit(r.gives)

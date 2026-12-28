@@ -111,6 +111,7 @@ tabs Overview, Route, Rewards, XP & Rep): `docs/history/decisions-archive.md`, "
   to edge. The bronze foot line of the bands above stays over it.
 - **The panel** (`UI/Drawer/`): the steps under the place they are done in (`Logic.ChainParts`); the one on the page lit between two
   lines.
+- **Side quests** under their step, set in, with a bar of their own; many shut in behind "4 more" (`UI/Drawer/Chain/ChainMore.lua`): `chain.md`.
 - **A step on the page** (`UI/Page/PageStep.lua`): its title, level, kind and place, "Done" or "Not yet", what to do and
   who takes it, "Given by", its rewards; the paper a little paler; one button, "Back to your step". No story text: the
   game gives none for a quest you don't have.

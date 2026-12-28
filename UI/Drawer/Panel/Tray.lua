@@ -52,7 +52,7 @@ local function finalGroup(chain)
 			last[#last + 1] = g
 		end
 	end
-	for _, r in Logic.Steps(chain) do
+	for _, r in ipairs(chain.steps) do
 		of = of + (r.choice and r.step == chain.total and 1 or 0)
 	end
 	if not last or of == 0 then

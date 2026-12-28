@@ -52,7 +52,7 @@ local function whom(kind)
 	if not t then
 		return nil
 	end
-	local note, how = Logic.StepNote(r.state, r.step, ns.SelectedChain().total)
+	local note, how = Logic.StepNote(r, ns.SelectedChain().total)
 	return person(kind .. ":" .. S.sel .. ":" .. S.panel.pick, kind, t, kind == "from" and "giver" or "not", note, how)
 end
 

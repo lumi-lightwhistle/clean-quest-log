@@ -6,17 +6,27 @@ local Logic, Q = ns.Logic, ns.Questie
 ----------------------------------------
 -- What a chain is made from
 ----------------------------------------
--- What a quest doesn't say of itself, by the quests that name it: under its ID those that ask for it and that it doesn't name as its next;
+-- What a quest doesn't say of itself, by the quests that name it: under its ID those that ask for it, or for one in whose
+-- place it is as good, and that it doesn't name as its next;
 -- under "b" and its ID those it comes next after and doesn't ask for.
-local links = Q.NewIndex({ name = "quest links", kind = "Quest", save = "questLinks", rev = " 2",
+local links = Q.NewIndex({ name = "quest links", kind = "Quest", save = "questLinks", rev = " 3",
 	read = function(get, id, add)
 		local ids = Logic.Ids
 		local function asks(q)
 			return ids(get(q, "availableStartingWith"), ids(get(q, "preQuestGroup"), ids(get(q, "preQuestSingle"))))
 		end
-		for _, p in ipairs(asks(id)) do
-			if ids(get(p, "nextQuestInChain"))[1] ~= id then
+		local function asker(p)
+			if p ~= id and ids(get(p, "nextQuestInChain"))[1] ~= id then
 				add(p, id)
+			end
+		end
+		for _, p in ipairs(asks(id)) do
+			asker(p)
+		end
+		local group = get(id, "preQuestGroup")
+		for _, p in ipairs(ids(group)) do
+			for _, x in ipairs(Logic.ThatVery(group, p) and {} or ids(get(p, "exclusiveTo"))) do
+				asker(x)
 			end
 		end
 		local nxt = ids(get(id, "breadcrumbForQuestId"), ids(get(id, "nextQuestInChain")))[1]

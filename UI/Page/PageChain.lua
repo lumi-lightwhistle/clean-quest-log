@@ -91,14 +91,18 @@ end
 -- Drawing
 ----------------------------------------
 -- What comes after step `at`: "Next" and its quest, cut to the room both have; "Opens 3 quests",
--- "Choose 1 of 2"; after the last, "The last step"; on one the last step opens, "After" and that step's quest. Returns where the words
--- start (units).
-local function drawNext(b, chain, at)
+-- "Choose 1 of 2"; after the last, "The last step"; on one the last step opens, "After" and that step's quest, as on a side quest (side: its
+-- row; under a choice whose every quest opens it, that step). Returns where the words start (units).
+local function drawNext(b, chain, at, side)
 	local N, right = B.next, L.page.w - B.r
 	local y = -U(N.y + L.head.ink * N.font)
 	local name, id, several = Logic.StepAfter(chain, at)
 	local word = "Next"
-	if several then
+	if side then
+		local by = side.by
+		local step = by.choice and side.whole
+		word, name, id, several = "After", step and "step " .. by.step or by.title, not step and by.id or nil, nil
+	elseif several then
 		word, name = several[1], several[2]
 	elseif at > chain.total then
 		word, name, id = "After", Logic.StepAfter(chain, chain.total - 1)
@@ -136,6 +140,7 @@ end
 -- Returns where it starts.
 local function drawBar(b, n, cur, shown)
 	local G, px = B.bar, ns.Pixel()
+	ns.GrooveDark(b.bar)
 	local gap = ns.Thick(n > G.many and G.tight or G.gap)
 	local one = math.min(G.step, (B.most - G.edge - gap * (n - 1)) / (n - 1 + G.mine))
 	one = px * math.max(1, math.floor(one / px + 0.01))
@@ -163,10 +168,10 @@ end
 local function draw(b, chain)
 	local S, W = ns.S, L.page.w
 	local r = ns.StepOnPage()
-	local shown = r and r.step or nil
-	local at, open = shown or chain.current, ns.MapChainOpen()
+	local by, shown = r and r.by, r and r.step or nil -- a side quest has no piece of the bar
+	local at, open = by and r.under.step or shown or chain.current, ns.MapChainOpen()
 	ns.Place(b, F.page, 0, 0, W, B.h)
-	local key = table.concat({ tostring(chain), chain.current, chain.total, tostring(shown), tostring(open), W, ns.Pixel(),
+	local key = table.concat({ tostring(chain), chain.current, chain.total, tostring(r and r.id), tostring(open), W, ns.Pixel(),
 		ns.ChainArt.seen }, "|")
 	b.open, b.sel = open, not ns.ExampleChain() and S.sel or nil -- (the settings' example: nothing to link)
 	if b.key == key then
@@ -175,9 +180,9 @@ local function draw(b, chain)
 	b.key = nil
 	b.word:SetPoint("LEFT", b, "TOPLEFT", U(B.word.x), -U(L.chainBand.mid + L.head.ink * B.word.font))
 	-- where it opens several it isn't over: no "of 4"
-	b.word:SetText((at > chain.total and "Opens next" or chain.opens and at == chain.total and "Step %d" or "Step %d of %d"):format(at, chain.total))
-	local words = math.min(drawNext(b, chain, at), drawBar(b, chain.total, chain.current, shown))
-	local own = r and (r.fork or r.choice) and (ns.Questie.StepPlaces(r) or {}).at -- (its part is no place)
+	b.word:SetText(by and "Side quest" or (at > chain.total and "Opens next" or chain.opened[1] and at == chain.total and "Step %d" or "Step %d of %d"):format(at, chain.total))
+	local words = math.min(drawNext(b, chain, at, by and r), drawBar(b, chain.total, chain.current, shown))
+	local own = r and (r.fork or r.choice or by) and (ns.Questie.StepPlaces(r) or {}).at -- (its part is no place)
 	local place = ns.ChainPlace(own or ns.ChainPart(chain, r or at))
 	ns.DrawChainBand(b.band, W, B.ground, open and B.open or 1, place, words)
 	b.key = key

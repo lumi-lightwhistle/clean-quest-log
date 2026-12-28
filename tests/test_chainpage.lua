@@ -145,8 +145,8 @@ T.test("the header's bar: a piece a step, yours longer; it grows with the chain,
 		T.near(a, i > 3 and ns.Layout.chainLine.ahead or 1, 1e-6, "step " .. i .. ": to come, as dark as on the open chain's line")
 	end
 	local b = ns.F.chainBar
-	T.ok(b.bar.light:IsShown(), "yours softly lit")
-	local l, x0, x1 = px(ns, b.bar.light), piece(ns, 3)
+	T.ok(b.bar.lights[1]:IsShown(), "yours softly lit")
+	local l, x0, x1 = px(ns, b.bar.lights[1]), piece(ns, 3)
 	T.near(l.x + l.w / 2, (x0 + x1) / 2, TOL, "round its middle")
 	ns.SelectQuest(3509) -- step 11 of 19
 	T.eq(plain(b.word), "Step 11 of 19")
@@ -228,7 +228,7 @@ T.test("what comes next: its name at the bar's right end, cut to its room; after
 	local function row(step, title)
 		return { step = step, title = title }
 	end
-	local fork = { rows = { row(1, "A"), row(2, "B"), row(3, "C") } }
+	local fork = { total = 3, steps = { row(1, "A"), row(2, "B"), row(3, "C") }, opened = {} }
 	T.same({ Logic.StepAfter(fork, 1) }, { "B" })
 	T.same({ Logic.StepAfter(fork, 2) }, { "C" })
 	T.eq(Logic.StepAfter(fork, 3), nil, "nothing after the last")
@@ -400,7 +400,7 @@ T.test("the header at a fork (the user, 27 Dec 2026): how many the last step ope
 	F.chainRows[7]:Click()
 	T.eq(says(), "Step 7 of 7 | The last step", "one of them")
 end)
-T.catches('chain.opens and at == chain.total and "Step %d" or', "")
+T.catches('chain.opened[1] and at == chain.total and "Step %d" or', "")
 T.catches('word, name, id = "After", Logic.StepAfter(chain, chain.total - 1)', "name = nil")
 T.catches('state = done and "Done" or need or', 'state = done and "Done" or')
 T.catches("under = l.whole and stop <", "under = false and stop <")

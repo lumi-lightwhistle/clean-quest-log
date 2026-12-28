@@ -21,6 +21,17 @@ local function ids(v, out)
 end
 Logic.Ids = ids
 
+-- Whether a quest's preQuestGroup asks for quest p and no other in its place (Questie writes it with a minus): else one that shuts p out is as
+-- good (IsPreQuestGroupFulfilled).
+function Logic.ThatVery(group, p)
+	for _, x in ipairs(type(group) == "table" and group or {}) do
+		if x == -p then
+			return true
+		end
+	end
+	return false
+end
+
 -- The place of a quest's giver or turn-in (startedBy / finishedBy): the first NPC, else the first object (Questie's and
 -- Kerzo's order); items have none. `place(id, kind)` looks up ("npc" / "object"); nil when none.
 function Logic.FirstPlace(by, place)
@@ -129,49 +140,112 @@ local function number(rows)
 	return n, current
 end
 
--- The quests the last step opens at once, under the steps (the user, 27 Dec 2026): rows as a step's, `fork` their heading, `also` what
--- each needs besides, a quest you don't have done and that is no step of the list.
-local function addOpens(rows, step, quests, L, row)
+-- What each of these rows, none of them a step, asks for that isn't done and that `shown` hasn't: its `also`, the quests' names.
+local function addAlso(rows, shown, L)
 	local on = {}
-	for _, r in ipairs(rows) do
+	for _, r in ipairs(shown) do
 		on[r.id] = true
 	end
-	for _, id in ipairs(quests) do
-		local r = row(id, step, "future")
-		r.fork = ("Opens %d quests"):format(#quests)
-		for _, p in ipairs(L.all(id)) do
-			if not on[p] and L.had(p) ~= 1 and not L.locked(p) then
-				r.also = r.also or {}
-				r.also[#r.also + 1] = L.rec(p).name
+	local function there(id, p) -- it, or one as good
+		for _, r in ipairs(shown) do
+			if L.fills(id, p, r.id) then
+				return true
 			end
 		end
-		rows[#rows + 1] = r
+		return false
+	end
+	for _, r in ipairs(rows) do
+		local also = {}
+		for _, p in ipairs(r.state == "future" and L.all(r.id) or {}) do
+			if not L.met(r.id, p) and not there(r.id, p) then
+				also[#also + 1] = L.rec(p).name
+			end
+		end
+		local one -- of those any one of which is enough
+		for _, p in ipairs(r.state == "future" and L.any(r.id) or {}) do
+			if on[p] or L.had(p) == 1 then
+				one = false
+			elseif one == nil and not L.never(p) then
+				one = L.rec(p).name
+			end
+		end
+		also[#also + 1] = one or nil
+		r.also = also[1] and also or nil
 	end
 end
 
--- An ipairs of the chain's own steps: without the quests it opens, which are no part of it and stand last.
--- once (for a sum): of a step you do only one quest of, the first alone.
-function Logic.Steps(chain, once)
-	local rows, n = chain and chain.rows or {}, 0
-	while rows[n + 1] and not rows[n + 1].fork do
-		n = n + 1
+-- All that is listed (the user, 28 Dec 2026): the steps, each with the side quests it opens after it, then what the last one opens. A side
+-- quest's row is as a step's without its number, and has: under, the (first) row of the step it is under; nth, of, which of how many
+-- there; by, the row of the quest that opens it, that step's or another side quest's; whole: every quest of that step does. Its state is
+-- "done", "log" (in your log) or "future". again: one you can do again and again (Questie's word), a side quest's or an opened one's: never
+-- "done" unless it is over for good; free: what it asks for is done.
+local STATE = { "done", "log" }
+local function markAgain(r, L)
+	local flags = L.rec(r.id).specialFlags
+	if type(flags) == "number" and flags % 2 == 1 and not (r.state == "done" and L.shut(r.id)) then
+		r.again, r.free = true, L.free(r.id)
+		r.state = r.state == "done" and "future" or r.state
 	end
+end
+
+-- Whether row r is one to do again and again that you can take now: no quest is in its way, nor your level, a skill or a standing.
+function Logic.AgainNow(r)
+	return (r.again and r.free and r.state ~= "log" and not r.need) or false
+end
+
+local function listed(steps, opened, L, row)
+	local groups, opens, out, sides, at = {}, {}, {}, {}, {}
+	for _, r in ipairs(steps) do
+		groups[r.step] = groups[r.step] or {}
+		table.insert(groups[r.step], r.id)
+		at[r.id] = r
+	end
+	for i, r in ipairs(opened) do
+		opens[i] = r.id
+		markAgain(r, L)
+	end
+	local under, first = Logic.ChainSides(groups, opens, L), nil
+	for i, r in ipairs(steps) do
+		out[#out + 1] = r
+		first = first and first.step == r.step and first or r
+		if not (steps[i + 1] and steps[i + 1].step == r.step) then
+			for n, q in ipairs(under[r.step]) do
+				local s = row(q.id, STATE[L.had(q.id)] or "future")
+				s.under, s.nth, s.of, s.by, s.whole = first, n, #under[r.step], at[q.by], q.whole
+				markAgain(s, L)
+				at[q.id], sides[#sides + 1], out[#out + 1] = s, s, s
+			end
+		end
+	end
+	addAlso(opened, steps, L)
+	addAlso(sides, out, L)
+	for _, r in ipairs(opened) do
+		out[#out + 1] = r
+	end
+	return out
+end
+
+-- An ipairs of the chain's steps for a sum: of a step you do only one quest of, the first alone.
+function Logic.StepsOnce(chain)
+	local steps = chain and chain.steps or {}
 	return function(_, i)
 		repeat
 			i = i + 1
-		until not (once and rows[i] and rows[i].choice and rows[i - 1] and rows[i - 1].step == rows[i].step)
-		if i <= n then
-			return i, rows[i]
+		until not (steps[i] and steps[i].choice and steps[i - 1] and steps[i - 1].step == steps[i].step)
+		if steps[i] then
+			return i, steps[i]
 		end
-	end, rows, 0
+	end, steps, 0
 end
 
 -- The drawer's rows. db: { quest(id) -> raw fields, place(npcID) -> { name, zone, x, y } or nil, zoneName(zoneOrSort),
 -- xp(id), had(id) -> 2 in your log, 1 done, else nil; before(id), after(id): the quests that name it, or nil (Data/QuestieLinks.lua);
 -- hidden(id): not in this version of the game }.
--- Returns { total, current, rows } or nil when there is none (Logic.ChainRoad). The finished ones, yours, then those to come, numbered so: a
--- step below `current` is done. A row per quest (same-titled steps stay apart): { id, step, range, title, level, req, xp, zone, ... rec }.
--- Last, when nothing says which quest comes after them, those the last step opens, each with `fork` (addOpens); opens: how many.
+-- Returns { total, current, steps, opened, rows } or nil when there is none (Logic.ChainRoad). steps: the finished ones, yours, then those to
+-- come, numbered so: a step below `current` is done. A row per quest (same-titled steps stay apart): { id, step, range, title, level, req,
+-- xp, zone, ... rec }. opened: when nothing says which quest comes after them, those the last step opens (the user, 27 Dec 2026), each
+-- with their heading, `fork`. rows: all of them as they are listed, the side quests among them. What is counted or summed up reads the
+-- steps; what is shown, the rows.
 function Logic.Chain(qid, db, mask, class)
 	local L = Logic.ChainLinks(qid, db, mask, class)
 	local done, ahead, opens = Logic.ChainRoad(qid, L)
@@ -180,48 +254,51 @@ function Logic.Chain(qid, db, mask, class)
 	end
 	local mine = { qid }
 	local stepOf = Logic.ChainSteps({ done, mine, ahead }, L)
-	local rows = {}
-	local function row(id, step, state)
+	local steps, opened = {}, {}
+	local function row(id, state, step)
 		local r, xp = L.rec(id), db.xp(id)
 		local lv, obj = r.questLevel, r.objectivesText
 		return {
-			id = id, step = step, range = tostring(step), title = r.name, level = lv ~= 0 and lv or nil,
+			id = id, step = step, range = step and tostring(step), title = r.name, level = lv ~= 0 and lv or nil,
 			req = r.requiredLevel, xp = xp ~= 0 and xp or nil, zone = db.zoneName(r.zoneOrSort),
 			start = Logic.FirstPlace(r.startedBy, db.place), ["end"] = Logic.FirstPlace(r.finishedBy, db.place),
 			obj = type(obj) == "table" and type(obj[1]) == "string" and obj[1] ~= "" and obj[1] or nil,
 			state = state, rec = r, during = state == "future" and r.availableStartingWith == qid or nil,
 		}
 	end
-	local function add(steps, state)
-		for _, s in ipairs(steps) do
-			rows[#rows + 1] = row(s.id, s.step, state)
+	local function add(quests, state)
+		for _, s in ipairs(quests) do
+			steps[#steps + 1] = row(s.id, state, s.step)
 		end
 	end
 	add(inOrder(done, L, stepOf), "done")
 	add(inOrder(mine, L, stepOf), "current")
 	add(oneVersion(inOrder(ahead, L, stepOf), L), "future")
-	markChoices(rows, L)
-	local n, current = number(rows)
-	for _, r in ipairs(rows) do
+	markChoices(steps, L)
+	local n, current = number(steps)
+	for _, r in ipairs(steps) do
 		if r.state == "future" then
 			r.state = "next"
 			break
 		end
 	end
-	addOpens(rows, n + 1, opens, L, row)
-	return { total = n, current = current, rows = rows, opens = opens[1] and #opens or nil }
+	for i, id in ipairs(opens) do
+		opened[i] = row(id, "future", n + 1)
+		opened[i].fork = ("Opens %d quests"):format(#opens)
+	end
+	return { total = n, current = current, steps = steps, opened = opened, rows = listed(steps, opened, L, row) }
 end
 
 function Logic.DefaultStep(chain) -- test hook
 	if not chain then
 		return nil
 	end
-	for i, r in ipairs(chain.rows) do
+	for i, r in ipairs(chain.steps) do
 		if r.state == "next" then
 			return i
 		end
 	end
-	for i, r in ipairs(chain.rows) do
+	for i, r in ipairs(chain.steps) do
 		if r.state == "current" then
 			return i
 		end
@@ -231,7 +308,7 @@ end
 
 function Logic.ChainXP(chain)
 	local total = 0
-	for _, r in Logic.Steps(chain, true) do
+	for _, r in Logic.StepsOnce(chain) do
 		total = total + (r.xp or 0)
 	end
 	return total

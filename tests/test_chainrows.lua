@@ -157,7 +157,7 @@ T.test("what to do stands under its step, from the level's bracket on, whatever 
 	end
 end)
 -- what to do under the name again, not the level
-T.catches('TOPLEFT", row, "TOPLEFT", U(R.x', 'TOPLEFT", row, "TOPLEFT", U(R.x + 28')
+T.catches('TOPLEFT", row, "TOPLEFT", U(startOf(row.data)', 'TOPLEFT", row, "TOPLEFT", U(28 + startOf(row.data)')
 -- a light behind your step again
 T.catches("or row.picked or false", 'or row.picked or row.data.state == "current"')
 
@@ -310,7 +310,7 @@ T.test("a bar to each place, beside its steps only, a piece a step: green behind
 				T.near((piece[1] + piece[2]) / 2, row.y + 15 + 1.5, 1, "its middle level with its step's words")
 			end
 		end
-		T.eq(g.light:IsShown(), i == 2, "the light at yours alone")
+		T.eq(g.lights[1]:IsShown(), i == 2, "the light at yours alone")
 		-- the slot's edge is 4 inside its art's
 		T.near(rim.x + 4, name.x, 1, "its left edge under the name's")
 		T.ok(rim.x + rim.w - 4 < px(ns, list[k].title).x - 10, "clear of its steps' words")
@@ -324,14 +324,14 @@ T.test("a bar to each place, beside its steps only, a piece a step: green behind
 		r.state = n < 5 and "done" or "next"
 	end)
 	bars = slots(ns)
-	T.eq(bars[2].light:IsShown(), false, "none of it yours: no light")
+	T.eq(bars[2].lights[1]:IsShown(), false, "none of it yours: no light")
 	drawnIn(pieces(ns, bars[2])[1][3], C.chainDone, G.gloss, "nor gold")
 	back()
 	back = restate(ns, function(r, n)
 		r.state = n == 1 and "current" or "next"
 	end)
 	bars = slots(ns)
-	T.ok(bars[1].light:IsShown() and not bars[2].light:IsShown(), "the light goes with you")
+	T.ok(bars[1].lights[1]:IsShown() and not bars[2].lights[1]:IsShown(), "the light goes with you")
 	drawnIn(pieces(ns, bars[1])[1][3], C.chainYou, G.gloss, "yours the first")
 	back()
 	back = restate(ns, function(r)
@@ -347,7 +347,7 @@ end)
 -- no light round your step's piece
 T.catches("\t\t\tns.GrooveLight(g, p[1], p[2])\n", "")
 -- every step green, done or not
-T.catches("+ N.top, to, r.state", '+ N.top, to, "done"')
+T.catches("main[#main + 1], side = { from, to, r.state }, nil", 'main[#main + 1], side = { from, to, "done" }, nil')
 -- two quests of one step as two pieces
 T.catches("if r.step == last then", "if false then")
 -- the steps to come lit again
@@ -408,8 +408,8 @@ T.test("a fork (the user, 27 Dec 2026): the quests the last step opens under a h
 	T.eq(rows(ns)[4].sub:GetText(), "Opens during this quest")
 	sameRGB(rgb(rows(ns)[4].sub), ns.C.rowSub, "nothing wrong with it")
 end)
-T.catches("if at and not r.fork then", "if at then")
-T.catches('r.state == "current" or r.need or r.have or r.during or picked', 'r.state == "current" or picked')
+T.catches("\t\t\tif r.fork then\n\t\t\t\tbreak\n\t\t\telseif at then", "\t\t\tif at then")
+T.catches('stateOf(r) == "current" or r.need or r.have or r.during or picked', 'stateOf(r) == "current" or picked')
 T.catches("need and C.note.failed or C.rowSub", "C.rowSub")
 T.catches("if not r.need then", "if not (r.need or r.have) then")
 T.catches("two and R.sub.more + R.sub.lh + longer(r)", "two and R.sub.more + R.sub.lh")
@@ -512,7 +512,7 @@ end)
 -- the shade ends under a long step's words
 T.catches("max(Q.least, far + Q.past)", "Q.least")
 -- no shade under the party at the right
-T.catches("\tfar = room > 0 and w - R.r or far\n", "")
+T.catches("return room > 0 and w - R.r or far", "return far")
 -- a shade with no picture under it
 T.catches("\telseif b.laid then\n", "\telse\n")
 
@@ -692,7 +692,7 @@ T.test("Logic.ChainParts: a stretch each time the place changes; an unknown plac
 	T.eq(part(rows, { A }), "Ashenvale 1-1 cur k0 z331 [1] | Choose 1 of 2 2-3 ahead k0 znil [2] | Choose 1 of 2 4-5 ahead k0 znil [3]",
 		"two choices on end: a heading each")
 end)
-T.catches(" or r.choice and r.step ~= rows[i - 1].step then", " then")
+T.catches(" or r.choice and r.step ~= last then", " then")
 
 T.test("the whole chain, scrolled to your step whenever it comes into view; an ordinary redraw leaves the scroll", function()
 	local ns = open(3509)
@@ -873,7 +873,7 @@ end)
 -- the party's signature counts members but not who: another member doesn't redraw
 T.catches('.. ":" .. table.concat(names, ",") ', "")
 -- a step's title runs under the party's count
-T.catches("w - R.x - R.r - room", "w - R.x - R.r")
+T.catches("w - x - R.r - room", "w - x - R.r")
 
 T.test("which rows have the second line (the setting Show what to do), and what it says: what to do, else where", function()
 	local ns = open(6184, {})

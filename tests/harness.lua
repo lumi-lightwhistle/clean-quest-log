@@ -785,19 +785,37 @@ end
 -- map's item drops); opts.ready = false: Questie loading, till T.QuestieReady(); opts.mute: it can't say when it is ready.
 -- opts.needs = { [questID] = { { field, value, isMet }, ... } }: what Questie says a quest asks of you; opts.hidden, opts.events = { [questID]
 -- = true }: not in this version of the game, a world event's.
+-- opts.backwards: that list from the last to the first.
 -- opts.links: its .Quest has GetAllIds, for what comes after a quest (Data/QuestieChains.lua's links).
 -- opts.done = { questID, ... }: the quests you did (default: all that lead to the fixture's).
 -- opts.zones = { ui = { [areaID] = uiMapID }, dungeons = { [areaID] = { name, { { zoneID, x, y } } } } } offers Questie's
 -- ZoneDB (the map, build 3).
 ----------------------------------------
+-- Chain c with side quests under its step n: one for each of states ("done", "log", "future"), "Side 1" and on, their ids from 8001 on.
+function T.Sides(c, n, states)
+	local rows = {}
+	for _, r in ipairs(c.rows) do
+		rows[#rows + 1] = r
+		for i, state in ipairs(r.step == n and not r.under and states or {}) do
+			rows[#rows + 1] = { id = 8000 + i, title = "Side " .. i, level = 60, state = state, zone = "Durotar", obj = "Do thing " .. i .. ".", rec = {},
+				under = r, nth = i, of = #states, by = r }
+		end
+	end
+	c.rows = rows
+	return c
+end
+
 -- Chain c ends at a fork: its last step opens two quests (what: their heading; choice: a last step of which you do one), the second of
 -- them for level 99 alone.
 function T.Fork(c, what, choice)
+	local steps, rows, opened = { unpack(c.steps) }, { unpack(c.rows) }, {}
 	for i, title in ipairs({ "One Way", "Another Way" }) do
-		c.rows[#c.rows + 1] = { id = 9000 + i, step = c.total + 1, range = tostring(c.total + 1), title = title, level = 60, state = "future", xp = 1000,
+		local r = { id = 9000 + i, step = c.total + 1, range = tostring(c.total + 1), title = title, level = 60, state = "future", xp = 1000,
 			zone = "Western Plaguelands", obj = "Find and speak with Tirion.", req = i == 2 and 99 or nil, rec = {}, [choice and "choice" or "fork"] = what }
+		rows[#rows + 1] = r
+		table.insert(choice and steps or opened, r)
 	end
-	c.opens, c.total = not choice and 2 or nil, c.total + (choice and 1 or 0)
+	c.steps, c.rows, c.opened, c.total = steps, rows, opened, c.total + (choice and 1 or 0)
 	return c
 end
 
@@ -892,7 +910,9 @@ function T.FakeQuestie(opts)
 				for id in pairs(quests) do
 					ids[#ids + 1] = id
 				end
-				table.sort(ids)
+				table.sort(ids, opts.backwards and function(a, b)
+					return a > b
+				end or nil)
 				return ids
 			end
 		end
@@ -911,7 +931,9 @@ function T.FakeQuestie(opts)
 				for id in pairs(opts.items) do
 					ids[#ids + 1] = id
 				end
-				table.sort(ids)
+				table.sort(ids, opts.backwards and function(a, b)
+					return a > b
+				end or nil)
 				return ids
 			end
 			lib.Item = items

@@ -133,7 +133,7 @@ ns.C = {
 	chainShade = hex("201d18"), chainLine = hex("8d7953"), chainInk = hex("eee9de"), chainNext = hex("e0c070"),
 	chainName = hex("cec7b8"), chainTabOn = hex("f7f0e2"), chainTab = hex("9e9789"),
 	-- the groove (UI/Frame/Groove.lua): its edge; what is to come, the steps behind you, yours and the soft light round it
-	chainRim = hex("b08e56"), chainEmpty = hex("c4a87c"), chainDone = hex("45a84a"), chainYou = hex("ffd128"),
+	chainRim = hex("b08e56"), chainEmpty = hex("c4a87c"), chainDone = hex("45a84a"), chainAgain = hex("3c96dc"), chainYou = hex("ffd128"),
 	chainGlow = hex("ffbe4e"),
 	-- a place's name over its steps: yours, behind you, to come (an off-white: the eye goes to yours, round 59)
 	placeName = { cur = hex("ffd128"), done = hex("969082"), ahead = hex("cdc7b7") },
@@ -141,11 +141,12 @@ ns.C = {
 	-- the fold's arrow
 	rowLight = hex("ffe2aa"), pickLine = hex("d6b068"), foldChain = hex("f5c828"),
 	-- a step's level by its state, and what to do under it
-	rowLevel = { done = hex("3a7a3e"), current = hex("bd9c21"), ahead = hex("847d6f") }, rowSub = hex("c4bcaa"),
+	rowLevel = { done = hex("3a7a3e"), current = hex("bd9c21"), ahead = hex("847d6f"), again = hex("5aabe6") }, rowSub = hex("c4bcaa"),
 	-- the final reward's and the Rewards view's second words, and how many of its items you can have
 	prizeSub = hex("aca69a"), chainPick = hex("bea06a"),
-	-- A row's "[lvl] Title" per step state
-	rowTitle = { done = hex("4aa04e"), current = hex("ffd128"), ahead = hex("b0a795") },
+	-- A row's "[lvl] Title" per step state; again: a quest to do again and again, near the
+	-- blue of the game's own marks for them, the same in every look
+	rowTitle = { done = hex("4aa04e"), current = hex("ffd128"), ahead = hex("b0a795"), again = hex("5aabe6") },
 	-- The party count (chain rows, a picked step, the list's pill): Clean Quest Tracker's badge colour, whatever the count.
 	party = hex("d9b86e"),
 	partyText = hex("f0e6cf"), -- the list's party pill: its number (Clean Quest Tracker's light text); the pill is `party`

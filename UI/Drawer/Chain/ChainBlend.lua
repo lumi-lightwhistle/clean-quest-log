@@ -15,7 +15,7 @@ local far -- how far along
 ----------------------------------------
 -- Between two plans of the steps (ChainRender.lua)
 ----------------------------------------
--- The same steps under the same places, nothing folded in one and not in the other: the one can go over into the other.
+-- The same steps under the same places, nothing folded or shut in in one and not in the other: the one can go over into the other.
 local function alike(a, b)
 	if not (a and b and a.chain == b.chain and a.box == b.box and a.folded == b.folded and #a.heads == #b.heads) then
 		return false
@@ -30,7 +30,7 @@ end
 
 local function between(a, b, k)
 	local mix = ns.Mix
-	local p = { chain = b.chain, parts = b.parts, box = b.box, folded = b.folded, apart = b.apart, heads = {}, rows = {}, places = b.places, far = {}, need = mix(a.need, b.need, k),
+	local p = { chain = b.chain, parts = b.parts, box = b.box, folded = b.folded, apart = b.apart, heads = {}, rows = {}, more = { n = b.more.n }, places = b.places, far = {}, need = mix(a.need, b.need, k),
 		total = mix(a.total, b.total, k), high = b.high and mix(a.high or b.high, b.high, k), off = mix(a.off, b.off, k) }
 	for i, h in ipairs(b.heads) do
 		p.heads[i] = { part = h.part, y = mix(a.heads[i].y, h.y, k) }
@@ -38,6 +38,11 @@ local function between(a, b, k)
 	for i, r in pairs(b.rows) do
 		p.rows[i] = { y = mix(a.rows[i].y, r.y, k), h = mix(a.rows[i].h, r.h, k), two = r.two }
 		p.far[i] = mix(a.far[i], b.far[i], k)
+	end
+	for i, m in pairs(b.more) do
+		if i ~= "n" then
+			p.more[i] = setmetatable({ y = mix(a.more[i].y, m.y, k), h = mix(a.more[i].h, m.h, k) }, { __index = m })
+		end
 	end
 	return p
 end

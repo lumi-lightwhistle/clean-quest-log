@@ -1257,11 +1257,15 @@ T.catches('\t\tt:SetDrawLayer("BORDER", f.sub)\n', "")
 T.test("a step's note", function()
 	T.MockLog()
 	local note = T.Load().Logic.StepNote
-	T.same({ note("done", 2, 10) }, { "Step 2: done", "past" })
-	T.same({ note("ahead", 7, 10) }, { "Step 7 of 10: later", "not" })
-	T.same({ note("future", 11, 10) }, { "Opens next", "not" }, "one the last step opens")
+	T.same({ note({ state = "done", step = 2 }, 10) }, { "Step 2: done", "past" })
+	T.same({ note({ state = "future", step = 7 }, 10) }, { "Step 7 of 10: later", "not" })
+	T.same({ note({ state = "future", step = 11, fork = "Opens 2 quests" }, 10) }, { "Opens next", "not" }, "one the last step opens")
+	for state, says in pairs({ done = "done", log = "in your log", future = "later" }) do
+		T.same({ note({ state = state, under = {} }, 10) }, { "Side quest: " .. says, state == "done" and "past" or "not" })
+	end
 end)
-T.catches("if i > n then -- one the last", "if false then -- one the last")
+T.catches("elseif r.fork then\n\t\treturn", "elseif false then\n\t\treturn")
+T.catches('log = "Side quest: in your log"', "")
 
 ----------------------------------------
 -- The looks

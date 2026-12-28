@@ -42,7 +42,7 @@ end
 -- while unknown (Q.PanelItems). Returns the groups, the items' count and whether any step is unknown.
 function Logic.RewardGroups(chain, itemsOf, cur)
 	local out, count, pending = {}, 0, false
-	for _, r in Logic.Steps(chain) do
+	for _, r in ipairs(chain.steps) do
 		local it = itemsOf(r.id)
 		if it == nil then
 			pending = true

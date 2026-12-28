@@ -10,7 +10,7 @@
 - The user's word: frozen names; 4-12, 4-14 ("Stage 5").
 
 ## 82, the settings again, Edit mode gone (`settings.md`, `colours.md`): in game, committed 25 Dec, closed
-- Seen: every page used, Undo, Reset, left sides. Not: "Show quest icons from", More, no Questie, a fight.
+- Seen: every page. Not: "Show quest icons from", More, no Questie, a fight.
 - Next: those. The game folder's 18 old files go only on the user's word.
 
 ## Map mode: on `main`. Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
@@ -49,6 +49,5 @@
 - 70 (`carved-lines.md`): 1f in game. C1a: unseen.
 - 75 (`settings-feel.md`): in game; example chain (`settings.md`) too. Not: fight, ChainBlend.
 - 77 (`quest-gold.md`): in game. Not: under 60, 2+ reputations.
-- 84 (`chain.md`): in game, 28 Dec's too.
+- 84 (`chain.md`): in game, 28 Dec's too. Side quests (E1, `feat/side-quests`): seen in game, blue ones too.
 - 85: icon.
-- User: review Map mode

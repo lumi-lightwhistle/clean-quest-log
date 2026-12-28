@@ -140,11 +140,15 @@ function Logic.LabelAt(x, top, foot, w, h, B, gap, side)
 	return max(B.x0 + side, min(B.x1 - side - w, x - w / 2)), max(side, min(B.h - side - h, y))
 end
 
--- What the label says of who a chain step names: how step i of the chain's n stands, and the note's kind (C.note).
-function Logic.StepNote(state, i, n)
-	local done = state == "done"
-	if i > n then -- one the last step opens
-		return "Opens next", "not"
+-- What the label says of who row r of a chain of n steps names: how it stands, and the note's kind (C.note).
+local SIDE = { done = "Side quest: done", log = "Side quest: in your log" }
+function Logic.StepNote(r, n)
+	local done = r.state == "done"
+	local kind = done and "past" or "not"
+	if r.under then
+		return SIDE[r.state] or Logic.AgainNow(r) and "Side quest: repeatable" or "Side quest: later", kind
+	elseif r.fork then
+		return "Opens next", kind
 	end
-	return (done and "Step %d: done" or "Step %d of %d: later"):format(i, n), done and "past" or "not"
+	return (done and "Step %d: done" or "Step %d of %d: later"):format(r.step, n), kind
 end

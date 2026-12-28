@@ -82,22 +82,23 @@ end
 -- raid), z (its zone's id), first, last (row indexes), steps (the step numbers), state ("done", all
 -- of it behind you; "cur", your step in it; "ahead") }. placesOf(row) -> { at = { name, k, z } }; a step no one knows the
 -- place of goes by its quest's zone, else with the steps before it (the first ones: with the next). Those of which you do one, and those the
--- last step opens, are a part of their own, its name what they are (row.choice, row.fork).
+-- last step opens, are a part of their own, its name what they are (row.choice, row.fork). A side quest is in the part of the quest it
+-- stands under, wherever it is done; left: one there isn't done (one to do
+-- again and again never is: only while it is in your log).
 function Logic.ChainParts(rows, placesOf)
-	local out, part = {}, nil
-	for i, r in ipairs(rows) do
+	local out, part, last = {}, nil, nil
+	local function step(i, r)
 		local p = placesOf(r)
 		local what = r.fork or r.choice
 		p = what and { name = what } or p and p.at or { name = r.zone, k = 0 }
 		local name = p.name ~= "" and p.name or nil
-		if not part or (part.name and name and part.name ~= name) or r.choice and r.step ~= rows[i - 1].step then
+		if not part or (part.name and name and part.name ~= name) or r.choice and r.step ~= last then
 			part = { first = i, steps = {}, k = 0 }
 			out[#out + 1] = part
 		end
 		if name and not part.name then
 			part.name, part.k, part.z = name, p.k or 0, p.z
 		end
-		part.last = i
 		if part.steps[#part.steps] ~= r.step then
 			part.steps[#part.steps + 1] = r.step
 		end
@@ -106,15 +107,45 @@ function Logic.ChainParts(rows, placesOf)
 		elseif part.state ~= "cur" then
 			part.state = r.state == "done" and "done" or "ahead"
 		end
+		last = r.step
+	end
+	for i, r in ipairs(rows) do
+		if r.under then
+			part.left = part.left or r.state ~= "done" and (not r.again or r.state == "log")
+		else
+			step(i, r)
+		end
+		part.last = i
 	end
 	return out
+end
+
+-- Which side quests are shut in: under a step with more than `most` of them, all past the first `first`, unless they are open (open:
+-- { [its quest] = true or false }; neither: when one of them is in your log). Returns { [row index] = true }, and { [index of the first of them,
+-- shown or not] = { n (how many), under (that step's row), open } }.
+function Logic.SidesShown(rows, open, most, first)
+	local hidden, more = {}, {}
+	for k, r in ipairs(rows) do
+		if r.under and r.of > most and r.nth == first + 1 then
+			local n = r.of - first
+			local on = open[r.under.id]
+			for i = k, on == nil and k + n - 1 or 0 do
+				on = on or rows[i].state == "log"
+			end
+			more[k] = { n = n, under = r.under, open = on or false }
+			for i = k, on and 0 or k + n - 1 do
+				hidden[i] = true
+			end
+		end
+	end
+	return hidden, more
 end
 
 -- The quest of the step after step n, and its id; nil after the last. What comes is one of several, or several quests the last step
 -- opens: { a word for it, the rest, rows } alone, third.
 function Logic.StepAfter(chain, n)
 	local name, id, several
-	for _, r in ipairs(chain.rows) do
+	for _, r in ipairs(n < chain.total and chain.steps or n == chain.total and chain.opened or {}) do
 		if r.step == n + 1 then
 			name, id = r.title or "?", r.id
 			local what = r.fork or r.choice
