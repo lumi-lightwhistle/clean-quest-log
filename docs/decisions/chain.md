@@ -167,7 +167,8 @@ reward." Told the three causes: "Fix all three, yes" (counting every quest among
    ("Choose 1 of 2").
 2. **A fork whose roads meet again isn't the end.** The Staff of the Mountain needs three of the quests The Pact opens; the list ended at
    "Opens 3 quests" and said nothing of the last four. Now: the nearest quest that needs what no one road leads to alone (Questie's
-   `preQuestGroup`), all it needs before it, and on from there. A quest that leads nowhere near it (Violent Venison) isn't listed. Roads
+   `preQuestGroup`), all it needs before it, and on from there. A quest that leads nowhere near it (Violent Venison) is no
+   step: a side quest, below. Roads
    that never meet: "Opens N quests", as before; a quest that names its next: that way alone, as before.
 3. Over Questie's 2,967 quests with a chain (a human warrior): 67 lists changed, none lost a quest its steps need, 32 that did are put
    right. No list of ours: all worked out from Questie's fields, so its corrections come through.
@@ -180,3 +181,32 @@ reward." Told the three causes: "Fix all three, yes" (counting every quest among
    - Seen in game after a full restart, 28 Dec: the game listed 0 of the Distiller chain's last two choices, the add-on showed both.
    - Left: a quest the game had stored before this add-on ever asked shows no choices (Saving the Best for Last, the Ectoplasmic
      Distiller's last). Four ways to make it list them failed (`docs/agents/quirks/quests.md`).
+
+## Side quests, tucked in under their step ("E1", 28 Dec 2026)
+The user, on quests a chain left out (Return to Jereman gives a ring, and nothing said so): "I don't really want any exceptions at all";
+of the pictures shown, the side quests set in under their step with "the same kind of UI we do for our steps ... notches on the indents".
+"Go off and build E1"; "you shouldn't patch things ... fix at the source".
+1. **What one is**: a quest a listed one opens (Questie's "comes after", what names it, its parts), and what that opens in turn, that isn't
+   itself a step. Under the first step after which nothing else on the list is still in its way: one that needs steps 2 and 5 is under 5, one
+   that needs a side quest further down is after that; the same place before and after you do them. Each once. Two of which you do one are one step, so one group.
+2. **Never listed**: what can never be done any more (Questie's `IsDoable`: shut out, its next one yours already, what it was part of
+   handed in), whatever needs such a one, or another version of a quest you have (the one in your log before the
+   one you did); nor what only a version not shown opens.
+   One a quest names as its next is listed even when what it asks for can't be (Lightforge Ingots names Blessed Arm, which asks for the other
+   Ingots): in game it comes. One of two that shut each other out is as good as the other for what comes after, unless Questie says "this
+   very one" (a minus). Nothing beyond the quests a fork opens.
+3. **The look**: 24 px further in, their own bar, a piece each: green done, gold in your log (your quest's second line too), black not done.
+   The steps' bar runs on past them. No reward icons in the rows ("only at the bottom and in the rewards tab"), no "!", no wider pane.
+4. **They are no steps**: no number, not in "of N", the experience, gold, reputation, items or "Next".
+5. **More than four** under one step: three, then "4 more", a click opens and shuts it. Opens by itself when one in your log is among
+   those shut in (one of the three shown needs no opening).
+6. **The fold** of finished steps stops at the first place with a side quest not done: a skipped one is never folded away.
+7. **On the page**: "Side quest", "After <the quest that opens it>"; under a choice whose every quest opens it, "After step 5". What it needs that isn't on the list is in red, as for a step.
+8. **Questie's word as it stands** ("it'll just automatically fix on our account"): Challenger of the Gods is under Paying Back the Pact,
+   though in game its board seems to need Ve'han's Fall. No list of ours.
+9. **Checked with Codex** (gpt-6.3-astra), on the plan and on the finished code, until neither had a real fault left.
+10. **In the code**: `chain.steps` is the road, all that is counted; `chain.rows` what is shown (steps, side quests, what a fork opens);
+   `chain.opened` the last. Which and where: `Data/ChainSides.lua`; what leads to what: `Data/ChainLinks.lua`.
+11. Checked over Questie's data (a night elf priest, 5,868 cases): every chain's steps as before. 76 of 551 chains have side quests, most 1
+    to 6; the largest group is 14. Tirion Fordring's (Demon Dogs to In Dreams) has none: 11 steps, as before.
+Dropped: E2 (the main bar broken at them), the yellow "!", icons in the rows, a wider pane. Later, only if asked: a story tab over the map.

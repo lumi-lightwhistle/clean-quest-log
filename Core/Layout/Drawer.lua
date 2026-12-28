@@ -101,6 +101,9 @@ L.chainRow = { h = px(30), x = px(45), gap = px(6), mid = px(15), r = px(20), fo
 	sub = { font = TY.small, lh = px(21), y = px(23), more = px(2) },
 	hot = 0.1, lit = 1.35, pick = 0.13, pickA = 0.55, pickLine = px(1),
 	clear = px(10) }
+-- The side quests under a step: `x` further in than it, their bar too; more than `most` under one: the first `first` and a line for the
+-- others (UI/Drawer/Chain/ChainMore.lua).
+L.chainSide = { x = px(24), most = 4, first = 3 }
 -- The bars beside the steps (UI/Drawer/Chain/ChainBar.lua), one a place, their middle at `x`, so that a bar's left edge is
 -- under the place's name's: each step's piece from `top` in its row to `foot` from its end, level with its words; the black of
 -- those to come `ahead` strong.

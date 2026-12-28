@@ -21,12 +21,13 @@ function ns.RenderAll()
 end
 
 -- The log's quests are others now (Data/SnapshotLive.lua). ids: those that are ({ [id] = true, or "tracked": only whether it is }); all:
--- any part can show it. Else the page and the chain, which show one quest and not whether it is tracked, are drawn only for that one.
+-- any part can show it. Else the page and the chain, which show one quest and not whether it is tracked, are drawn only for that one; the
+-- chain for one of its side quests in your log too.
 function ns.OnModel(ids, all)
 	if not Snap.Shown() then
 		return
 	elseif ids and not all and ids[ns.S.sel] ~= true then
-		ns.Redraw({ list = true, xp = true, buttons = true })
+		ns.Redraw({ list = true, xp = true, buttons = true, panel = ns.ChainHas(ids) or nil })
 	else
 		ns.RenderAll()
 	end

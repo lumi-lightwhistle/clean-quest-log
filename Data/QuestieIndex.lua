@@ -117,6 +117,7 @@ function Q.NewIndex(spec)
 			for id in (at and index.text:match("^[%d,]+", at + 1) or ""):gmatch("%d+") do
 				list[#list + 1] = tonumber(id)
 			end
+			table.sort(list) -- (Questie names them in any order)
 			index.lists[key] = list
 		end
 		return list

@@ -88,13 +88,20 @@ end
 ----------------------------------------
 local made = {} -- every groove
 
+local function addLight(g)
+	local t = g.on:CreateTexture(nil, g.layer, nil, g.sub + 2)
+	ns.Media(t, "GrooveLight")
+	t:Hide()
+	g.lights[#g.lights + 1] = t
+	return t
+end
+
 function ns.Groove(on, layer, sub, down)
 	local g = { on = on, layer = layer, sub = sub or 0, down = down, steps = {}, n = 0 }
 	made[#made + 1] = g
 	g.bed, g.rim = three(g, "GrooveBed", 0, SLOT), three(g, "GrooveRim", 1, SLOT)
-	g.light = on:CreateTexture(nil, layer, nil, g.sub + 2)
-	ns.Media(g.light, "GrooveLight")
-	g.light:Hide()
+	g.lights = { on = 0 } -- on: how many shine
+	addLight(g)
 	return g
 end
 
@@ -117,7 +124,7 @@ function ns.HideGroove(g)
 			ts[i]:Hide()
 		end
 	end
-	g.light:Hide()
+	ns.GrooveDark(g)
 	ns.GrooveSteps(g, 0)
 end
 
@@ -152,13 +159,24 @@ function ns.GrooveSteps(g, n)
 	g.n = n
 end
 
--- The soft light round your step, a to b.
+-- No light in it, till the next.
+function ns.GrooveDark(g)
+	for _, t in ipairs(g.lights) do
+		t:Hide()
+	end
+	g.lights.on = 0
+end
+
+-- The soft light round a step of yours, a to b.
 function ns.GrooveLight(g, a, b)
 	local G, c = g.down and L.groove.stand or L.groove.light, C.chainGlow
 	local half, mid = (b - a) * G.share + G.more, (a + b) / 2
-	g.light:SetVertexColor(c[1], c[2], c[3], G.a)
-	g.shine = { mid - half, mid + half, G.thick }
-	put(g, g.light, unpack(g.shine))
+	local n = g.lights.on + 1
+	local t = g.lights[n] or addLight(g)
+	g.lights.on = n
+	t:SetVertexColor(c[1], c[2], c[3], G.a)
+	t.shine = { mid - half, mid + half, G.thick }
+	put(g, t, unpack(t.shine))
 end
 
 ----------------------------------------
@@ -183,8 +201,8 @@ function ns.SettleGrooves()
 					local ts = g.steps[i]
 					lay(g, ts, ts.a, ts.b, ts.thick)
 				end
-				if g.light:IsShown() then
-					put(g, g.light, unpack(g.shine))
+				for i = 1, g.lights.on do
+					put(g, g.lights[i], unpack(g.lights[i].shine))
 				end
 			end
 		end

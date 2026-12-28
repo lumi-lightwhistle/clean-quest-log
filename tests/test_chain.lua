@@ -227,6 +227,7 @@ T.test("default step and total XP", function()
 	for _, q in ipairs(MOCK.quests) do
 		if q.chain then
 			local c = chainOf(ns, q.id)
+			c.steps = c.rows
 			local want
 			for i, r in ipairs(q.chain.rows) do
 				if r.state == "next" then
@@ -290,11 +291,11 @@ T.test("faction masks: the other side's step is left out, unknown filters nothin
 	T.eq(titles(ns.Questie.Chain(40)), "One,Two,Four", "the player's own faction")
 end)
 
--- "1d:10 2c:20 3n:30 4f:40 of 4": each row's step, state and quest; o: opened by the last step, x: one of several.
+-- "1d:10 +f:15 2c:20 3n:30 4f:40 of 4": each row's step, state and quest; o: opened by the last step, x: one of several; +: a side quest.
 local function steps(c)
 	local t = {}
 	for i, r in ipairs(c and c.rows or {}) do
-		t[i] = r.step .. (r.fork and "o" or r.choice and "x" or r.state:sub(1, 1)) .. ":" .. r.id
+		t[i] = (r.under and "+" or r.step) .. (r.fork and "o" or r.choice and "x" or r.state:sub(1, 1)) .. ":" .. r.id
 	end
 	return c and table.concat(t, " ") .. " of " .. c.total or "none"
 end
@@ -328,8 +329,8 @@ T.test("the quests you did, yours, what comes next (the user, 25 Dec 2026: \"kee
 		return steps(c), ns, c
 	end
 	for _, case in ipairs({
-		{ 6, { 1, 5 }, "1d:1 2d:5 3c:6 of 3", "the kobolds never done: not listed, not green" },
-		{ 6, { 1, 2, 3, 4, 5 }, "1d:1 2d:5 3c:6 of 3", "done: another story all the same" },
+		{ 6, { 1, 5 }, "1d:1 +f:2 +f:3 +f:4 2d:5 3c:6 of 3", "the kobolds never done: no steps, not green" },
+		{ 6, { 1, 2, 3, 4, 5 }, "1d:1 +d:2 +d:3 +d:4 2d:5 3c:6 of 3", "done: another story all the same" },
 		{ 4, { 1, 2, 3 }, "1d:1 2d:2 3d:3 4c:4 of 4", "the very last step, the thieves skipped" },
 		{ 2, { 1 }, "1d:1 2c:2 3n:3 4f:4 of 4", "what comes next" },
 		{ 1, {}, "1c:1 2n:2 3f:3 4f:4 of 4", "at the fork: the way it names" },
@@ -341,9 +342,9 @@ T.test("the quests you did, yours, what comes next (the user, 25 Dec 2026: \"kee
 		{ 40, { 47 }, "1d:47 2c:40 3n:39 4f:41 5f:42 6f:45 of 6", "the one of them you did, not the other" },
 		{ 40, { 41, 47 }, "1d:41 2d:47 3c:40 4n:42 5f:45 of 5", "one you did needs nothing more" },
 		{ 45, {}, "none", "nor does yours" },
-		{ 6, { 1, 5, 7 }, "1d:1 2d:7 3d:5 4c:6 of 4", "one that leads to yours, which yours doesn't name", true },
-		{ 5, { 1 }, "1d:1 2c:5 3n:6 of 3", "names no next one, one quest asks for it: that comes next", true },
-		{ 5, { 1 }, "1d:1 2c:5 of 2", "not known without Questie's whole list" },
+		{ 6, { 1, 5, 7 }, "1d:1 +f:2 +f:3 +f:4 2d:7 3d:5 4c:6 of 4", "one that leads to yours, which yours doesn't name", true },
+		{ 5, { 1 }, "1d:1 +f:2 +f:3 +f:4 2c:5 3n:6 of 3", "names no next one, one quest asks for it: that comes next", true },
+		{ 5, { 1 }, "1d:1 +f:2 +f:3 +f:4 2c:5 of 2", "not known without Questie's whole list" },
 		{ 10, {}, "1c:10 2n:11 3f:12 4f:13 5f:14 6f:20 7f:21 of 7", "the one that asks for it has parts: it is still the one that comes next", true },
 	}) do
 		T.eq(list(case[1], case[2], case[5]), case[3], case[4])
@@ -383,11 +384,11 @@ T.test("every quest counts, and a split's roads are followed to where they meet 
 		return steps(ns.Questie.Chain(id)), ns
 	end
 	local got, ns = list(1, {})
-	T.eq(got, "1c:1 2n:2 3f:3 4f:4 5f:6 6f:7 7f:8 of 7", "at the split: on to the end, without the one that leads nowhere")
+	T.eq(got, "1c:1 +f:5 2n:2 3f:3 4f:4 5f:6 6f:7 7f:8 of 7", "at the split: on to the end, the one that leads nowhere beside it")
 	T.eq((ns.Logic.StepAfter(ns.Questie.Chain(1), 2)), "Quest 3", "after one of them, the next listed")
-	T.eq((list(3, { 1 })), "1d:1 2c:3 3n:2 4f:4 5f:6 6f:7 7f:8 of 7", "on one of its roads")
-	T.eq((list(6, { 1, 2, 3 })), "1d:1 2d:2 3d:3 4c:6 5n:4 6f:7 7f:8 of 7", "deep in one")
-	T.eq((list(8, { 1, 2, 3, 4, 6, 7 })), "1d:1 2d:2 3d:3 4d:4 5d:6 6d:7 7c:8 of 7", "the last: as many")
+	T.eq((list(3, { 1 })), "1d:1 +f:5 2c:3 3n:2 4f:4 5f:6 6f:7 7f:8 of 7", "on one of its roads")
+	T.eq((list(6, { 1, 2, 3 })), "1d:1 +f:5 2d:2 3d:3 4c:6 5n:4 6f:7 7f:8 of 7", "deep in one")
+	T.eq((list(8, { 1, 2, 3, 4, 6, 7 })), "1d:1 +f:5 2d:2 3d:3 4d:4 5d:6 6d:7 7c:8 of 7", "the last: as many")
 	g[7].preQuestGroup, g[7].preQuestSingle = nil, { 2, 6, 4 }
 	T.eq((list(1, {})), "1c:1 2o:2 2o:3 2o:4 2o:5 of 1", "any one of them is enough: they needn't meet")
 end)
@@ -431,11 +432,11 @@ T.test("several quests at once, none named next (the user, 27 Dec 2026): listed 
 	local got, c = list({ {}, a, follows(), { preQuestSingle = { 2 } } }, 1)
 	T.eq(got, "1c:1 2o:2 2o:3 of 1", "both, and nothing of where they go on")
 	T.eq(heads(c), "Opens 2 quests,Opens 2 quests")
-	T.eq(c.opens, 2)
+	T.eq(#c.opened, 2)
 	T.eq(lib.Logic.ChainXP(c), 100, "what they give is no part of the chain's")
-	T.eq((list({ { nextQuestInChain = 2 }, a, follows() }, 1)), "1c:1 2n:2 of 2", "one is named next: that way alone, as before")
+	T.eq((list({ { nextQuestInChain = 2 }, a, follows() }, 1)), "1c:1 +f:3 2n:2 of 2", "one is named next: that way, the other beside it")
 	T.eq((list({ { nextQuestInChain = 2 }, a, { preQuestSingle = { 2 } }, { preQuestSingle = { 2 } } }, 1)), "1c:1 2n:2 3o:3 3o:4 of 2", "a later step opens them")
-	T.eq((list({ {}, a, follows() }, 1, { 2 })), "1c:1 2n:3 of 2", "you did one: the other is the next")
+	T.eq((list({ {}, a, follows() }, 1, { 2 })), "1c:1 +d:2 2n:3 of 2", "you did one: the other is the next")
 	T.eq((list({ {}, a, follows({ exclusiveTo = { 9 } }) }, 1, { 9 })), "1c:1 2n:2 of 2", "one is shut out")
 	T.eq((list({ {}, follows({ name = "Same", exclusiveTo = { 3 } }), follows({ name = "Same" }) }, 1)), "1c:1 2n:2 of 2", "two versions of one quest: one")
 	T.eq((list({ {}, follows({ name = "Same", exclusiveTo = { 3 } }), follows({ name = "Same" }), follows() }, 1)), "1c:1 2o:2 2o:4 of 1", "... beside another")
@@ -460,7 +461,7 @@ T.test("several quests at once, none named next (the user, 27 Dec 2026): listed 
 		return { { id = 1, name = "A", amount = 10 } }
 	end)[1].amount, 30)
 	T.eq(heads(c), "Choose 1 of 2,Choose 1 of 2")
-	T.eq((list({ {}, follows({ exclusiveTo = { 3 } }), follows({ exclusiveTo = { 2 } }), { preQuestSingle = { 2 } } }, 1)), "1c:1 2x:2 2x:3 of 2", "where only one leads: not told")
+	T.eq((list({ {}, follows({ exclusiveTo = { 3 } }), follows({ exclusiveTo = { 2 } }), { preQuestSingle = { 2 } } }, 1)), "1c:1 2x:2 2x:3 +f:4 of 2", "where only one leads: beside it")
 	-- the warlock's orb: the parts are a choice, which settles the last step
 	got, c = list({ { childQuests = { 2, 3 } }, { exclusiveTo = { 3 } }, { exclusiveTo = { 2 } }, { preQuestGroup = { 1, 2 }, nextQuestInChain = 5 }, { preQuestSingle = { 4 } },
 		{ preQuestGroup = { 5, -2 }, exclusiveTo = { 3 } }, { preQuestGroup = { 5, -3 }, exclusiveTo = { 2 } } }, 1)
@@ -481,9 +482,9 @@ end)
 -- the quests a step opens taken for steps
 T.catches("local several = nxt[2] and not L.after(road[i])[1]", "local several = false")
 -- those opened counted among the chain's own
-T.catches("rows[n + 1] and not rows[n + 1].fork do", "rows[n + 1] do")
+T.catches("steps = steps, opened = opened, rows", "steps = listed(steps, opened, L, row), opened = opened, rows")
 -- both of a choice counted
-T.catches("until not (once and rows[i]", "until not (false and rows[i]")
+T.catches("until not (steps[i] and steps[i].choice", "until not (false and steps[i].choice")
 -- one done listed as opened
 T.catches("\t\tif L.had(n) == 1 then\n\t\t\tdid", "\t\tif false then\n\t\t\tdid")
 -- two versions of one quest: two quests
@@ -491,7 +492,7 @@ T.catches("open[#open + 1] = not twin and n or nil", "open[#open + 1] = n")
 -- one that comes later opened at once
 T.catches("first[#first + 1] = not later(n, open, L) and n or nil", "first[#first + 1] = n")
 -- what an opened quest needs besides kept quiet
-T.catches("if not on[p] and L.had(p) ~= 1 and not L.locked(p) then", "if false then")
+T.catches("if not L.met(r.id, p) and not there(r.id, p) then", "if false then")
 -- a choice taken for quests you can all have
 T.catches("while several and not L.oneOf(nxt) do", "while several do")
 -- the way of one of a choice taken for all
@@ -564,13 +565,13 @@ T.test("what comes after a quest is read once for each build of QuestieDB, a sli
 		return first, steps(ns.Questie.Chain(5)), told, CleanQuestLogDB, ns
 	end
 	local first, then_, told, db, ns = login()
-	T.eq(first .. " / " .. then_ .. " / " .. told, "1d:1 2c:5 of 2 / 1d:1 2c:5 3n:6 of 3 / 1")
+	T.eq(first .. " / " .. then_ .. " / " .. told, "1d:1 +f:2 +f:3 +f:4 2c:5 of 2 / 1d:1 +f:2 +f:3 +f:4 2c:5 3n:6 of 3 / 1")
 	T.eq(ns.Questie.LinksState(), "ready")
 	first, then_, told = login(db)
-	T.eq(first .. " / " .. told, "1d:1 2c:5 3n:6 of 3 / 0", "the next login: from the save, at once")
+	T.eq(first .. " / " .. told, "1d:1 +f:2 +f:3 +f:4 2c:5 3n:6 of 3 / 0", "the next login: from the save, at once")
 	db.questLinks.made = "1.1.16 a1"
 	first = login(db)
-	T.eq(first, "1d:1 2c:5 of 2", "one read as an older version of the add-on did: read again")
+	T.eq(first, "1d:1 +f:2 +f:3 +f:4 2c:5 of 2", "one read as an older version of the add-on did: read again")
 end)
 -- the chains made before the links were read stay
 T.catches("told = function()\n\t\tQ.Reset()", "told = function()")

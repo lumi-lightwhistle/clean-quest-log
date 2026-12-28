@@ -7,7 +7,7 @@ local Logic = ns.Logic -- created in Core/Rules.lua
 ----------------------------------------
 function Logic.XPLeft(chain)
 	local n = 0
-	for _, r in Logic.Steps(chain, true) do
+	for _, r in Logic.StepsOnce(chain) do
 		if r.step >= (chain.current or 0) then
 			n = n + (r.xp or 0)
 		end
@@ -18,7 +18,7 @@ end
 -- What the chain pays: { all, left (from your step on) }. goldOf(id): a quest's, in copper (ns.GoldOf).
 function Logic.GoldSums(chain, goldOf)
 	local out = { all = 0, left = 0 }
-	for _, r in Logic.Steps(chain, true) do
+	for _, r in Logic.StepsOnce(chain) do
 		local n = goldOf(r.id) or 0
 		out.all = out.all + n
 		out.left = out.left + (r.step >= chain.current and n or 0)
@@ -30,7 +30,7 @@ end
 -- one, { done (how many steps), state, gold }, once two of their quests or more pay. A step you do only one quest of: one line, by its words.
 function Logic.GoldLines(chain, goldOf, short)
 	local out, one, paid, seen = {}, { state = "done", gold = 0, done = 0 }, 0, {}
-	for _, r in Logic.Steps(chain, true) do
+	for _, r in Logic.StepsOnce(chain) do
 		local n, done = goldOf(r.id) or 0, r.step < chain.current
 		if done and not seen[r.step] then
 			seen[r.step], one.done = true, one.done + 1
@@ -92,7 +92,7 @@ end
 -- Reputation still to come per faction from step `from` (default yours; 0 = whole chain): { { id, name, amount } }.
 function Logic.RepLeft(chain, repOf, from)
 	local by, list = {}, {}
-	for _, r in Logic.Steps(chain, true) do
+	for _, r in Logic.StepsOnce(chain) do
 		if r.step >= (from or chain.current or 0) then
 			for _, e in ipairs(repOf(r.id) or {}) do
 				local t = by[e.id]

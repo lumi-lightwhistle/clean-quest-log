@@ -69,7 +69,9 @@ Data\QuestiePlaces.lua
 Data\Towns.lua
 Data\ExampleChain.lua
 Data\ChainRules.lua
+Data\ChainLinks.lua
 Data\ChainRoad.lua
+Data\ChainSides.lua
 Data\Spoken.lua
 Data\Party.lua
 Data\QuestActions.lua
@@ -190,6 +192,7 @@ UI\Drawer\Chain\ChainBar.lua
 UI\Drawer\Chain\ChainHeads.lua
 UI\Drawer\Chain\ChainFold.lua
 UI\Drawer\Chain\ChainRows.lua
+UI\Drawer\Chain\ChainMore.lua
 UI\Drawer\Chain\ChainSteps.lua
 UI\Drawer\Chain\ChainRender.lua
 UI\Drawer\Chain\ChainBlend.lua

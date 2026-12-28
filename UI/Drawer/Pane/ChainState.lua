@@ -128,11 +128,12 @@ end
 ----------------------------------------
 -- sel, chain, sig: the quest it is for, its chain and that one's rows (ns.SettlePick); open: as last drawn
 -- view: "steps" or "rewards"; off, gainsOff: how far each is scrolled; fold: the finished steps unfolded
+-- more: { [a step's quest] = whether its many side quests are open } (UI/Drawer/Chain/ChainMore.lua)
 -- jump: to your step at the next draw; kept: the picked step it was last scrolled to (ChainRender.lua)
 -- pick, the picked row's index; obj, "end" once your turn-in was clicked (its mark stays on the map, UI/Map/MapLight.lua); mapZ, the
 -- zone the docked map shows; home, the map ID a click on the page turned it from: all four by ns.SetPick only
 local function fresh(sel)
-	return { sel = sel, view = "steps", off = 0, gainsOff = 0 }
+	return { sel = sel, view = "steps", off = 0, gainsOff = 0, more = {} }
 end
 ns.S.panel = fresh()
 
@@ -161,13 +162,24 @@ function ns.JumpChain()
 end
 
 -- Before the page or the pane is drawn: another quest's panel starts anew; a chain whose rows changed drops the pick (one read anew is
--- compared by ranges and titles).
+-- compared by its quests and their numbers).
 local function chainSig(chain)
 	local parts = {}
 	for i, r in ipairs(chain.rows) do
-		parts[i] = (r.range or "") .. ":" .. (r.title or "")
+		parts[i] = (r.range or "") .. ":" .. (r.id or "")
 	end
 	return table.concat(parts, "|")
+end
+
+-- Whether one of `ids` ({ [id] = true }) is on the selected quest's chain.
+function ns.ChainHas(ids)
+	local chain = ns.SelectedChain()
+	for _, r in ipairs(chain and chain.rows or {}) do
+		if ids[r.id] == true then
+			return true
+		end
+	end
+	return false
 end
 
 function ns.SettlePick()

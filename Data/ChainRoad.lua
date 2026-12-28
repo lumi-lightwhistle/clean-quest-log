@@ -2,155 +2,12 @@
 -- docs/decisions/chain.md); and their order. Data/ChainRules.lua makes the rows.
 local _, ns = ...
 local Logic = ns.Logic
-local ids, max = Logic.Ids, math.max
+local has, max = Logic.Has, math.max
 local ipairs, pairs, next = ipairs, pairs, next
 
 local LIMIT = 150 -- quests walked each way, at most
 local AHEAD = 60 -- quests looked through for where a split's roads meet, on each
 local TRIES = 9 -- times a split's roads may meet in another split (quests that name each other in a ring would never end)
-
-----------------------------------------
--- What leads to what
-----------------------------------------
--- rec(id): db.quest(id) once per id; {} when it has none.
-local function recReader(db)
-	local recs = {}
-	return function(id)
-		local r = recs[id]
-		if r == nil then
-			r = db.quest(id) or false
-			recs[id] = r
-		end
-		return r or {}
-	end
-end
-
-local function has(list, id)
-	for _, x in ipairs(list) do
-		if x == id then
-			return true
-		end
-	end
-	return false
-end
-Logic.Has = has
-
--- The links of the quests that count for you, as qid's list needs them, each asked once: the other faction's are none (mask), nor
--- another class's (class; never qid itself), nor one that isn't in the game (db.hidden; you have done it: it is).
-function Logic.ChainLinks(qid, db, mask, class)
-	local rec, L = recReader(db), {}
-	local function ok(id)
-		local r = rec(id)
-		return id == qid or next(r) ~= nil and Logic.FactionOK(r, mask) and Logic.ClassOK(r, class)
-			and not (db.hidden and db.hidden(id) and not L.had(id))
-	end
-	local function once(find)
-		local kept = {}
-		return function(id)
-			local out = kept[id]
-			if not out then
-				out = {}
-				find(id, function(x)
-					if x ~= id and ok(x) and not has(out, x) then
-						out[#out + 1] = x
-					end
-				end)
-				kept[id] = out
-			end
-			return out
-		end
-	end
-	local function each(list, add)
-		for _, x in ipairs(list or {}) do
-			add(x)
-		end
-	end
-	L.rec = rec
-	-- had(id): 1 done, 2 in your log, else false.
-	local kept = {}
-	function L.had(id)
-		if kept[id] == nil then
-			kept[id] = db.had and db.had(id) or false
-		end
-		return kept[id]
-	end
-	-- A quest's parts (The Green Hills of Stranglethorn's chapters): they come before it, whatever it comes after before them.
-	L.parts = once(function(id, add)
-		each(ids(rec(id).childQuests), add)
-	end)
-	-- What it asks for itself: every one of `all` (the one it opens during too), any one of `any`.
-	L.all = once(function(id, add)
-		each(ids(rec(id).preQuestGroup), add)
-		each(ids(rec(id).availableStartingWith), add)
-	end)
-	L.any = once(function(id, add)
-		each(ids(rec(id).preQuestSingle), add)
-	end)
-	-- The quests that lead to it.
-	L.before = once(function(id, add)
-		local function own(q)
-			each(L.all(q), add)
-			each(L.any(q), add)
-			each(db.before and db.before(q), add)
-		end
-		own(id)
-		each(L.parts(id), add)
-		each(ids(rec(id).parentQuest), own)
-	end)
-	-- What it leads to: the next one it names (or is there to send you to), what it is a part of. askers: when it says neither, those that
-	-- ask for it.
-	L.after = once(function(id, add)
-		each(ids(rec(id).nextQuestInChain), add)
-		each(ids(rec(id).breadcrumbForQuestId), add)
-		each(ids(rec(id).parentQuest), add)
-	end)
-	L.askers = once(function(id, add)
-		each(db.after and db.after(id), add)
-	end)
-	local function shuts(a, b) -- a done or in your log: b can't be had
-		return has(ids(rec(b).exclusiveTo), a)
-	end
-	-- Whether you can no longer do it: Questie's "only one of these", said by the one shut out.
-	function L.locked(id)
-		for _, x in ipairs(ids(rec(id).exclusiveTo)) do
-			if x == qid or L.had(x) then
-				return true
-			end
-		end
-		return false
-	end
-	-- Two versions of one quest, from two givers: one name, and you do one of them, or it is one you can do again and again (the Argent
-	-- Dawn's scourgestones, at three camps).
-	function L.twins(a, b)
-		local x, y = rec(a), rec(b)
-		local again = x.specialFlags == 1 and y.specialFlags == 1 and x.questLevel == y.questLevel
-		return x.name ~= nil and x.name == y.name and (again or shuts(a, b) or shuts(b, a))
-	end
-	-- Whether you do only one of these quests, several: "choice" when each shuts out every other, "settled" when a quest that one needs
-	-- shuts out the other (you chose before); else false.
-	local function against(a, b)
-		if shuts(a, b) or shuts(b, a) then
-			return "choice"
-		end
-		for _, p in ipairs(L.all(b)) do
-			if shuts(p, a) then
-				return "settled"
-			end
-		end
-		return false
-	end
-	function L.oneOf(list)
-		local all = #list > 1 and "choice"
-		for i = 2, #list do
-			for k = 1, i - 1 do
-				local is = against(list[k], list[i])
-				all = is == "choice" and all or is and all and is
-			end
-		end
-		return all
-	end
-	return L
-end
 
 ----------------------------------------
 -- The quests on the list, and their order
@@ -175,7 +32,7 @@ local function later(n, list, L)
 	return false
 end
 
--- Where quest id leads: what it says itself; else the quests that ask for it and can still be had, one of each quest's versions (with none
+-- Where quest id leads: what it says itself; else the quests that ask for it and can still be had (L.never), one of each quest's versions (with none
 -- of those, the one you did), without those that come after another of them.
 local function leads(id, L)
 	local nxt = L.after(id)
@@ -186,7 +43,7 @@ local function leads(id, L)
 	for _, n in ipairs(L.askers(id)) do
 		if L.had(n) == 1 then
 			did[#did + 1] = n
-		elseif not L.locked(n) then
+		elseif not L.never(n) then
 			local twin = false
 			for _, o in ipairs(open) do
 				twin = twin or L.twins(o, n)
@@ -218,13 +75,12 @@ end
 local function onward(first, L)
 	local queue, far, at = { first }, { [first] = 0 }, 1
 	while queue[at] and #queue < AHEAD do
-		for _, list in ipairs({ L.after(queue[at]), L.askers(queue[at]) }) do
-			for _, n in ipairs(list) do
-				if not far[n] and L.had(n) ~= 1 and not L.locked(n) then
-					queue[#queue + 1], far[n] = n, far[queue[at]] + 1
-				end
+		local on = far[queue[at]] + 1
+		L.ahead(queue[at], function(n)
+			if not far[n] and L.had(n) ~= 1 then
+				queue[#queue + 1], far[n] = n, on
 			end
-		end
+		end)
 		at = at + 1
 	end
 	return queue, far
