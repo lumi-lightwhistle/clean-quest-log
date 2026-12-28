@@ -172,15 +172,10 @@ reward." Told the three causes: "Fix all three, yes" (counting every quest among
    that never meet: "Opens N quests", as before; a quest that names its next: that way alone, as before.
 3. Over Questie's 2,967 quests with a chain (a human warrior): 67 lists changed, none lost a quest its steps need, 32 that did are put
    right. No list of ours: all worked out from Questie's fields, so its corrections come through.
-4. **Rewards Questie lacks: the game's own word** (`Q.GivesOf`). Questie has no items for some 400 of the new quests (Work Well Done's five
-   among them), so the "Final reward" was missing. The game says what any quest gives once its data is asked for, as we do for the gold;
-   where it lists more than Questie, its list shows ("Choose 1 of 5").
-   - The user remembered an old fault, and it is there: the game leaves out the choices of a quest it stored in an earlier session. So the
-     longest list it gave is kept in the settings (`db.questGives`), until the game's next version, and the
-     quest's own page uses it too. Read again, and redrawn, when you accept a quest.
-   - Seen in game after a full restart, 28 Dec: the game listed 0 of the Distiller chain's last two choices, the add-on showed both.
-   - Left: a quest the game had stored before this add-on ever asked shows no choices (Saving the Best for Last, the Ectoplasmic
-     Distiller's last). Four ways to make it list them failed (`docs/agents/quirks/quests.md`).
+4. **Rewards Questie lacks: the game's own word.** Questie has no items for some 400 of the new quests (Work Well Done's five among them), so
+   the "Final reward" was missing. The game says what any quest gives once its data is asked for, as we do for the gold. The user remembered
+   an old fault, and it is there: it leaves out the choices of a quest it stored in an earlier session. What stands in then:
+   `quest-rewards.md`.
 
 ## Side quests, tucked in under their step ("E1", 28 Dec 2026)
 The user, on quests a chain left out (Return to Jereman gives a ring, and nothing said so): "I don't really want any exceptions at all";

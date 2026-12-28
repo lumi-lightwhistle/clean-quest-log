@@ -11,7 +11,7 @@ The lints read the Lua as text with comments blanked, so each is a heuristic tha
 reviewer still reads the change. Every lint's hits are errors.
   header     every add-on and test Lua file starts with a comment
   banners    every add-on Lua file has a section banner (a comment between two `-----` lines; the map uses them)
-  size       add-on files over 400 lines or 16 KB (tools/repomap.py says how much room a file has left)
+  size       add-on files over 400 lines or 16 KB (tools/repomap.py says how much room a file has left), but a tool's lists (LISTS)
   owners     each ns.S field, ns.db / ns.cdb and ns.M is written only in its owner folder, and ns.S / ns.F are
              created only in Core/State.lua (docs/history/RESTRUCTURE-PLAN.md section 3, the owner table); the pick
              only by ns.SetPick; Data/ calls no ns.Render* (ns.DataChanged instead)
@@ -62,6 +62,7 @@ TOOLS = ROOT / "tools"
 NOT_ADDON = {"tools", "tests", "docs", ".git", ".github", ".claude"}
 MAX_LINES = 400
 MAX_BYTES = 16384
+LISTS = {"Data/QuestChoices.lua"}  # made by a tool and never read whole, so as long as they need to be
 BANNER = re.compile(r"^-{20,}\s*$")
 LONG_OPEN = re.compile(r"\[(=*)\[")
 READS = {"ns": re.compile(r"(?<![\w.])ns\.([A-Za-z_]\w*)\b(?!\s*=(?!=))"), "text": re.compile(r"[\"']([A-Za-z_]\w*)[\"']"),
@@ -212,7 +213,7 @@ def lint_size(addon):
            for s in addon if len(s.lines) > MAX_LINES]
     for s in addon:  # C5: no file is a long read again
         n = len(s.text.encode("utf-8"))
-        if n > MAX_BYTES:
+        if n > MAX_BYTES and s.rel not in LISTS:
             out.append((s.rel, 1, "%d bytes (over %d)%s" % (n, MAX_BYTES, split)))
     return out
 
@@ -708,6 +709,7 @@ COMMANDS = [("check_lua", "tools/check_lua.py"), ("check_toc", "tools/check_toc.
             ("self repomap", "tools/repomap.py", "--self-test"), ("self unmissed", "tools/unmissed.py", "--self-test"),
             ("self runtests", "tools/runtests.py", "--self-test"), ("self strip", "tools/strip.py", "--self-test"),
             ("self game_versions", "tools/game_versions.py", "--self-test"),
+            ("self quest_choices", "tools/quest_choices.py", "--self-test"),
             ("art", "tools/make_art.py", "--check"), ("tests", "tools/runtests.py"), ("perf", "tools/profile.py", "--check")]
 
 

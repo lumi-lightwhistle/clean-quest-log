@@ -20,14 +20,22 @@ topics are beside this file.
   unused item data in about 8 s, so each /reload differs. Accepting a quest brings them all back at once,
   not a hand-in, waiting, selecting, a zone, `RequestLoadQuestByID` or loading the items. Fixed rewards are always
   listed. The page reads afresh at each opening, adding what QuestieDB has.
-- **The game says what any quest gives, in your log or not**, once `RequestLoadQuestByID` has brought its data (28 Dec: most in 3 s, all in
-  10 s): `GetNumQuestLogChoices(id, true)`, `GetQuestLogChoiceInfo(i, id)`, `GetNumQuestLogRewards(id)`, `GetQuestLogRewardInfo(i, id)` are
-  that quest's, not the selected one's. **But no choices of a quest it has on disk from an earlier session** (`Cache/WDB/enUS/questcache.wdb`),
-  the fault above: 41 quests over 3 /reloads, 17 with none each time, all 17 on disk; 24 whole, 22 of them not. Never a part of a list.
-  Nothing found brings them back for a quest that isn't in your log: not accepting a quest (84199, one try), nor, 20 quests, 0 of 5 each:
-  `C_TaskQuest.RequestPreloadRewardData`, loading its items and then either request, a "quest:" tooltip.
-  With that file renamed (the game shut) the same quest listed both of its choices at the next start.
-  What is asked for today is on disk at the next start: `Q.GivesOf` keeps the longest list it gave (`db.questGives`).
+- **The game says what any quest gives, in your log or not**, once `RequestLoadQuestByID` has brought its data: `GetNumQuestLogChoices(id, true)`,
+  `GetQuestLogChoiceInfo(i, id)`, `GetNumQuestLogRewards(id)`, `GetQuestLogRewardInfo(i, id)` are that quest's, not the selected one's. Measured
+  28 Dec 2026, some 800 quests with a choice:
+  - **`QUEST_DATA_LOAD_RESULT` comes before the quest's items.** At the event: 0 choices, one of each thing. The choices are there a frame after
+    `HaveQuestRewardData` turns true, up to 0.2 s later; no event says so reliably. Use `ns.OnQuestData`.
+  - **An item without its name says amount 1.** The game lets go of unused items: a minute later the amounts of 567 of 800 read 1 again.
+  - **No choices of a quest it has on disk from an earlier session** (`Cache/WDB/enUS/questcache.wdb`), the fault above. Nothing found brings them back
+    for a quest that isn't in your log: asking again, loading its items first, a link or tooltip, accepting another quest.
+    What is asked for today is on disk at the next start. With that file renamed (the game shut) they were all there at the next start.
+  - **It can leave out some or all even fresh from the server**: 96982 listed 2 of 3; 38 of 731 listed none when 24 were asked at a time (shared items).
+    So a short list proves nothing. All of your log's are whole once you accept a quest.
+  - A few quests (8193, 94355, 96404, 96414, 96415) get items from elsewhere, 0.1 to 0.3 s after the event; for 96404 and 96414
+    `HaveQuestRewardData` stays false though the choices are listed.
+  - Choices aren't filtered by class. What the add-on does about all this: `docs/decisions/quest-rewards.md`.
+- **That file has the choices all the same**: written when the game is shut, thrown away at each new version of it, one record a quest, as the
+  server sent it. `tools/quest_choices.py` reads it. An add-on can't.
 - Item names come late, even after `Item:ContinueOnItemLoad`: there by `GET_ITEM_INFO_RECEIVED` (22 Dec; `Core/Items.lua`).
 - GameTooltip: after `SetItemByID` on an item the client doesn't have, the tooltip stays empty and ignores a following
   `SetText` (`ClearLines` doesn't help) until `SetOwner` is called again (15 Dec). Not seen 27 Dec: six items the

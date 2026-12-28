@@ -287,6 +287,9 @@ function ns.CheckLines(questID)
 	for _, l in ipairs(Snap.Report(questID)) do
 		line(nil, l)
 	end
+	if questID then
+		line(nil, ns.GivesReport(questID))
+	end
 	checkErrors(line)
 	return out, fails
 end

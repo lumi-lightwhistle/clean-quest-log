@@ -541,7 +541,7 @@ T.catches("g.choice and \"Or step \" or", "")
 local function pay(ns, list)
 	for _, r in ipairs(ns.SelectedChain().rows) do
 		WOW.gold[r.id], WOW.rewardData[r.id] = list[r.id] or 0, true
-		WOW.Say("QUEST_DATA_LOAD_RESULT", r.id, true)
+		WOW.QuestData(r.id)
 	end
 end
 
@@ -601,14 +601,14 @@ T.test("the gold is asked for once, all together; the panel drawn once, when the
 	WOW.Advance(3.1)
 	T.eq(ns.ChainGold(ns.SelectedChain()).all, 100 * (#rows - 1))
 	WOW.rewardData[last] = true
-	WOW.Say("QUEST_DATA_LOAD_RESULT", last, true)
+	WOW.QuestData(last)
 	T.eq(ns.ChainGold(ns.SelectedChain()).all, 100 * #rows)
 	T.ok(textFs(ns.F.trayPool, coins(100 * #rows)))
 end)
 -- a quest the game hasn't loaded taken as paying nothing
 T.catches("and (n > 0 or HaveQuestRewardData(id)) ", "")
 -- the panel drawn for every quest's gold that comes
-T.catches("return pays and (pays.all > 0 or F.pageStep) and stepToo()", "return chain and stepToo()")
+T.catches("return pays and (pays.all > 0 or F.pageStep or more) and stepToo()", "return chain and stepToo()")
 
 T.test("a quest Questie has no items for: what the game says it gives, once its data is there (the user, 28 Dec 2026: Work Well Done)", function()
 	local function known(n)
@@ -631,7 +631,9 @@ T.test("a quest Questie has no items for: what the game says it gives, once its 
 		return table.concat(t, " ") .. " / " .. g.nChoice .. " / " .. tostring(g.guess)
 	end
 	T.eq(says(last), " / 0 / false", "nothing yet: the game hasn't its data")
-	pay(ns, { [last] = 100 })
+	local tray = counter(ns, "RenderGives")
+	pay(ns, {})
+	T.eq(tray[1], 1, "drawn once, though the chain pays nothing")
 	T.eq(says(last), "71 72 73 74 / 3 / false", "the choices, then the rest")
 	T.eq(says(6182), "77 / 0 / false", "the game has fewer: Questie's")
 	T.ok(textFs(ns.F.trayPool, "Choose 1 of 3, plus 1"), "in the foot, drawn as it came")
@@ -643,21 +645,54 @@ T.test("a quest Questie has no items for: what the game says it gives, once its 
 	WOW.Advance(1)
 	T.ok(textFs(ns.F.trayPool, "Choose 1 of 4, plus 1"), "in the foot at once")
 	WOW.gives[last].rewards = { 74, 77 }
-	WOW.Fire("QUEST_DATA_LOAD_RESULT", last, true)
+	tray[1] = 0
+	WOW.QuestData(last)
 	T.eq(says(last), "71 72 73 77 74 77 / 4 / false", "its data come again")
+	T.eq(tray[1], 1, "drawn again, though its gold was known")
+	WOW.QuestData(last)
+	says(last)
+	WOW.QuestData(6182)
+	T.eq(tray[1], 1, "the same again, and one that gives nothing: nothing to draw")
 	WOW.gives = nil
 end)
 -- Questie's word alone
-T.catches("return game and #game > have and game or nil, ids", "return nil, ids")
+T.catches("local game = ns.GivesOf(id)\n", "local game\n")
 -- the game's, though it leaves some out
-T.catches("return game and #game > have and game or nil, ids", "return game or nil, ids")
+T.catches("\tif not ids then\n\t\treturn game,", "\tif game or not ids then\n\t\treturn game,")
 -- all of them to have, not one to choose
-T.catches("local n = game and game.n or 0", "local n = 0")
+T.catches("choose = n > 0, nChoice = n,", "choose = false, nChoice = 0,")
 -- what it left out at first never seen
-T.catches("\t\twipe(said)\n", "")
+T.catches("\twipe(known)\n", "")
 -- ... or seen only on the next page
-T.catches("\t\tns.DataChanged(\"given\")\n", "")
-T.catches("\tsaid[id] = nil\n", "")
+T.catches("\tns.DataChanged(\"given\")\n", "")
+-- ... or not when a quest's items come later than its gold
+T.catches("\t\t\tnews = true\n\t\t\tns.DataChanged(\"gold\")\n", "\t\t\tnews = true\n")
+-- a chain that pays no gold doesn't show what it gives when the game says it
+T.catches("or F.pageStep or more) and stepToo()", "or F.pageStep) and stepToo()")
+-- ... or is drawn for each quest that comes with nothing new
+T.catches('toText(list) ~= (before and toText(before) or "0:")', "true")
+
+T.test("a chain that pays: its foot follows each new word on what its last quest gives, however many come", function()
+	for _, n in ipairs({ 71, 72, 73, 74 }) do
+		WOW.items[n] = { name = "Item " .. n, quality = 3, icon = n, cached = true }
+	end
+	local ns = coined({ items = { [77] = { questRewards = { 1 } } } })
+	local rows = ns.SelectedChain().rows
+	local last = rows[#rows].id
+	WOW.gives = { [last] = { choices = { 71 }, rewards = {} } }
+	WOW.NextFrame()
+	WOW.Advance(1)
+	pay(ns, { [last] = 100 })
+	for n = 2, 4 do
+		table.insert(WOW.gives[last].choices, 70 + n)
+		WOW.QuestData(last)
+		WOW.Advance(0.2)
+		T.ok(textFs(ns.F.trayPool, "Choose 1 of " .. n), "Choose 1 of " .. n)
+	end
+	WOW.gives = nil
+end)
+-- the first word kept
+T.catches("known[id] = { list, unsure", "known[id] = known[id] or { list, unsure")
 
 T.test("what the game said a quest gives is kept: after the next start it leaves the choices out (seen 28 Dec 2026)", function()
 	local function known(n)
@@ -692,9 +727,9 @@ T.test("what the game said a quest gives is kept: after the next start it leaves
 	local whole, short = { choices = { 71, 72, 73 }, rewards = { 74 } }, { choices = {}, rewards = { 74 } }
 	local got, db = start(whole, nil, true)
 	T.eq(got, "71x1 72x1 73x1 74x1 / 3")
-	T.eq(db.questGives.lists[last], "3:71x1,72x1,73x1,74x1")
+	T.eq(db.questGives.lists[last], "3:71,72,73,74")
 	T.eq(start(short, db, true), "71x1 72x1 73x1 74x1 / 3", "the choices left out")
-	T.eq(db.questGives.lists[last], "3:71x1,72x1,73x1,74x1", "the longer one stays kept")
+	T.eq(db.questGives.lists[last], "3:71,72,73,74", "the longer one stays kept")
 	T.eq(start(short, db, false), "71x1 72x1 73x1 74x1 / 3", "before its data is there")
 	WOW.build = "65001"
 	got, db = start(short, db, true)
@@ -704,9 +739,9 @@ T.test("what the game said a quest gives is kept: after the next start it leaves
 	WOW.build, WOW.gives = nil, nil
 end)
 -- the choices gone after the next start
-T.catches("if kept and not (now and #now >= #kept) then", "if false then")
+T.catches("Logic.WholeGives(kept(id), ours(id))", "Logic.WholeGives(nil, ours(id))")
 -- ... and the short list kept over the long one
-T.catches("elseif now and now.n > 0 and #now > have", "elseif now and #now > have")
+T.catches("if now and new and (now.n > 0 or older) and", "if now and")
 -- another version's list trusted
 T.catches("or gives.made ~= ns.GameBuild() then", "then")
 
@@ -892,7 +927,7 @@ T.test("another step on the page: its gold beside its experience, once known", f
 	ns.F.chainRows[7]:Click()
 	T.eq(ns.StepOnPage().id, 9001)
 	WOW.gold[9001], WOW.rewardData[9001] = 777, true
-	WOW.Say("QUEST_DATA_LOAD_RESULT", 9001, true)
+	WOW.QuestData(9001)
 	T.eq(ns.F.pageEntry.money, 777, "there when it comes")
 end)
 -- what an opened quest pays never asked for; the chain's sum waits for it

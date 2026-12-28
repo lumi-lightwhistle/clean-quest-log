@@ -56,6 +56,9 @@ Settings\Sorting.lua
 Settings\ListSize.lua
 Data\Snapshot.lua
 Data\SnapshotLive.lua
+Data\QuestData.lua
+Data\QuestChoices.lua
+Data\QuestGives.lua
 Data\Details.lua
 Data\QuestGold.lua
 Data\Faction.lua

@@ -53,7 +53,7 @@ local function ask(ids)
 	end)
 	for _, id in ipairs(ids) do
 		gold.asked[id] = "wait"
-		C_QuestLog.RequestLoadQuestByID(id)
+		ns.AskQuest(id)
 	end
 end
 
@@ -77,7 +77,7 @@ function ns.ChainGold(chain)
 	return Logic.GoldSums(chain, ns.GoldOf)
 end
 
-ns.On("QUEST_DATA_LOAD_RESULT", function(_, id)
+ns.OnQuestData(function(id)
 	if gold.asked[id] and not gold.known[id] and read(id) then
 		ns.DataChanged("gold")
 	end

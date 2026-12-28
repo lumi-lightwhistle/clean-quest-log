@@ -12,6 +12,7 @@ Three layers: the offline suites (a stand-in API) with the mistakes they must no
 | A box or size (`Core/Layout.lua`, `Layout/`, `Type.lua`) | layout, mapmode, the area's suite | a zoom; `/cql check` |
 | A colour, a texture or art | `make_art.py --check`; `media_usage.py` | a look; new pictures: `AGENTS.md` step 4 |
 | Events, live updates, details (`Data/Snapshot*.lua`, `Details.lua`) | live, details, snapshot, dispatch | an objective ticking up |
+| What a quest gives (`Data/QuestGives.lua`, its list, `QuestData.lua`) | gives, chainpanel, details | `/cql check <id>` of one on disk |
 | Keys, Esc, OpenQuest, show / hide, login (`App/Keys.lua`, `Lifecycle.lua`, `Boot.lua`) | keys, select, window, boot, errors | L, Esc order, arrows |
 | The game's log redirected (`App/Redirect.lua`) | redirect | a tracker click, "!", M |
 | Abandon, Track, Share (`Popups/Abandon.lua`, `Footer/Buttons.lua`, `Data/QuestActions.lua`) | abandon | popup, Cancel; abandon one: chat |
