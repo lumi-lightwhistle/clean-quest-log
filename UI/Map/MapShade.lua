@@ -21,8 +21,7 @@ end
 local function make(s, i)
 	local t = s.on:CreateTexture(nil, "ARTWORK", nil, s.sub)
 	ns.Media(t, "ShadeRamp")
-	t:SetSnapToPixelGrid(false)
-	t:SetTexelSnappingBias(0)
+	ns.Free(t)
 	t:SetVertexColor(s.c[1], s.c[2], s.c[3], s.c[4])
 	s[i] = t
 	return t

@@ -99,6 +99,13 @@ function ns.Media(tex, name)
 	tex:SetTexture(ns.MEDIA .. name)
 end
 
+-- A texture or mask that may stand between two pixels: one that moves never steps, a curve keeps its shape.
+function ns.Free(t)
+	t:SetSnapToPixelGrid(false)
+	t:SetTexelSnappingBias(0)
+	return t
+end
+
 -- An icon by name: "Dungeon" or "Raid" is the game's swirl (Interface\Minimap\<name> where the client lacks the atlas),
 -- "DungeonMark" and "RaidMark" the quest log's own, with no glow, "PvPBadge" your side's PvP badge, as
 -- beside your portrait (no side yet: the free-for-all one), "EliteIcon" the gold dragon of elites' name plates (none

@@ -1,6 +1,6 @@
 -- Clean Quest Log: the party on the chain's steps and the list's quests: how many other members of your party (your
--- raid subgroup in a raid) are on each, read as Clean Quest Tracker's Tracker/Party.lua reads it. Read only: nothing
--- is sent or hooked.
+-- raid subgroup in a raid) are on each, and how far they are with it, read as Clean Quest Tracker's Tracker/Party.lua reads it.
+-- Read only: nothing is sent or hooked.
 -- Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
 local _, ns = ...
 
@@ -38,17 +38,19 @@ local function shortName(name)
 	return type(name) == "string" and (name:match("^[^%-]+") or name) or nil
 end
 
-local function questieNames(id)
+-- What Questie's members sent of quest id: { [name] = their goals }, or nil.
+local function questiePlayers(id)
 	local c = questieComms()
 	if not c then
-		return false
+		return nil
 	end
 	local ok, players = ns.CallOut("Questie", c.GetQuest, c, id)
-	if not ok or type(players) ~= "table" then
-		return false
-	end
+	return ok and type(players) == "table" and players or nil
+end
+
+local function questieNames(id)
 	local names = false
-	for name in pairs(players) do
+	for name in pairs(questiePlayers(id) or {}) do
 		if type(readable(name)) == "string" then
 			names = names or {}
 			names[name] = true
@@ -68,20 +70,38 @@ local function answer(ok, v)
 	return v and v ~= 0 and true or false
 end
 
+-- A goal's line in the game's party-progress data: { text, done }; nil: not to be read.
+local function progressGoal(line)
+	local text = readable(line.leftText)
+	if type(text) ~= "string" then
+		return nil
+	end
+	local have, need = text:match("(%d+)%s*/%s*(%d+)")
+	return { text = ns.Logic.GoalLine(text:gsub("^[%s%-]+", ""), have, need),
+		done = readable(line.completed) == true or have ~= nil and tonumber(have) >= tonumber(need) }
+end
+
+-- The members near you by GUID, each with their goals ({ text, done }; `unread`: one of them not to be read), or false.
 local function progressGUIDs(id)
 	local ok, found = pcall(function()
 		local data = C_TooltipInfo.GetQuestPartyProgress(id, true, true)
 		if type(data) ~= "table" or type(readable(data.lines)) ~= "table" then
 			return false
 		end
-		local out = false
+		local out, goals = false, nil
 		for _, line in ipairs(data.lines) do
-			if type(line) == "table" and readable(line.type) == Enum.TooltipDataLineType.QuestPlayer then
+			local kind = type(line) == "table" and readable(line.type)
+			if kind == Enum.TooltipDataLineType.QuestPlayer then
 				local guid = readable(line.guid)
+				goals = nil
 				if type(guid) == "string" then
-					out = out or {}
-					out[guid] = true
+					out, goals = out or {}, {}
+					out[guid] = goals
 				end
+			elseif goals and kind == Enum.TooltipDataLineType.QuestObjective then
+				local goal = progressGoal(line)
+				goals[#goals + 1] = goal
+				goals.unread = goals.unread or not goal
 			end
 		end
 		return out
@@ -123,7 +143,7 @@ function P.InGroup()
 	return P.fake ~= nil or IsInGroup()
 end
 
--- The other members on chain row r, in party order: { { name, class, file } }, and how many others are in the party;
+-- The other members on chain row r, in party order: { { name, class, file, unit } }, and how many others are in the party;
 -- {}, 0 out of a group. P.fake = n pretends n are on every step.
 function P.Who(r)
 	local out = {}
@@ -145,7 +165,7 @@ function P.Who(r)
 		local unit = "party" .. k
 		if UnitExists(unit) and onQuest(unit, r.id, cache) then
 			local class, file = UnitClass(unit)
-			out[#out + 1] = { name = readable(UnitName(unit)) or "?", class = readable(class), file = readable(file) }
+			out[#out + 1] = { name = readable(UnitName(unit)) or "?", class = readable(class), file = readable(file), unit = unit }
 		end
 	end
 	return out, size
@@ -192,4 +212,65 @@ end
 
 function P.ListEntry(id)
 	return list[id]
+end
+
+----------------------------------------
+-- How far they are (UI/Frame/PartyPill.lua's tooltip; the user's pick 28 Dec 2026, docs/decisions/party.md): read while it is open only
+----------------------------------------
+-- Member m's goals of quest id as they last sent them to Questie, at any distance: counts in the log's order, no words. The words are
+-- the game's own (`own`, the quest's goals), else Questie's names for them. nil: nothing from them.
+local function questieGoals(id, m, own)
+	local players = questiePlayers(id)
+	local sent = players and players[readable(GetUnitName(m.unit, true)) or m.name] -- two members may share a name: the realm first
+	for name, goals in pairs(not sent and players or {}) do
+		if shortName(readable(name)) == m.name then
+			sent = goals
+		end
+	end
+	if type(sent) ~= "table" then
+		return nil
+	end
+	local names, out = nil, {}
+	for i, g in ipairs(sent) do
+		local text = own[i] and readable(own[i].text)
+		if not text or text == "" then
+			names = names or ns.Questie.Objectives(id) or {}
+			text = names[i] and names[i].name or "Goal " .. i
+		end
+		local have, need = readable(g.fulfilled), readable(g.required)
+		out[i] = { text = ns.Logic.GoalLine(text, have, need), done = readable(g.finished) == true or have ~= nil and have == need }
+	end
+	return out
+end
+
+-- Quest id's goals for each member of `who` (P.Who), by their place in it: { { text, done } ..., ready (all done) }, {} for a quest
+-- with nothing to count, nil where nothing is known. The game knows members near you, and it alone in its own words; Questie any that
+-- have it. P.fake: each has your own.
+function P.Progress(id, who)
+	local out = {}
+	local own = readable(C_QuestLog.GetQuestObjectives(id)) or {}
+	local near = not P.fake and progressGUIDs(id) or {}
+	local mine = ns.M and ns.M.byId[id]
+	for k, m in ipairs(who) do
+		local goals
+		if P.fake then
+			goals = {}
+			for i, g in ipairs(mine and mine.goals or {}) do
+				goals[i] = { text = ns.Logic.GoalLine(g.text, g.have, g.need), done = g.finished }
+			end
+		else
+			goals = near[readable(UnitGUID(m.unit)) or ""]
+			if not goals or goals.unread or #goals == 0 then
+				goals = questieGoals(id, m, own) or mine and not mine.goals and {} or nil
+			end
+		end
+		if goals then
+			goals.ready = #goals > 0
+			for _, g in ipairs(goals) do
+				goals.ready = goals.ready and g.done
+			end
+		end
+		out[k] = goals
+	end
+	return out
 end

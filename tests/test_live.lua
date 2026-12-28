@@ -260,11 +260,18 @@ T.test("the party pill (43-party-count): none solo; one colour and one column in
 	T.near(w2 / L.k * 1.8, 44, 0.3, "44 px of the approved picture (round 49, \"68\")")
 	local P = L.party
 	local room = (P.left + P.icon * P.ink + P.gap + P.num * P.font / 2) * L.k -- the middle of the number's room
+	local function say(n)
+		local who = {}
+		for k = 1, n do
+			who[k] = { name = "Party member " .. k }
+		end
+		ns.SetPartyPill(p, { who = who, size = 4 }, p.quest)
+	end
 	for n = 1, 5 do
-		ns.SetPartyPill(p, n)
+		say(n)
 		T.near(p.label:GetLeft() + p.label:GetWidth() / 2 - p:GetLeft(), room + P.off[n] * P.font * L.k, 0.01, n .. ": its ink on that middle")
 	end
-	ns.SetPartyPill(p, 4)
+	say(4)
 	local ir, ig, ib = p.icon:GetVertexColor()
 	T.near(ir, C.party[1], 0.01, "the whole party: the same colour")
 	T.near(ig, C.party[2], 0.01)

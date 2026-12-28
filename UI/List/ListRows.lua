@@ -238,12 +238,12 @@ local function fitTitle(row, name, tag, room)
 	end
 end
 
--- Right to left before the tick box, `box.gap` apart: the party pill (pt: RowParty.lua), the right text, the type icons
+-- Right to left before the tick box, `box.gap` apart: the party pill (pt, of quest id: RowParty.lua), the right text, the type icons
 -- (`icons.gap` apart); the unused icons hidden. Returns where the words' room ends (units from the row's left).
-local function placeRight(row, icons, pt, rowW, rightW)
+local function placeRight(row, icons, pt, rowW, rightW, id)
 	local Q = L.quest
 	local G = Q.box.gap
-	local x = K.FillParty(row, pt, rowW - Q.padR - Q.box.w - G)
+	local x = K.FillParty(row, pt, rowW - Q.padR - Q.box.w - G, id)
 	if rightW > 0 then
 		row.right:SetPoint("RIGHT", row, "LEFT", U(x), 0)
 		x = x - rightW - G
@@ -321,7 +321,7 @@ local function fillQuest(row, q, rowW, mine)
 	local name, tag = fillTitle(row, q)
 	local rightW = fillRight(row, q)
 	local icons = Logic.RowIcons(q)
-	local room = placeRight(row, icons, pt, rowW, rightW)
+	local room = placeRight(row, icons, pt, rowW, rightW, q.id)
 	fitTitle(row, name, tag, chainOn and room - L.quest.chain - L.quest.link or room)
 	placeChain(row, chainOn, tag)
 	row.sel:SetShown(isSel)

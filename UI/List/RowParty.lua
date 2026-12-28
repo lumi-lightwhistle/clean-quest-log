@@ -1,5 +1,5 @@
 -- Clean Quest Log: a quest row's party pill (UI/Frame/PartyPill.lua; decisions/party.md): right before the tick box, so the
--- pills stand in one column whatever else a row has (round 49, 23 Dec 2026). Its tooltip names who shares the quest. Who:
+-- pills stand in one column whatever else a row has (round 49, 23 Dec 2026). Its tooltip names who shares the quest, and how far they are. Who:
 -- Data/Party.lua (ns.Party.ListEntry); the row: ListRows.lua; its hover: RowInput.lua.
 local _, ns = ...
 local L = ns.Layout
@@ -10,15 +10,9 @@ local K = ns.ListKit
 -- The pill
 ----------------------------------------
 -- The pill's tooltip: who is on the row's quest now (shown again by K.FillParty when the row's count or quest changes
--- under it); none when nobody is.
+-- under it).
 local function tip(pill)
-	local r = pill.row.data
-	local pt = r and r.kind == "quest" and ns.Party.ListEntry(r.q.id)
-	if pt then
-		ns.PartyTip(pill, "On this quest", pt)
-	elseif GameTooltip:IsOwned(pill) then
-		GameTooltip:Hide()
-	end
+	ns.PartyTip(pill, "On this quest")
 end
 
 -- Pointing at the pill keeps its row's hover (as the row's own buttons do, RowFocus.lua) and lists who is on the quest.
@@ -57,9 +51,9 @@ local function make(row)
 	return pill
 end
 
--- Row `row`'s pill for pt (ns.Party.ListEntry; nil: none), ending at x, where the row's room ends before its tick box. Returns
+-- Row `row`'s pill for pt (ns.Party.ListEntry of quest `id`; nil: none), ending at x, where the row's room ends before its tick box. Returns
 -- where it ends now.
-function K.FillParty(row, pt, x)
+function K.FillParty(row, pt, x, id)
 	if not pt then
 		if row.pill then
 			row.pill:Hide()
@@ -70,7 +64,7 @@ function K.FillParty(row, pt, x)
 		return x
 	end
 	local pill = row.pill or make(row)
-	ns.SetPartyPill(pill, #pt.who)
+	ns.SetPartyPill(pill, pt, id)
 	pill:SetPoint("RIGHT", row, "LEFT", U(x), 0)
 	pill:Show()
 	if GameTooltip:IsOwned(pill) then -- another count or quest under a still pointer

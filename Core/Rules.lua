@@ -54,6 +54,14 @@ function Logic.GoalName(text)
 	return name
 end
 
+-- That line with somebody else's count, "Skeletal Fragments: 9/15" (in the middle where the game's language has it there); no count
+-- known (nil): the name alone, never your own count.
+function Logic.GoalLine(text, have, need)
+	local count = have and need and have .. "/" .. need
+	local line, there = Logic.GoalName(text):gsub("%s*%d+%s*/%s*%d+", count and " " .. count or "", 1)
+	return (there > 0 or not count) and line or line .. ": " .. count
+end
+
 -- s in small letters, each as long as it was. Lua's own does A to Z alone; the other capitals of the game's languages (Western
 -- European ones, Russian) are two bytes each in UTF-8.
 local SMALL = { ["\197\146"] = "\197\147", ["\208\129"] = "\209\145" } -- the French oe, the Russian yo

@@ -99,8 +99,7 @@ function K.Round(t, owner, free)
 	pcall(function()
 		local m = owner:CreateMaskTexture()
 		for _, r in ipairs(free and { t, m } or {}) do
-			r:SetSnapToPixelGrid(false)
-			r:SetTexelSnappingBias(0)
+			ns.Free(r)
 		end
 		m:SetTexture(CIRCLE, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
 		m:SetAllPoints(t)

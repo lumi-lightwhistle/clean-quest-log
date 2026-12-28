@@ -225,6 +225,7 @@ T.test("one pill for everyone of your party on the folded steps, each once; gone
 	T.ok(px(ns, row.where).x + px(ns, row.where).w < px(ns, row.pill).x, "the places before it")
 	WOW.RunScript(row.pill, "OnEnter")
 	T.eq(WOW.tooltip.lines[1].text, "On these steps")
+	T.eq(#WOW.tooltip.lines, 5, "the three names and how many: no progress for more than one quest")
 	T.ok(row.light:IsShown(), "the line stays lit under it")
 	WOW.RunScript(row.pill, "OnLeave")
 	row.pill:Click()
@@ -235,6 +236,8 @@ T.test("one pill for everyone of your party on the folded steps, each once; gone
 end)
 -- one member on two folded steps counted twice
 T.catches("if not met[m.name] then", "if true then")
+-- the folded line promises a progress it can't show
+T.catches("\t\telseif progress then", "\t\telse")
 
 T.test("a chain in one place: its heading straight under the strip, its steps a little apart", function()
 	local ns = open(7003)

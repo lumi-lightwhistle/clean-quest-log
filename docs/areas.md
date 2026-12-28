@@ -20,7 +20,7 @@ layout, list, select, theme, ideas. In game: `/cql check` "list header", "cog". 
 
 **List** (`UI/List/`): rows, zone headings (a town's map: `Data/Towns.lua`), search, sorting, the row menu, your zone. Kit `ns.ListKit`. Owns `S.sel`, `S.q`,
 `S.qShut`, `S.listPos`, `S.flt`, `cdb.closed`. Suites list, sort, select, here, heremap, openzone, headplace, simple, looks,
-focus, ideas, live. In game: Up / Down; fold; sort; row menu; focus; party pill (`Party.fake`).
+focus, ideas, live, party. In game: Up / Down; fold; sort; row menu; focus; party pill (`Party.fake`).
 Decisions: `list.md`, `list-left.md`, `list-sort.md`, `list-hover.md`, `open-zone.md`, `zone-first.md`, `zone-headings.md`,
 `simple-headings.md`, `carved-lines.md`, `party.md`.
 A zone heading, by file: `HeadPlace` what its picture is of, `HeadMap` drawing it, `HeadMark` its kind's mark, `HeadRules` its pure

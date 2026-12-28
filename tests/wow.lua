@@ -48,6 +48,7 @@ function WOW.Reset()
 	WOW.addons = {}
 	WOW.addonMeta = {} -- C_AddOns.GetAddOnMetadata's answers: { [addon] = { [field] = value } }
 	WOW.inGroup = false
+	WOW.progress = {}
 	WOW.party = {} -- the other members: { name, full, quests = { [id] = true } } (C_QuestLog.IsUnitOnQuest's answer)
 	WOW.missingAtlas = {}
 	WOW.mouseOver = {}
@@ -1738,7 +1739,9 @@ function IsInRaid()
 	return false
 end
 C_TooltipInfo = {}
-function C_TooltipInfo.GetQuestPartyProgress() end
+function C_TooltipInfo.GetQuestPartyProgress(id) -- WOW.progress[id]: its lines
+	return WOW.progress[id] and { lines = WOW.progress[id] }
+end
 function GetMaxPlayerLevel()
 	return WOW.player.maxLevel
 end
@@ -1881,7 +1884,7 @@ function CreateColor(r, g, b, a)
 end
 ABANDON_QUEST_CONFIRM = 'Abandon "%s"?'
 ABANDON_QUEST_CONFIRM_WITH_ITEMS = 'Abandon "%s"? The following items will be destroyed: %s'
-Enum = { GameRule = { WorldMapDisabled = 1 }, TooltipDataLineType = { QuestPlayer = 18 } }
+Enum = { GameRule = { WorldMapDisabled = 1 }, TooltipDataLineType = { QuestObjective = 8, QuestPlayer = 18 } }
 Constants = { QuestWatchConsts = { MAX_QUEST_WATCHES = 25 } }
 COMPLETE, HOME, WORLD, REPUTATION = "Complete", "Home", "World", "Reputation"
 MAP_AND_QUEST_LOG, SUPER_TRACK_QUEST, STOP_SUPER_TRACK_QUEST = "Map & Quest Log", "Focus", "Stop focusing"
