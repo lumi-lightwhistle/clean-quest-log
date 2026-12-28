@@ -13,7 +13,7 @@ local function setup(opts)
 	-- the rewards in the page's flow, where a block goes that fits no pinned step (no room for the pin here): these
 	-- tests read the details (the pinned block: tests/test_looks.lua)
 	-- opts.rep: the reputation medallion turned on (off by default since 17 Dec 2026)
-	local ns = T.Load({ db = opts.rep and { repMedal = true } or nil, cdb = { selected = opts.sel or ID } })
+	local ns = T.Load({ db = opts.db or opts.rep and { repMedal = true } or nil, cdb = { selected = opts.sel or ID } })
 	ns.Layout.rw.pin.share = 0
 	return ns, q
 end
@@ -668,6 +668,21 @@ T.test("a fixed reward the game lists is no choice; one stray item of Questie's 
 end)
 -- a stray item of Questie's shown as a reward
 T.catches("e.choices + #missing < 2", "missing == 0")
+
+T.test("a quest Questie knows no items of: the choices the game said before are on the page, though it leaves them out now", function()
+	for i, name in ipairs({ "Wild Wristguards", "Wild Cord", "A Letter" }) do
+		item(3000 + i, name, true)
+	end
+	T.FakeQuestie({ items = { [1] = { questRewards = { 1 } } } })
+	WOW.rewardData[ID] = true
+	local ns = setup({ rewards = { 3003 }, db = { questGives = { made = "1.16.1 65000", lists = { [ID] = "2:3001x1,3002x1,3003x1" } } } })
+	T.ShowPage(ns)
+	WOW.Advance(0.3)
+	T.eq(choose(ns), "Choose 1 of 2")
+	T.eq(cells(ns), "Wild Wristguards, Wild Cord, A Letter")
+end)
+-- the page goes by Questie alone
+T.catches("for i = 1, game and game.n or 0 do", "for i = 1, 0 do")
 
 T.test("Questie still loading: the list isn't kept; once it is ready the page fills in by itself", function()
 	local ns, D = short({}, { "Manacle Cuffs", "Whipping Belt" }, { ready = false })

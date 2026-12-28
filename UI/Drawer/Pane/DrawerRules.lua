@@ -110,13 +110,13 @@ function Logic.ChainParts(rows, placesOf)
 	return out
 end
 
--- The first quest of the step after step n, how many more come with it, and its id; nil after the last. What comes is one of several, or
--- several quests at once: { a word for it, the rest, rows } alone, fourth.
+-- The quest of the step after step n, and its id; nil after the last. What comes is one of several, or several quests the last step
+-- opens: { a word for it, the rest, rows } alone, third.
 function Logic.StepAfter(chain, n)
-	local name, more, id, several = nil, -1, nil, nil
+	local name, id, several
 	for _, r in ipairs(chain.rows) do
 		if r.step == n + 1 then
-			name, more, id = name or r.title or "?", more + 1, id or r.id
+			name, id = r.title or "?", r.id
 			local what = r.fork or r.choice
 			if what then
 				several = several or { what:match("^%a+"), what:match("^%a+ (.+)"), title = what, rows = {} }
@@ -125,9 +125,9 @@ function Logic.StepAfter(chain, n)
 		end
 	end
 	if several then
-		return nil, 0, nil, several
+		return nil, nil, several
 	end
-	return name, math.max(more, 0), id
+	return name, id
 end
 
 ----------------------------------------

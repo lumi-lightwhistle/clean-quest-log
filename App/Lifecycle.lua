@@ -56,6 +56,7 @@ local CHANGED = {
 		parts.page = parts.page or Snap.Details.ItemsKnown() or nil
 		return parts
 	end },
+	{ "given", stepToo }, -- what the game says quests give may be more than it was (Data/QuestieRewards.lua)
 	{ "gold", function() -- what quests pay: once the whole chain's is known, when it pays or a step is on the page
 		local chain = ns.SelectedChain()
 		local pays = chain and ns.ChainGold(chain)

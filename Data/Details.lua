@@ -45,10 +45,10 @@ end
 -- choices while the interface loads, without the items it holds no data for then: none, or 2 of 4, until a
 -- quest is accepted, with HaveQuestRewardData true (docs/agents/quirks/quests.md). It always lists the fixed rewards, so
 -- what Questie has and the game's lists don't is a choice. One alone, the game listing none, is Questie's stale row
--- far more often than a choice: left out. e.unchecked: Questie can't say yet (D.ItemsKnown reads again).
+-- far more often than a choice: left out. For a quest Questie has fewer items for, the choices the game said before, too. e.unchecked: Questie can't say yet (D.ItemsKnown reads again).
 local function addMissing(e)
 	local Q = ns.Questie
-	local ids = Q.ItemsFor(e.id)
+	local game, ids = Q.GivesOf(e.id)
 	e.unchecked = not ids and Q.ItemsPending() or nil
 	local listed, missing, named = {}, {}, true
 	for _, list in ipairs({ e.choices, e.rewards }) do
@@ -59,10 +59,16 @@ local function addMissing(e)
 			listed[it.itemID] = true
 		end
 	end
-	for _, itemID in ipairs(ids or {}) do
+	local function add(itemID)
 		if not listed[itemID] then
-			missing[#missing + 1] = itemID
+			listed[itemID], missing[#missing + 1] = true, itemID
 		end
+	end
+	for _, itemID in ipairs(ids or {}) do
+		add(itemID)
+	end
+	for i = 1, game and game.n or 0 do -- (its choices alone: the rest it always lists)
+		add(game[i].id)
 	end
 	if #e.choices + #missing < 2 then
 		return true

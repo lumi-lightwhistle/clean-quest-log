@@ -59,9 +59,71 @@ local function copyItems(list, questID)
 	return out
 end
 
+-- What the game says now: { { id, count }, ... }, the choices first, n: how many those are.
+local function ask(id)
+	local out = {}
+	local function read(n, getter)
+		for i = 1, ns.Public(n) or 0 do
+			local _, _, count, _, _, item = getter(i, id)
+			out[#out + 1] = item and { id = item, count = count or 1 } or nil
+		end
+	end
+	read(GetNumQuestLogChoices(id, true), GetQuestLogChoiceInfo)
+	out.n = #out
+	read(GetNumQuestLogRewards(id), GetQuestLogRewardInfo)
+	return out
+end
+
+-- Such a list as kept in the settings, and back: "2:71x1,72x5,74x1".
+local function toText(list)
+	local t = {}
+	for i, it in ipairs(list) do
+		t[i] = it.id .. "x" .. it.count
+	end
+	return list.n .. ":" .. table.concat(t, ",")
+end
+local function fromText(text)
+	local out = { n = tonumber(text:match("^%d+")) or 0 }
+	for id, count in text:gmatch("(%d+)x(%d+)") do
+		out[#out + 1] = { id = tonumber(id), count = tonumber(count) }
+	end
+	return out
+end
+
+-- The items the game itself says quest `id` gives, in your log or not, when they are more than Questie's; and Questie's (nil: not known). The
+-- game's data come with the gold (Data/QuestGold.lua). The choices of a quest it has on disk from an earlier session it leaves out (docs/agents/quirks/quests.md; one
+-- in your log: till you accept a quest): the longest list it gave is kept in the settings, and stands in then.
+local said = {}
+function Q.GivesOf(id)
+	local ids = Q.ItemsFor(id)
+	local have = ids and #ids or 0
+	if said[id] == nil then
+		local text = ns.KeptGives(id)
+		local kept, now = text and fromText(text), HaveQuestRewardData(id) and ask(id)
+		if kept and not (now and #now >= #kept) then
+			now = kept
+		elseif now and now.n > 0 and #now > have and not (ids == nil and Q.ItemsPending()) then
+			ns.KeepGives(id, toText(now))
+		end
+		said[id] = now or false
+	end
+	local game = said[id]
+	return game and #game > have and game or nil, ids
+end
+ns.On("QUEST_DATA_LOAD_RESULT", function(_, id)
+	said[id] = nil
+end)
+ns.On("QUEST_ACCEPTED", function()
+	if next(said) ~= nil then
+		wipe(said)
+		ns.DataChanged("given")
+	end
+end)
+
 -- The items quest `id` rewards: { items = { { itemID, name, texture, quality } }, choose, nChoice, guess } or nil while
 -- unknown. A final details entry knows choices from the rest; the database index can't, so with more than one item it
--- guesses ("one or more of"). Logic.GiveSplit reads it.
+-- guesses ("one or more of"). Of a quest Questie has fewer items for than the game (none for hundreds of the new ones), the game's: never
+-- when it has fewer, as it can leave out choices (docs/agents/quirks/quests.md). Logic.GiveSplit reads it.
 function Q.PanelItems(id)
 	local made = Q.MadeStep(id)
 	if made then
@@ -75,14 +137,16 @@ function Q.PanelItems(id)
 		end
 		return { items = items, choose = #e.choices > 0, nChoice = #e.choices }
 	end
-	local ids = Q.ItemsFor(id)
+	local game, ids = Q.GivesOf(id)
 	if not ids then
 		return nil
 	end
 	local out = {}
-	for _, item in ipairs(ids) do
+	for i, it in ipairs(game or ids) do
+		local item = game and it.id or it
 		local name, quality, icon = ns.ItemInfo(item)
-		out[#out + 1] = { itemID = item, name = name, texture = icon, quality = quality }
+		out[i] = { itemID = item, name = name, texture = icon, quality = quality, count = game and it.count }
 	end
-	return { items = out, choose = false, nChoice = 0, guess = #out > 1 }
+	local n = game and game.n or 0
+	return { items = out, choose = n > 0, nChoice = n, guess = not game and #out > 1 }
 end

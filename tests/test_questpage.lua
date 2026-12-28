@@ -405,6 +405,8 @@ T.test("a draw goes over what is there: a reward's tooltip and a press on it go 
 	T.ok(F.rwPin:IsShown() and F.rwPin.edge:IsShown(), "the others stay")
 	q.choices, q.money, q.xp = {}, 0, 0
 	WOW.Say("QUEST_LOG_UPDATE")
+	ns.db.questGives = nil -- (a list of choices gone short is filled up from it: this one is to give none)
+	WOW.Fire("QUEST_DATA_LOAD_RESULT", ns.S.sel, true)
 	ns.RenderPage(true)
 	T.ok(not F.rwPin:IsShown() and not F.rwPin.edge:IsShown() and not F.rwPin.inner:IsShown(), "no rewards: no block, no plate")
 	-- no quest at all: nothing of a page

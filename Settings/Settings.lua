@@ -14,7 +14,7 @@ ns.SCHEMA = 4
 local KEPT = {}
 for _, key in ipairs({ "schema", "point", "tipRightBack", "mapChoice", "mapChoiceN", "mapAsked", "listHidden", "look", "lookTweaks", "questNames",
 	"questOwn",
-	"checks", "questItems", "questLinks" }) do
+	"checks", "questItems", "questLinks", "questGives" }) do
 	KEPT[key] = true
 end
 
@@ -53,6 +53,12 @@ local function gather(db)
 	ns.GatherLook(db) -- Settings/Looks.lua
 end
 
+-- The game's version and build: "1.16.1 65000".
+function ns.GameBuild()
+	local version, build = GetBuildInfo()
+	return tostring(version) .. " " .. tostring(build)
+end
+
 -- Every kept key held to its values; unset (nil) where the default is meant.
 local function validate(db)
 	db.point = ns.Logic.ValidPoint(db.point) -- an odd one made SetPoint throw at login
@@ -64,6 +70,10 @@ local function validate(db)
 		if type(kept) ~= "table" or type(kept.made) ~= "string" or type(kept.text) ~= "string" then
 			db[key] = nil
 		end
+	end
+	local gives = db.questGives
+	if type(gives) ~= "table" or type(gives.lists) ~= "table" or gives.made ~= ns.GameBuild() then
+		db.questGives = nil -- another version of the game: quests may give other things
 	end
 end
 
@@ -145,6 +155,17 @@ end
 -- the build of QuestieDB it was made from (Data/QuestieIndex.lua); made nil: not known, nothing kept.
 function ns.SaveQuestIndex(key, made, text)
 	ns.db[key] = made and { made = made, text = text } or nil
+end
+
+-- What the game said quest `id` gives, as text (Data/QuestieRewards.lua): db.questGives = { made (the game's build), lists }.
+function ns.KeptGives(id)
+	local gives = ns.db.questGives
+	local text = gives and gives.lists[id]
+	return type(text) == "string" and text or nil
+end
+function ns.KeepGives(id, text)
+	local gives = ns.db.questGives or { made = ns.GameBuild(), lists = {} }
+	gives.lists[id], ns.db.questGives = text, gives
 end
 
 function ns.SaveChecks(record)

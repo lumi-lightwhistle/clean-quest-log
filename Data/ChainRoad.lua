@@ -6,6 +6,8 @@ local ids, max = Logic.Ids, math.max
 local ipairs, pairs, next = ipairs, pairs, next
 
 local LIMIT = 150 -- quests walked each way, at most
+local AHEAD = 60 -- quests looked through for where a split's roads meet, on each
+local TRIES = 9 -- times a split's roads may meet in another split (quests that name each other in a ring would never end)
 
 ----------------------------------------
 -- What leads to what
@@ -212,9 +214,69 @@ local function shared(list, L)
 	return out
 end
 
+-- The quests from `first` on, by any road: { id, ... }, nearest first, and how many on each is, by its ID.
+local function onward(first, L)
+	local queue, far, at = { first }, { [first] = 0 }, 1
+	while queue[at] and #queue < AHEAD do
+		for _, list in ipairs({ L.after(queue[at]), L.askers(queue[at]) }) do
+			for _, n in ipairs(list) do
+				if not far[n] and L.had(n) ~= 1 and not L.locked(n) then
+					queue[#queue + 1], far[n] = n, far[queue[at]] + 1
+				end
+			end
+		end
+		at = at + 1
+	end
+	return queue, far
+end
+
+-- Where the roads of a split meet again (the user, 28 Dec 2026: The Staff of the Mountain needs three of them): the nearest quest that needs
+-- what no one of the roads leads to alone, with any other that needs the very same. None when they never do.
+local function meeting(split, L)
+	local roads, best, out, wants = {}, nil, {}, {}
+	for i, first in ipairs(split) do
+		local queue, far = onward(first, L)
+		roads[i] = { queue = queue, far = far }
+	end
+	local seen = {}
+	for _, road in ipairs(roads) do
+		for _, id in ipairs(road.queue) do
+			local needs, on, alone = {}, 0, false
+			for _, p in ipairs(not seen[id] and L.all(id) or {}) do
+				local near
+				for _, r in ipairs(roads) do
+					near = r.far[p] and math.min(near or r.far[p], r.far[p]) or near
+				end
+				if near then
+					needs[#needs + 1], on = p, max(on, near)
+				end
+			end
+			seen[id] = true
+			for _, r in ipairs(roads) do
+				local every = true
+				for _, p in ipairs(needs) do
+					every = every and r.far[p] ~= nil
+				end
+				alone = alone or every
+			end
+			if not alone and (not best or on < best) then
+				best, out, wants = on, { id }, needs
+			elseif not alone and on == best and #needs == #wants then
+				local same = true
+				for _, p in ipairs(needs) do
+					same = same and has(wants, p)
+				end
+				out[#out + 1] = same and id or nil
+			end
+		end
+	end
+	return out
+end
+
 -- Quest qid's list (the user, 25 Dec 2026: docs/decisions/chain.md): the quests you did that led to it, and those still to come: what
 -- it leads to, and what that still needs. Every other branch is left out, and one you can no longer do. Several at once with nothing to
--- say which is next: a step when you do only one of them, else the list ends there and they are what it opens (the user, 27 Dec 2026).
+-- say which is next: a step when you do only one of them; else on from where their roads meet; where they never do the list ends, and they are
+-- what it opens (the user, 27 and 28 Dec 2026).
 -- done, ahead, opens: { id, ... }; nil when all are empty.
 function Logic.ChainRoad(qid, L)
 	local had = L.had
@@ -248,8 +310,15 @@ function Logic.ChainRoad(qid, L)
 	while road[i] do -- what it leads to
 		local nxt = leads(road[i], L)
 		local several = nxt[2] and not L.after(road[i])[1]
-		if several and not L.oneOf(nxt) then
-			opens, nxt = i == #road and nxt or opens, {}
+		local tries = 0
+		while several and not L.oneOf(nxt) do
+			local meet = meeting(nxt, L)
+			tries = tries + 1
+			if not meet[1] or tries > TRIES then
+				opens, nxt, several = i == #road and nxt or opens, {}, false
+				break
+			end
+			nxt, several = meet, meet[2] ~= nil
 		end
 		local new = {}
 		for _, n in ipairs(nxt) do

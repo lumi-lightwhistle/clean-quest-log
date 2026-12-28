@@ -1481,6 +1481,9 @@ end
 function C_QuestLog.RequestLoadQuestByID(id)
 	WOW.loadRequests[id] = (WOW.loadRequests[id] or 0) + 1
 end
+function GetBuildInfo()
+	return "1.16.1", WOW.build or "65000", "Dec 20 2026", 16001
+end
 function HaveQuestRewardData(id)
 	return WOW.rewardData[id] and true or false
 end
@@ -1507,12 +1510,19 @@ local function itemInfo(id)
 	end
 	return it.name, "item:" .. id, it.quality or 1, 1, 1, "Armor", "Mail", 1, "INVTYPE_CHEST", it.icon or 134400
 end
-function GetNumQuestLogChoices()
-	local q = sel()
+-- With an id any quest's, in the log or not (WOW.gives[id] = { choices, rewards }): none until its data is loaded, as in the game (28 Dec 2026).
+local function giving(id)
+	if id and id ~= WOW.selected then
+		return WOW.rewardData[id] and (WOW.gives and WOW.gives[id] or WOW.quests[id]) or nil
+	end
+	return sel()
+end
+function GetNumQuestLogChoices(id)
+	local q = giving(id)
 	return q and q.choices and #q.choices or 0
 end
-function GetQuestLogChoiceInfo(i)
-	local q = sel()
+function GetQuestLogChoiceInfo(i, quest)
+	local q = giving(quest)
 	local id = q and q.choices and q.choices[i]
 	if not id then
 		return nil
@@ -1520,12 +1530,12 @@ function GetQuestLogChoiceInfo(i)
 	local name, _, quality, _, _, _, _, _, _, icon = itemInfo(id)
 	return name, icon, 1, quality, true, id
 end
-function GetNumQuestLogRewards()
-	local q = sel()
+function GetNumQuestLogRewards(id)
+	local q = giving(id)
 	return q and q.rewards and #q.rewards or 0
 end
-function GetQuestLogRewardInfo(i)
-	local q = sel()
+function GetQuestLogRewardInfo(i, quest)
+	local q = giving(quest)
 	local id = q and q.rewards and q.rewards[i]
 	if not id then
 		return nil

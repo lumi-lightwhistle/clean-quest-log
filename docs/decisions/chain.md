@@ -159,3 +159,24 @@ you have it, along with ... the profession requirement". The whole rule was then
    side; quests not in this version of the game are left out unless you had them; a breadcrumb leads to its quest. "Find and speak with X"
    is no longer cut to "Find".
 6. Left: Carved Centaur Totems (93224, 93225): after its choice each side goes on to its own Economic Warfare; it shows once you have chosen.
+
+## Every quest counts, and splits that meet again (28 Dec 2026)
+The user, on the night elves' Hyjal chain: "18 steps, right? But you say 14 of 14 ... I was not able to see the full quest chain and its
+reward." Told the three causes: "Fix all three, yes" (counting every quest among them). This replaces "quests on one step share a number".
+1. **Every quest has its own number**: Ve'han's Fall is "Step 17 of 18", was "13 of 14". Only quests of which you do one share theirs
+   ("Choose 1 of 2").
+2. **A fork whose roads meet again isn't the end.** The Staff of the Mountain needs three of the quests The Pact opens; the list ended at
+   "Opens 3 quests" and said nothing of the last four. Now: the nearest quest that needs what no one road leads to alone (Questie's
+   `preQuestGroup`), all it needs before it, and on from there. A quest that leads nowhere near it (Violent Venison) isn't listed. Roads
+   that never meet: "Opens N quests", as before; a quest that names its next: that way alone, as before.
+3. Over Questie's 2,967 quests with a chain (a human warrior): 67 lists changed, none lost a quest its steps need, 32 that did are put
+   right. No list of ours: all worked out from Questie's fields, so its corrections come through.
+4. **Rewards Questie lacks: the game's own word** (`Q.GivesOf`). Questie has no items for some 400 of the new quests (Work Well Done's five
+   among them), so the "Final reward" was missing. The game says what any quest gives once its data is asked for, as we do for the gold;
+   where it lists more than Questie, its list shows ("Choose 1 of 5").
+   - The user remembered an old fault, and it is there: the game leaves out the choices of a quest it stored in an earlier session. So the
+     longest list it gave is kept in the settings (`db.questGives`), until the game's next version, and the
+     quest's own page uses it too. Read again, and redrawn, when you accept a quest.
+   - Seen in game after a full restart, 28 Dec: the game listed 0 of the Distiller chain's last two choices, the add-on showed both.
+   - Left: a quest the game had stored before this add-on ever asked shows no choices (Saving the Best for Last, the Ectoplasmic
+     Distiller's last). Four ways to make it list them failed (`docs/agents/quirks/quests.md`).
