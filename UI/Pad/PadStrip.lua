@@ -129,7 +129,7 @@ function SAYS.list(stop, r)
 end
 
 function SAYS.page()
-	local left = F.drawer:IsVisible() or ns.HasChain() and ns.PaneCan()
+	local left = F.drawer:IsVisible() or ns.HasChain()
 	local out = { focusWord(), { "PAD4", "Options" } }
 	if left or ns.MapDock.Docked() then
 		out[#out + 1] = { "PADDLEFT", left and "Chain" or "Map" }

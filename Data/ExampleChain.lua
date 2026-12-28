@@ -1,7 +1,7 @@
 -- Clean Quest Log: the settings' example chain (24 Dec 2026; round 82, 25 Dec 2026, docs/decisions/settings.md): a made-up chain with you
 -- on its third step, each step named for what it is ("The next step"), and the page of yours: it has everything a quest can give. Shown
 -- while the settings are open (UI/Page/PageExample.lua) and drawn as any chain and any quest is, so each choice changes something
--- whatever the player's own quests are, with Questie or without. Its places are real ones, so their maps show; its quests are in no
+-- whatever the player's own quests are; without Questie the quest alone (UI/Page/PageExample.lua). Its places are real ones, so their maps show; its quests are in no
 -- log and no database: their ids are under 1, which nothing asks the game or Questie about. Their levels go by the player's.
 local _, ns = ...
 local Q = ns.Questie

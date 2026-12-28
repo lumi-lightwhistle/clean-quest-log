@@ -32,7 +32,8 @@ end
 local function line(p)
 	local seen, btn = SEEN[p.key] or {}, p.key == "btn"
 	local words = btn and Logic.OwnColor("btnw") or p
-	return { note = p.note, light = seen[1], view = seen[2], Name = function(r, x, y)
+	return { note = not ns.Questie.Loaded() and p.alone or p.note, -- (no chains without it)
+		light = seen[1], view = seen[2], Name = function(r, x, y)
 		K.Text(r, O.font.line, p.name, x, y, OC.name)
 	end, Tones = function()
 		return { btn and OC.btn[btnNow()] or K.ColorNow(p) }

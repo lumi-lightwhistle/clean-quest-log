@@ -89,7 +89,7 @@ function Q.Source()
 	return nil
 end
 
--- Whether Questie, the add-on and not its database alone, is loaded.
+-- Whether Questie, the add-on and not its database alone, is loaded: either it is there or none of what it knows is.
 function Q.Loaded()
 	return type(rawget(_G, "Questie")) == "table"
 end
@@ -100,15 +100,11 @@ local function word()
 	return type(w) == "table" and w or nil
 end
 
--- Whether what is read is all there. Questie says so itself; its database alone, or a Questie that doesn't say, is as soon as it can be read.
+-- Whether Questie is there and can be read: the one question for all that comes from it (docs/decisions/app.md, "No Questie, no chains").
+-- Questie says so itself; one that doesn't say is as soon as it can be read; its database alone is no Questie.
 function Q.Ready()
 	local w = word()
-	return (not w or w.isReady == nil or w.isReady == true) and Q.Source() ~= nil
-end
-
--- The same of Questie itself, which the chain's panel needs (docs/decisions/chain.md).
-function Q.QuestieReady()
-	return Q.Loaded() and Q.Ready()
+	return Q.Loaded() and (not w or w.isReady == nil or w.isReady == true) and Q.Source() ~= nil
 end
 
 -- fn() once all can be read: now, or as Questie says so (one that can't tell is asked each second).

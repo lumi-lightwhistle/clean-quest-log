@@ -133,6 +133,15 @@ local function tick()
 	end
 end
 
+-- The first open without Questie says why no quest has a chain, and again only once Questie was back and gone (the user, 28 Dec 2026).
+local function tellNoQuestie()
+	local gone = not ns.Questie.Loaded()
+	if gone and not ns.cdb.noQuestie then
+		ns.Print("Quest chains need Questie, a separate add-on. Install it or turn it on to see them.")
+	end
+	ns.SaveNoQuestie(gone)
+end
+
 -- Each step guarded (ST1): an error in one still shows the Esc catcher and starts the ticker, in the same order.
 local function onShow()
 	try("levels", ns.ApplyLevels)
@@ -151,6 +160,7 @@ local function onShow()
 		end)
 	end
 	ns.Sound("IG_QUEST_LOG_OPEN", true)
+	try("no Questie", tellNoQuestie)
 end
 
 -- Each step guarded, as in onShow: the docked map always goes back to its place.

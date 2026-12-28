@@ -178,12 +178,6 @@ T.test("the turn-in under the pointer: hot blue, its underline full, the icon li
 	T.near(line()[4], M.a, 1e-6)
 end)
 
-T.test("Questie still loading: the turn-in link says the map needs Questie and opens nothing", function()
-	local ns = open(6184, { ready = false })
-	T.eq(ns.PickTurnin(), false)
-	T.eq(T.Chat(), "Clean Quest Log: The map needs Questie.")
-end)
-
 T.test("escort, event and extra-objective spots choose the map (Fix 3, 17 Dec 2026); a chain step's place unchanged", function()
 	-- an escort whose quest zone is Azshara but whose end is in Westfall: Questie's triggerEnd, the only objective
 	local o = opts({ {}, {}, {} })

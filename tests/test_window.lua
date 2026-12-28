@@ -407,7 +407,7 @@ T.test("warm-up: shut, Questie ready: the window drawn once, a part a frame; the
 	T.eq(ns.frame:IsShown(), true)
 end)
 -- the warm-up waits the whole minute though Questie is ready
-T.catches("ns.Questie.QuestieReady() or ", "")
+T.catches("ns.Questie.Ready() or ", "")
 -- all of it in one frame
 T.catches("return ns.DrawAhead() -- till", "while ns.DrawAhead() do end -- till")
 

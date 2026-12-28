@@ -265,13 +265,13 @@ T.test("Questie's module without GetObject: an object turn-in has no place, neve
 	T.eq(Q.Place(141980).name, "Not The Lockbox", "the NPC lookup still works")
 end)
 
-T.test("no Questie: no turn-in link, no chain header, the drawer's gate shut", function()
+T.test("no Questie: no turn-in link, no chain header, no chain", function()
 	local ns = open(6184, { noQuestie = true })
 	T.eq(read(ns), WOW.quests[6184].obj, "the objective alone")
 	T.eq(ns.F.pageBlocks.metaBtn:IsShown(), false)
 	T.eq(ns.F.pageBlocks.metaLine:IsShown(), false)
 	T.eq(ns.F.chainBar:IsShown(), false)
-	T.eq(ns.PaneCan(), false, "the gate shut")
+	T.eq(ns.HasChain(), false)
 	T.eq(ns.DrawerIsOpen(), false)
 end)
 
@@ -280,7 +280,6 @@ T.test("Questie not ready: nothing from it, then one re-render when it says it i
 		local ns = open(6184, { ready = false, mute = mute })
 		T.eq(ns.F.pageBlocks.metaBtn:IsShown(), false, "no turn-in while loading")
 		T.eq(ns.HasChain(), false)
-		T.eq(ns.PaneCan(), false, "the gate shut while loading")
 		local draws, real = 0, ns.RenderAll
 		ns.RenderAll = function()
 			draws = draws + 1
@@ -292,7 +291,7 @@ T.test("Questie not ready: nothing from it, then one re-render when it says it i
 		WOW.Advance(mute and 1.1 or 0)
 		T.ok(ns.F.pageBlocks.metaBtn:IsShown(), "turn-in after ready")
 		T.ok(ns.F.chainBar:IsShown(), "the chain header after ready")
-		T.ok(ns.PaneCan(), "the gate open once ready")
+		T.ok(ns.HasChain(), "the chain once ready")
 		T.eq(draws, 1, "drawn once")
 		WOW.Advance(3)
 		T.eq(draws, 1, "and never again for it")
@@ -308,10 +307,10 @@ T.catches("clock:Cancel()", "")
 T.test("a Questie that no longer says whether it is ready: its data is taken as it is, the chain's panel too", function()
 	local ns = open(6184, { ready = false })
 	Questie.API.isReady = nil
-	T.ok(ns.Questie.Ready() and ns.Questie.QuestieReady())
+	T.ok(ns.Questie.Ready() and ns.HasChain())
 end)
--- the panel and the page can disagree about it
-T.catches("return Q.Loaded() and Q.Ready()", 'return Q.Loaded() and rawget(_G, "Questie").API.isReady == true')
+-- one that doesn't say is never ready
+T.catches("w.isReady == nil or ", "")
 
 T.test("experience only Questie knows is there once it is ready", function()
 	local xp = GetQuestLogRewardXP

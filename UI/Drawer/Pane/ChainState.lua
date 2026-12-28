@@ -11,30 +11,26 @@ function ns.SelectedChain()
 	return ns.ExampleChain() or S.sel and ns.Questie.Chain(S.sel) or nil
 end
 
+-- None without Questie (Q.Chain, ns.ExampleChain): all that offers or shows a chain asks this.
 function ns.HasChain()
 	return ns.SelectedChain() ~= nil
-end
-
--- The one gate for the pane: Questie is ready and a quest is selected; the settings' example needs neither.
-function ns.PaneCan()
-	return ns.ExampleChain() ~= nil or ns.Questie.QuestieReady() and ns.S.sel ~= nil
 end
 
 ----------------------------------------
 -- Open or shut
 ----------------------------------------
 -- The one way the chain is asked open or shut (S.want): for whatever quest is shown, and saved; not where the settings show it their
--- way (lent), nor for their example chain. Nothing is drawn.
+-- way (lent), nor for their example. Nothing is drawn.
 function ns.WantChain(on, lent)
 	ns.S.want = on
-	if not lent and not ns.ExampleChain() then
+	if not lent and not ns.ExampleQuest() then
 		ns.SaveDrawerWant(on)
 	end
 end
 
 -- Whether it is to show: wished, and there is a chain to show.
 function ns.MapChainOpen()
-	return ns.PaneCan() and ns.HasChain() and ns.S.want == true
+	return ns.HasChain() and ns.S.want == true
 end
 
 -- Whether it shows, as last drawn.
@@ -53,10 +49,6 @@ end
 
 -- Every "show the chain": the page's chain header, the row menu.
 function ns.ShowChain()
-	if not ns.PaneCan() then
-		ns.Print("The quest chain needs Questie.")
-		return
-	end
 	ns.SetDrawer(true)
 end
 

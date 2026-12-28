@@ -549,8 +549,28 @@ T.test("without Questie: what needs it faint, and it says so; the rest as ever; 
 			T.ok(gated(label), label)
 		end
 	end
+	page(ns, "Window")
+	T.eq(row(ns, "Quest list side"):GetParent().note[1]:GetText(), "Which side of the map your quests are on", "nothing about chains")
+	local said = {}
+	for _, name in ipairs({ "Theme colours", "Window" }) do
+		local function look(f)
+			for _, r in ipairs({ f:GetRegions() }) do
+				said[#said + 1] = r:GetObjectType() == "FontString" and r:GetText() or nil
+			end
+			for _, c in ipairs({ f:GetChildren() }) do
+				look(c)
+			end
+		end
+		look(page(ns, name))
+	end
+	local all = table.concat(said, "\n")
+	T.ok(all:find("In the list\n", 1, true) and not all:lower():find("chain", 1, true), all)
 	T.eq(#ns.errors, 0)
 end)
+-- a line of the colours speaks of chains that aren't there
+T.catches("not ns.Questie.Loaded() and p.alone or p.note", "p.note")
+-- a page speaks of chains that aren't there
+T.catches('ns.Questie.Loaded() and "mapSide" or', '"mapSide" or')
 -- what needs Questie takes clicks without it
 T.catches("cover:SetShown(not ok)\n\tend", "cover:Hide()\n\tend")
 

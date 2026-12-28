@@ -109,30 +109,73 @@ T.test("no chain: the drawer stays shut; the wish is kept for the next chain", f
 	T.ok(ns.DrawerIsOpen(), "the next chain opens it")
 end)
 
-T.test("the one gate: Questie absent, its database alone, loading; ready later opens the chain unasked", function()
-	T.MockLog()
-	local ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
-	ns.Show()
-	T.eq(ns.PaneCan(), false, "no Questie")
-	T.eq(ns.DrawerIsOpen(), false)
-	ns.ShowChain()
-	T.eq(T.Chat(), "Clean Quest Log: The quest chain needs Questie.")
-	T.MockLog()
-	T.FakeQuestie()
-	Questie = nil -- QuestieDB alone: data, but not Questie itself
-	ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
-	ns.Show()
-	T.ok(ns.HasChain(), "the chain comes from the database alone")
-	T.eq(ns.PaneCan(), false, "but the drawer needs Questie itself")
+-- The user, 28 Dec 2026: "We either handle Questie or we don't" (docs/decisions/app.md, "No Questie, no chains").
+T.test("the one gate: no Questie, or its database alone: nothing of a chain anywhere, and no link that goes nowhere", function()
+	for _, name in ipairs({ "neither", "its database alone" }) do
+		T.MockLog()
+		if name ~= "neither" then
+			T.FakeQuestie()
+			Questie = nil
+		end
+		local ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
+		ns.Show()
+		local seen = 0
+		for _, row in ipairs(ns.F.rows) do
+			if row:IsShown() and row.data.kind == "quest" then
+				seen = seen + 1
+				T.eq(row.chain:IsShown(), false, name .. ": no chain mark on " .. row.data.q.title)
+			end
+		end
+		T.ok(seen > 5, "quests in the list")
+		ns.PickQuest(6184)
+		WOW.Advance(1)
+		T.eq(ns.HasChain(), false, name)
+		T.eq(ns.F.chainBar:IsShown(), false, name .. ": no header")
+		T.eq(ns.DrawerIsOpen(), false, name)
+		T.eq(ns.F.pageBlocks.metaBtn:IsShown(), false, name .. ": no turn-in link")
+		T.eq(CleanQuestLogCharDB.drawerWant, true, name .. ": the wish kept for when Questie is there")
+		T.eq(T.Chat(), nil, name)
+		T.eq(#ns.errors, 0)
+	end
+end)
+-- its database alone is Questie enough
+T.catches("return Q.Loaded() and (not w or", "return (not w or")
+
+T.test("without Questie the first open says so, once; again only after Questie was back", function()
+	local SAYS = "Clean Quest Log: Quest chains need Questie, a separate add-on. Install it or turn it on to see them."
+	local function open(cdb, questie)
+		T.MockLog()
+		Questie = nil
+		if questie then
+			T.FakeQuestie()
+		end
+		WOW.printed = {}
+		local ns = T.Load({ cdb = cdb, tell = true })
+		T.eq(T.Chat(), nil, "nothing at login")
+		ns.Show()
+		return T.Chat()
+	end
+	local cdb = {}
+	T.eq(open(cdb), SAYS)
+	T.eq(cdb.noQuestie, true)
+	T.eq(open(cdb), nil, "told already")
+	T.eq(open(cdb, true), nil, "with Questie: nothing to say")
+	T.eq(cdb.noQuestie, nil)
+	T.eq(open(cdb), SAYS, "Questie gone again")
+end)
+-- at each open
+T.catches("if gone and not ns.cdb.noQuestie then", "if gone then")
+-- never again
+T.catches("ns.SaveNoQuestie(gone)", "ns.SaveNoQuestie(true)")
+
+T.test("Questie loading: no chain yet; ready later opens it unasked", function()
 	T.MockLog()
 	T.FakeQuestie({ ready = false })
-	ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
+	local ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
 	ns.Show()
 	T.eq(ns.DrawerIsOpen(), false, "Questie loading")
 	T.QuestieReady()
 	T.ok(ns.DrawerIsOpen(), "Questie said it is ready")
-	ns.SelectQuest(single(ns))
-	T.ok(ns.PaneCan(), "a quest with no chain passes the gate too")
 end)
 
 -- Auto-open chains (the user, 17 Dec 2026, docs/decisions/chain.md): on, every quest opened or stepped to shows its

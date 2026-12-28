@@ -47,7 +47,7 @@ local function toMap()
 end
 
 local function toChain()
-	if not (F.drawer:IsVisible() or ns.HasChain() and ns.PaneCan()) then
+	if not (F.drawer:IsVisible() or ns.HasChain()) then
 		return toMap()
 	end
 	return function()
