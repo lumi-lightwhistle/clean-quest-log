@@ -42,8 +42,8 @@ How a change reaches players. The user's pick: `docs/decisions/process.md`, "Rel
   higher number, the next release takes that number: a mistyped beta number sticks until its tag is deleted.
 - It stops when there is nothing for players since the last release, on a second beta of the same commit, and on code
   older than a release or beta that is out (an old run started again: use Run workflow instead).
-- The whole changelog (every tagged release, newest first) is written into the zip's `CHANGELOG.md`; CurseForge shows it. The
-  repo's `CHANGELOG.md` is not changed.
+- The whole changelog (every tagged release, newest first, a line across the page between them, the headings' icons as
+  Clean Quest Tracker's) is written into the zip's `CHANGELOG.md`; CurseForge shows it. The repo's `CHANGELOG.md` is not changed.
 - `python tools/release.py` previews the next release here; `--self-test` checks it on a made-up repo.
 
 ## Packaging

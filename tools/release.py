@@ -10,7 +10,7 @@ Usage: python tools/release.py [--kind release|beta] [--version X.Y.Z] [--pr-tit
   notes instead of the titles (1.0.0, the first). Once out it stays there: later changelogs use that text for it.
 - Commits are read with --first-parent, so a PR counts once by its title (squash-merged: the title is the commit;
   a merge commit, "Merge pull request #N from ...": the PR title is its body's first line).
-  `feat` lines go under New, `fix` under Fixed, `perf` under Faster; other types (docs, chore, ci, refactor, test)
+  `feat` lines go under "✨ New", `fix` under "🐛 Fixed", `perf` under "⚡ Faster"; other types (docs, chore, ci, refactor, test)
   are not for players and stay out. A title like `fix(map): a pick shows at once (#12)` becomes "A pick shows at once".
 - The next version: before 1.0, a feat or a `!` (breaking) raises the minor number, anything else the patch; from 1.0,
   `!` raises the major, feat the minor. --version sets it by hand (the first CurseForge release, say 1.0.0). A beta
@@ -23,7 +23,7 @@ Usage: python tools/release.py [--kind release|beta] [--version X.Y.Z] [--pr-tit
   so an item runs on until an empty line, a new list item, a heading, a rule, a code block or a comment.
 - --pr-title (and --pr-body) add a would-be commit on top (CI's preview of "if you release after this PR").
 - --changelog writes the whole changelog: this version, then every earlier tagged release (betas left out),
-  newest first. The packager ships it and CurseForge shows it.
+  newest first, with a line across the page between one release and the next. The packager ships it and CurseForge shows it.
 - Prints `version`, `tag` and the version's notes; --github-output also appends them to that file.
 """
 import datetime
@@ -36,9 +36,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "fcedfc6a366895b06d07937fc49d69c27b9c8752"
-SECTIONS = [("feat", "New"), ("fix", "Fixed"), ("perf", "Faster")]
+SECTIONS = [("feat", "✨ New"), ("fix", "🐛 Fixed"), ("perf", "⚡ Faster")]  # as Clean Quest Tracker's
 TITLE = re.compile(r"^(?P<type>[a-z]+)(?:\([^)]*\))?(?P<bang>!)?:\s*(?P<text>.+?)\s*$")
 TAG = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$")
+DIVIDER = "\n\n---\n\n"  # a line across the page; right under text, without the empty line, it would make a heading
 # A line break inside a paragraph or a list item: no empty line, list item, heading, rule, code block or comment comes
 # next. As in Markdown, of the numbers only "1." starts a list there ("... at level / 60. It hides" runs on).
 WRAP = re.compile(r"[ \t]*\r?\n(?![ \t]*(?:\r?\n|\Z|[-*+][ \t]|1[.)][ \t]|#{1,6}[ \t]|[-*_]{3}|```|~~~|<!--))[ \t]*")
@@ -112,10 +113,10 @@ def render(version, date, got, words=None):
 def bump(last, got, breaking):
     x, y, z = last
     if x == 0:
-        return (0, y + 1, 0) if breaking or got.get("New") else (0, y, z + 1)
+        return (0, y + 1, 0) if breaking or got.get(SECTIONS[0][1]) else (0, y, z + 1)
     if breaking:
         return (x + 1, 0, 0)
-    return (x, y + 1, 0) if got.get("New") else (x, y, z + 1)
+    return (x, y + 1, 0) if got.get(SECTIONS[0][1]) else (x, y, z + 1)
 
 
 def by_hand(cwd):
@@ -166,16 +167,18 @@ def plan(cwd=ROOT, kind="release", version=None, pr_title=None, pr_body=None, to
         n = max([t[2] for t in all_tags if t[2] is not None and "%d.%d.%d" % t[1] == nxt] + [0]) + 1
         nxt = "%s-beta.%d" % (nxt, n)
     section = render(nxt, today, got, words[ahead[0]] if ahead else None)
-    parts = ["# Changelog", "", section]
+    parts = [section]
     for i, (name, number, _) in enumerate(releases):  # every earlier release, newest first, from the commits between tags
         prev = releases[i + 1][0] if i + 1 < len(releases) else base
         date = git("log", "-1", "--format=%cs", name, cwd=cwd).strip()
         parts.append(render(name[1:], date, notes(titles(prev, name, cwd))[0], words.get(number)))
-    return {"version": nxt, "tag": "v" + nxt, "notes": section, "changelog": "\n".join(parts)}
+    return {"version": nxt, "tag": "v" + nxt, "notes": section,
+            "changelog": "# Changelog\n\n" + DIVIDER.join(p.strip() for p in parts) + "\n"}
 
 
 def main(argv):
     import argparse
+    sys.stdout.reconfigure(encoding="utf-8")  # a Windows console can't print the headings' icons otherwise
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--kind", choices=["release", "beta"], default="release")
     ap.add_argument("--version")
@@ -264,7 +267,7 @@ def self_test():
         commit("perf: idle calls down")
         p = plan(d)
         check("feat before 1.0", p["version"], "0.2.0")
-        check("sections in order", re.findall(r"### (\w+)", p["notes"]), ["New", "Fixed", "Faster"])
+        check("sections in order", re.findall(r"### (.+)", p["notes"]), ["✨ New", "🐛 Fixed", "⚡ Faster"])
         check("lines from the body", ["- The chain over the map" in p["notes"], "- A row's hover" in p["notes"],
                                       "squashed" in p["notes"]], [True, True, False])
         check("a wrapped item is read whole, and ends", [
@@ -272,13 +275,17 @@ def self_test():
             "- One more\n" in p["notes"]], [True, True])
         text = "- fix: one\r\ntwo\r\n\r\nWhy.\r\n- perf: three\r\n```\r\nx"
         check("a wrapped item in a PR's text (CRLF)", notes([("docs: a", text)])[0],
-              {"Fixed": ["One two"], "Faster": ["Three"]})
+              {"🐛 Fixed": ["One two"], "⚡ Faster": ["Three"]})
         check("a wrapped item goes on after a number", extra("- fix: hidden at level\n60. Back at 59"),
               ["fix: hidden at level 60. Back at 59"])
         for end in ("1. a", "  - a", "# a", "---", "***", "```", "~~~", "<!-- a -->"):
             check("an item ends at " + end, extra("- fix: one\n%s\nb" % end), ["fix: one"])
         check("a released version keeps its own words", p["changelog"].rstrip().endswith(
             "## 0.1.0 (2026-12-20)\n\nThe first version."), True)
+        check("a line between one release and the next, none before the first or after the last",
+              re.findall(r"^(?:## [\d.]+|---)", p["changelog"], re.M), ["## 0.2.0", "---", "## 0.1.0"])
+        check("an empty line on both sides of it", p["changelog"].count("\n\n---\n\n## "), 1)
+        check("none in the notes of one release", "---" in p["notes"], False)
         check("beta", plan(d, kind="beta")["version"], "0.2.0-beta.1")
         run("git", "tag", "v0.2.0-beta.1")
         refused("a second beta of the same commit", kind="beta")
