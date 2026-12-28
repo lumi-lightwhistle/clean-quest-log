@@ -49,5 +49,5 @@
 - 70 (`carved-lines.md`): 1f in game. C1a: unseen.
 - 75 (`settings-feel.md`): in game; example chain (`settings.md`) too. Not: fight, ChainBlend.
 - 77 (`quest-gold.md`): in game. Not: under 60, 2+ reputations.
-- 84 (`chain.md`): in game, 28 Dec's too. Side quests (E1, `feat/side-quests`): copied, unseen.
+- 84 (`chain.md`): in game, 28 Dec's too. Side quests (E1, `feat/side-quests`): seen; blue ones unseen.
 - 85: icon.

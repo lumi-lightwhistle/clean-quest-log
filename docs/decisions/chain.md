@@ -202,11 +202,16 @@ of the pictures shown, the side quests set in under their step with "the same ki
    those shut in (one of the three shown needs no opening).
 6. **The fold** of finished steps stops at the first place with a side quest not done: a skipped one is never folded away.
 7. **On the page**: "Side quest", "After <the quest that opens it>"; under a choice whose every quest opens it, "After step 5". What it needs that isn't on the list is in red, as for a step.
-8. **Questie's word as it stands** ("it'll just automatically fix on our account"): Challenger of the Gods is under Paying Back the Pact,
+8. **Repeatable ones are blue** (the user, 28 Dec 2026, on Beads for Brerufa: "like the repeatable color blue for that quest and for the fill
+   in on the step"; pictures shown, "Build it"). By Questie's mark (`specialFlags`), never a list of names; a side quest's, or one a fork
+   opens. Name blue; notch blue once you can take it, black before; gold in your log. Never "done" (unless it is over for good: green), so it never stops the fold. On the page
+   and the map's label: "Repeatable". One that is a step of the road stays green, gold and black: it is done once to go on. The blue is
+   near the game's own mark's, the same in every look (`C.rowTitle.again`, `C.chainAgain`).
+9. **Questie's word as it stands** ("it'll just automatically fix on our account"): Challenger of the Gods is under Paying Back the Pact,
    though in game its board seems to need Ve'han's Fall. No list of ours.
-9. **Checked with Codex** (gpt-6.3-astra), on the plan and on the finished code, until neither had a real fault left.
-10. **In the code**: `chain.steps` is the road, all that is counted; `chain.rows` what is shown (steps, side quests, what a fork opens);
+10. **Checked with Codex** (gpt-6.3-astra), on the plan and on the finished code, until neither had a real fault left.
+11. **In the code**: `chain.steps` is the road, all that is counted; `chain.rows` what is shown (steps, side quests, what a fork opens);
    `chain.opened` the last. Which and where: `Data/ChainSides.lua`; what leads to what: `Data/ChainLinks.lua`.
-11. Checked over Questie's data (a night elf priest, 5,868 cases): every chain's steps as before. 76 of 551 chains have side quests, most 1
+12. Checked over Questie's data (a night elf priest, 5,868 cases): every chain's steps as before. 76 of 551 chains have side quests, most 1
     to 6; the largest group is 14. Tirion Fordring's (Demon Dogs to In Dreams) has none: 11 steps, as before.
 Dropped: E2 (the main bar broken at them), the yellow "!", icons in the rows, a wider pane. Later, only if asked: a story tab over the map.

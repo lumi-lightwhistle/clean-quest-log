@@ -20,7 +20,7 @@ end
 
 ----------------------------------------
 -- Every colour of the window by its job (ns.C keys, "rowTitle.done" a table's inside); the ones not here never change
--- (the XP bar, party counts, item and standing colours, the parchment and its text, the settings window)
+-- (the XP bar, party counts, repeatable quests, item and standing colours, the parchment and its text, the settings window)
 ----------------------------------------
 local JOBS = {
 	panel = [[stripTop stripBottom headTop headBottom mapBg surfTop surfMid surfFoot chainShade

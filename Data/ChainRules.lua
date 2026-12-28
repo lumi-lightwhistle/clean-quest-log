@@ -176,9 +176,23 @@ end
 
 -- All that is listed (the user, 28 Dec 2026): the steps, each with the side quests it opens after it, then what the last one opens. A side
 -- quest's row is as a step's without its number, and has: under, the (first) row of the step it is under; nth, of, which of how many
--- there; by, the row of the quest that opens it, that step's or another side quest's; whole: every quest of that step does. Its state is "done", "log" (in your log) or
--- "future".
+-- there; by, the row of the quest that opens it, that step's or another side quest's; whole: every quest of that step does. Its state is
+-- "done", "log" (in your log) or "future". again: one you can do again and again (Questie's word), a side quest's or an opened one's: never
+-- "done" unless it is over for good; free: what it asks for is done.
 local STATE = { "done", "log" }
+local function markAgain(r, L)
+	local flags = L.rec(r.id).specialFlags
+	if type(flags) == "number" and flags % 2 == 1 and not (r.state == "done" and L.shut(r.id)) then
+		r.again, r.free = true, L.free(r.id)
+		r.state = r.state == "done" and "future" or r.state
+	end
+end
+
+-- Whether row r is one to do again and again that you can take now: no quest is in its way, nor your level, a skill or a standing.
+function Logic.AgainNow(r)
+	return (r.again and r.free and r.state ~= "log" and not r.need) or false
+end
+
 local function listed(steps, opened, L, row)
 	local groups, opens, out, sides, at = {}, {}, {}, {}, {}
 	for _, r in ipairs(steps) do
@@ -188,6 +202,7 @@ local function listed(steps, opened, L, row)
 	end
 	for i, r in ipairs(opened) do
 		opens[i] = r.id
+		markAgain(r, L)
 	end
 	local under, first = Logic.ChainSides(groups, opens, L), nil
 	for i, r in ipairs(steps) do
@@ -197,6 +212,7 @@ local function listed(steps, opened, L, row)
 			for n, q in ipairs(under[r.step]) do
 				local s = row(q.id, STATE[L.had(q.id)] or "future")
 				s.under, s.nth, s.of, s.by, s.whole = first, n, #under[r.step], at[q.by], q.whole
+				markAgain(s, L)
 				at[q.id], sides[#sides + 1], out[#out + 1] = s, s, s
 			end
 		end

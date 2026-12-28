@@ -83,7 +83,8 @@ end
 -- of it behind you; "cur", your step in it; "ahead") }. placesOf(row) -> { at = { name, k, z } }; a step no one knows the
 -- place of goes by its quest's zone, else with the steps before it (the first ones: with the next). Those of which you do one, and those the
 -- last step opens, are a part of their own, its name what they are (row.choice, row.fork). A side quest is in the part of the quest it
--- stands under, wherever it is done; left: one there isn't done.
+-- stands under, wherever it is done; left: one there isn't done (one to do
+-- again and again never is: only while it is in your log).
 function Logic.ChainParts(rows, placesOf)
 	local out, part, last = {}, nil, nil
 	local function step(i, r)
@@ -110,7 +111,7 @@ function Logic.ChainParts(rows, placesOf)
 	end
 	for i, r in ipairs(rows) do
 		if r.under then
-			part.left = part.left or r.state ~= "done"
+			part.left = part.left or r.state ~= "done" and (not r.again or r.state == "log")
 		else
 			step(i, r)
 		end

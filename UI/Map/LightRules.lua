@@ -146,7 +146,7 @@ function Logic.StepNote(r, n)
 	local done = r.state == "done"
 	local kind = done and "past" or "not"
 	if r.under then
-		return SIDE[r.state] or "Side quest: later", kind
+		return SIDE[r.state] or Logic.AgainNow(r) and "Side quest: repeatable" or "Side quest: later", kind
 	elseif r.fork then
 		return "Opens next", kind
 	end

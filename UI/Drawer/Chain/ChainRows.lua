@@ -18,11 +18,11 @@ ns.DURING = "Opens during this quest" -- a quest you can take while yours is sti
 ----------------------------------------
 local STATE = { done = "done", current = "current", log = "current" } -- anything else is ahead
 local function stateOf(r)
-	return STATE[r.state] or "ahead"
+	return r.again and r.state ~= "log" and "again" or STATE[r.state] or "ahead"
 end
 
 -- "[60] Name" in the chain's own colours, whatever the quest names wear in the list (the user, 25 Dec 2026, docs/decisions/colours.md): green
--- finished, gold yours, off-white to come, the level quieter; both brighter under the pointer and on the step shown on the page: yours, a
+-- finished, gold yours, blue what you can do again and again (28 Dec 2026), off-white to come, the level quieter; both brighter under the pointer and on the step shown on the page: yours, a
 -- gold as bright as it goes, paler.
 local function words(row)
 	local r, k = row.data, (row.over or row.picked) and L.chainRow.lit or 1

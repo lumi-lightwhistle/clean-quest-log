@@ -120,13 +120,34 @@ function Logic.ChainLinks(qid, db, mask, class)
 			end
 		end
 	end
+	-- Whether nothing it asks for is still to do; a part of another: only while that one is in your log.
+	function L.free(id)
+		for _, p in ipairs(ids(rec(id).parentQuest)) do
+			if L.had(p) ~= 2 then
+				return false
+			end
+		end
+		for _, p in ipairs(L.all(id)) do
+			if not L.met(id, p) then
+				return false
+			end
+		end
+		local any = L.any(id)
+		for _, p in ipairs(any) do
+			if L.had(p) == 1 then
+				return true
+			end
+		end
+		return not any[1]
+	end
 	-- Whether you can no longer do it, as Questie has it (QuestieDB.IsDoable): of "only one of these" (said by the one shut out), what comes
 	-- next and what it is there to send you to, one is yours or done; what it is a part of, or what it is there until, is done.
 	function L.locked(id)
-		local r, had = rec(id), L.had(id)
-		if had then
-			return false
-		end
+		return not L.had(id) and L.shut(id)
+	end
+	-- The same whether you did it or not: for one to do again and again.
+	function L.shut(id)
+		local r = rec(id)
 		for _, x in ipairs(ids(r.breadcrumbForQuestId, ids(r.nextQuestInChain, ids(r.exclusiveTo)))) do
 			if x == qid or L.had(x) then
 				return true

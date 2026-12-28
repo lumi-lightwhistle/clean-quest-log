@@ -288,6 +288,7 @@ local function bars(ns)
 end
 local function like(c, want)
 	return c.g > c.r and c.g > c.b and want == "green" or c.r > 0.5 and c.r > c.b and want == "gold" or c.r + c.g + c.b < 0.01 and want == "black"
+		or c.b > c.g and c.g > c.r and want == "blue"
 end
 
 T.test("set in under their step with a bar of their own, a piece each: green done, gold in your log, black not done; the steps' runs on past them", function()
@@ -320,7 +321,7 @@ T.test("set in under their step with a bar of their own, a piece each: green don
 end)
 T.catches("x = N.x + L.chainSide.x }", "x = N.x }")
 T.catches("\t\t\t\t\tmain[#main][2] = to\n\t\t\t\telseif", "\t\t\t\telseif")
-T.catches('log = "chainYou" }', "}")
+T.catches('log = "chainYou", ', "")
 T.catches("(r.under and L.chainSide.x or 0)", "0")
 T.catches("\tg.lights.on = n\n", "\tg.lights.on = 1\n")
 
@@ -492,3 +493,80 @@ T.catches('by and "Side quest" or', "")
 T.catches("by.choice and side.whole", "by.choice")
 T.catches("tostring(r and r.id),", "tostring(shown),")
 T.catches('r.state == "log" and "In your log" or', "")
+
+T.test("a side quest to do again and again (the user, 28 Dec 2026): Questie's word, never done; blue once you can take it, gold in your log", function()
+	local function again(more, done, opts)
+		local q = { to(2), to(3, after(1)), after(2) }
+		for i, x in pairs(more) do
+			q[i] = x
+		end
+		local _, c, ns = list(q, 2, done or { 1 }, opts)
+		local t = {}
+		for i, x in ipairs(c.rows) do
+			t[#t + 1] = x.under and x.id .. " " .. x.state .. " " .. (ns.Logic.AgainNow(x) and "now" or x.again and "later" or "once") or nil
+			T.ok(x.under or not x.again, "a step is done once")
+		end
+		return table.concat(t, ", ")
+	end
+	local function flagged(q, flags)
+		q.specialFlags = flags or 1
+		return q
+	end
+	T.eq(again({ [3] = flagged(after(2)), [4] = flagged(after(1)), [5] = after(1), [6] = flagged(after(1), 3), [7] = flagged(after(1), 2) }),
+		"4 future now, 5 future once, 6 future now, 7 future once")
+	T.eq(again({ [4] = flagged(after(1)) }, { 1, 4 }), "4 future now", "you did it: again")
+	T.eq(again({ [4] = flagged(after(1)) }, nil, { log = { 4 } }), "4 log later")
+	T.eq(again({ [4] = flagged(after(2)) , [3] = to(5, after(2)), [5] = after(3), [2] = to(3, after(1)) }), "4 future later", "after yours")
+	T.eq(again({ [4] = flagged(needs(1, 9)), [9] = {} }), "4 future later", "another quest first")
+	T.eq(again({ [4] = flagged(needs(2)) }), "4 future later", "yours first")
+	T.eq(again({ [4] = flagged(with(after(1), { parentQuest = 2 })) }), "4 future now", "a part of yours")
+	T.eq(again({ [4] = flagged(with(after(1), { parentQuest = 3 })) }), "4 future later", "a part of one to come")
+	T.eq(again({ [4] = flagged(with(after(1), { availableUntilCompleted = 1 })) }, { 1, 4 }), "4 done once", "over for good: done")
+	-- what the last step opens
+	local _, c = list({ {}, after(1), flagged(after(1)) }, 1)
+	T.eq(tostring(c.rows[2].again) .. tostring(c.rows[3].again), "niltrue")
+
+	-- as drawn: Side 1 again and again
+	local ns = open(1, { "future", "done" })
+	local C = ns.C
+	local function look(state, need, free)
+		local d = ofTitle(ns, "Side 1").data
+		d.again, d.free, d.state, d.need = true, free ~= false, state, need
+		ns.Redraw({ chain = true })
+		WOW.Advance(1)
+		local c, name = bars(ns)[2][1][3], ofTitle(ns, "Side 1").title
+		return (like(c, "blue") and "blue" or like(c, "gold") and "gold" or like(c, "black") and "black" or "?") .. " "
+			.. (math.abs(name:GetTextColor() - C.rowTitle.again[1]) < 1e-6 and "blue" or "other")
+	end
+	T.eq(look("future"), "blue blue")
+	T.eq(look("log"), "gold other")
+	T.eq(look("future", "Needs level 57"), "black blue", "not yet: the name says what it is")
+	T.eq(look("future", nil, false), "black blue")
+	look("future")
+	local note = ns.Logic.StepNote
+	T.eq(note(ofTitle(ns, "Side 1").data, 6), "Side quest: repeatable")
+	ofTitle(ns, "Side 1"):Click()
+	T.eq(T.StateWord(ns.F.pageBlocks.levelState), "Repeatable")
+	-- it never holds the fold back, but in your log
+	local function left(state)
+		local d = ofTitle(ns, "Side 1").data
+		d.state = state
+		return ns.Logic.ChainParts(ns.SelectedChain().rows, ns.Questie.StepPlaces)[1].left
+	end
+	T.eq(tostring(left("future")) .. " " .. tostring(left("log")), "false true")
+end)
+T.catches("type(flags) == \"number\" and flags % 2 == 1 and", "flags == 1 and")
+T.catches("type(flags) == \"number\" and flags % 2 == 1 and", "flags and flags > 0 and")
+T.catches('and not (r.state == "done" and L.shut(r.id))', "")
+T.catches("if L.had(p) ~= 2 then", "if false then")
+T.catches('r.state = r.state == "done" and "future" or r.state', "")
+T.catches('r.again and r.free and r.state ~= "log" and not r.need', 'r.again and r.free and not r.need')
+T.catches('r.again and r.free and r.state ~= "log" and not r.need', 'r.again and r.free and r.state ~= "log"')
+T.catches("		opens[i] = r.id\n\t\tmarkAgain(r, L)", "		opens[i] = r.id")
+T.catches('(not r.again or r.state == "log")', "not r.again")
+T.catches('and (not r.again or r.state == "log")', "")
+T.catches('r.again and r.state ~= "log" and "again" or STATE', "STATE")
+T.catches('Logic.AgainNow(r) and "Side quest: repeatable" or', "")
+T.catches('again and "Repeatable" or', "")
+T.catches("			if not L.met(id, p) then\n\t\t\t\treturn false", "			if false then\n\t\t\t\treturn false")
+T.catches("return not any[1]\n", "return true\n")

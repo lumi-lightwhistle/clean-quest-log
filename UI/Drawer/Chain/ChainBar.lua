@@ -1,6 +1,7 @@
 -- Clean Quest Log: the bars down the open chain (the user's pick "A bar for each zone", 23 Dec 2026,
 -- docs/decisions/chain-panel.md): beside each place's steps the header's groove (UI/Frame/Groove.lua) stood on its end, a
--- piece a step as in the header's: green behind you, yours in gold, softly lit, black to come. The place's name stands over
+-- piece a step as in the header's: green behind you, yours in gold, softly lit, blue a side quest to
+-- do again and again, black to come. The place's name stands over
 -- it.
 local _, ns = ...
 local L = ns.Layout
@@ -8,7 +9,7 @@ local C = ns.C
 local K = ns.DrawerKit
 
 local BLACK = { 0, 0, 0 }
-local COLOUR = { done = "chainDone", current = "chainYou", log = "chainYou" } -- anything else is to come
+local COLOUR = { done = "chainDone", current = "chainYou", log = "chainYou", again = "chainAgain" } -- anything else is to come
 
 ----------------------------------------
 -- Which pieces
@@ -35,7 +36,7 @@ function K.BarPieces(p)
 						side = { place = i, x = N.x + L.chainSide.x }
 						out[#out + 1] = side
 					end
-					side[#side + 1] = { from, to, r.state }
+					side[#side + 1] = { from, to, ns.Logic.AgainNow(r) and "again" or r.state }
 					main[#main][2] = to
 				elseif r.step == last then
 					local s = main[#main]
