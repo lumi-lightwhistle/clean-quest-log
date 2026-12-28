@@ -78,9 +78,11 @@ NEAR = {"PageBurn"}
 PACKED = {"HeadStone": (1, 6), "ListBook": (1, 6), "ListLionTop": (1, 6), "ListLionSide": (1.1, 6), "ListLionBanner": (1, 6),
           "ListSignTop": (1, 6), "ListSignSide": (1, 6), "ListSignBanner": (1, 6), "PlaceArt": (4, 21), "MapAskQuestie": (4.5, 28),
           "MapAskBlizzard": (4, 20)}
-# byte-for-byte copies; PartyIcon and the party pill (BadgePill, BadgePillEdge) from Clean Quest Tracker 0.10.1
+# byte-for-byte copies from Clean Quest Tracker: PartyIcon and the rounded boxes (BadgePill, BadgePillEdge) of its 0.10.1, the party
+# pill's round ends (PillDisc, PillHole: its PoiPill and PoiPillHole) of its 2.3.0
 COPIES = {"PartyIcon": os.path.join(SRC, "PartyIcon.tga"),
-          "BadgePill": os.path.join(SRC, "BadgePill.tga"), "BadgePillEdge": os.path.join(SRC, "BadgePillEdge.tga")}
+          "BadgePill": os.path.join(SRC, "BadgePill.tga"), "BadgePillEdge": os.path.join(SRC, "BadgePillEdge.tga"),
+          "PillDisc": os.path.join(SRC, "PillDisc.tga"), "PillHole": os.path.join(SRC, "PillHole.tga")}
 SS = 4
 
 
@@ -1126,6 +1128,8 @@ TEXTURES = {
     "PartyIcon": (None, 64, 64),
     "BadgePill": (None, 32, 32),
     "BadgePillEdge": (None, 32, 32),
+    "PillDisc": (None, 32, 32),
+    "PillHole": (None, 32, 32),
     "Themes/default/xp_bar": (lambda: xp_tga(xp_bleed(xp_tube())), TUBE_W, TUBE_H),
 }
 

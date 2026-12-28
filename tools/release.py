@@ -44,6 +44,8 @@ DIVIDER = "\n\n---\n\n"  # a line across the page; right under text, without the
 # next. As in Markdown, of the numbers only "1." starts a list there ("... at level / 60. It hides" runs on).
 WRAP = re.compile(r"[ \t]*\r?\n(?![ \t]*(?:\r?\n|\Z|[-*+][ \t]|1[.)][ \t]|#{1,6}[ \t]|[-*_]{3}|```|~~~|<!--))[ \t]*")
 
+CAPITAL = re.compile(r"""^["'\u201c\u2018]?\w""")  # a line's first letter, after a quote mark too
+
 
 def git(*args, cwd=ROOT):
     return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8",
@@ -56,7 +58,7 @@ def parse(title):
     if not m:
         return None
     text = re.sub(r"\s*\(#\d+\)$", "", m.group("text"))
-    return m.group("type"), bool(m.group("bang")) or "BREAKING CHANGE" in title, text[:1].upper() + text[1:]
+    return m.group("type"), bool(m.group("bang")) or "BREAKING CHANGE" in title, CAPITAL.sub(lambda c: c.group().upper(), text)
 
 
 def tags(cwd, which):
@@ -215,6 +217,9 @@ def self_test():
             fails.append("%s: want a refusal" % what)
         except SystemExit:
             pass
+
+    for title, want in (("feat: \"choose one\" shows", "\"Choose one\" shows"), ("fix: a chain", "A chain"), ("fix: /cql check", "/cql check")):
+        check("a line's capital", parse(title)[2], want)
 
     with tempfile.TemporaryDirectory() as d:
         # Inside a git hook or `git rebase --exec`, GIT_DIR and the like name the real repo and this would write to it:

@@ -86,7 +86,7 @@ local function makeParty(row)
 	row.party = p
 	p:SetScript("OnEnter", function(self)
 		rowEnter(row)
-		ns.PartyTip(self, row.who or row.data.under and "On this quest" or "On this step", self.party)
+		ns.PartyTip(self, row.who or row.data.under and "On this quest" or "On this step")
 	end)
 	p:SetScript("OnLeave", function()
 		rowLeave(row)
@@ -105,13 +105,12 @@ local function fillParty(row, pt, right, mid)
 	end
 	if row.party then
 		row.party:SetShown(pt ~= nil)
-		row.party.party = pt
 	end
 	if not pt then
 		return 0
 	end
 	local w = ns.PartyPillW()
-	ns.SetPartyPill(row.party, #pt.who)
+	ns.SetPartyPill(row.party, pt, not row.who and row.data.id or nil)
 	row.party:SetPoint("LEFT", row, "TOPLEFT", U(right - w), -U(mid))
 	return w
 end

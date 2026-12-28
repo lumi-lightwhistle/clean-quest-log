@@ -1,6 +1,6 @@
 # Status
 
-3 KB, lines of 160.
+3 KB, 160 wide.
 
 ## CurseForge project 1903041, MIT; 1.0.0 out 25 Dec (`RELEASING.md`)
 
@@ -28,7 +28,7 @@
   the list on the left.
 - Search clears (`header.md`): not: combat, a map icon, row menu.
 
-## 87, our own list of quests' choices (`quest-rewards.md`, `feat/reward-backup`): built, pull request open; all 800 in it
+## 87, our own list of quests' choices (`quest-rewards.md`, `feat/reward-backup`): merged 28 Dec; all 800 in it
 - In game 28 Dec: 800 of 800 right; a chain, a page. Next: once the game was shut, `quest_choices.py` again (late answers).
 - `dispatch.trace` renewed: accepting reads the page again.
 
@@ -49,4 +49,4 @@
 - 75 (`settings-feel.md`): in game; example chain (`settings.md`) too. Not: fight, ChainBlend.
 - 77 (`quest-gold.md`): in game. Not: under 60, 2+ reputations.
 - 84 (`chain.md`), side quests too, 86 (chains need Questie, `app.md`): in game.
-- 85: icon.
+- 85: icon. 88: `party.md`.

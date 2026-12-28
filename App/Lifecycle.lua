@@ -116,6 +116,7 @@ local LOOKS = {
 	{ "party", 10, function()
 		ns.CheckChainParty()
 		ns.CheckListParty()
+		ns.CheckPartyTip()
 	end },
 	{ "watchdog", nil, function()
 		Snap.Watch(I.WATCH_EVERY * 10) -- a change no event told of

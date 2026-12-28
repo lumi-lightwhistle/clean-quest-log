@@ -52,7 +52,8 @@ L.mm = {
 -- beside it (the user, 23 Dec 2026: "smaller ... to fit the row") and as narrow as it reads (round 49, the user's pick "68"): the
 -- air at its `left`, the person (`icon` its art's square, `ink` of it drawn), `gap`, the number's room (`num` of its size, the
 -- widest digit's ink), the air at its `right`. off: how far each digit's ink lies off its letter box's middle, of its size (Friz
--- Quadrata): put right, so 1 to 5 stand on one middle. Its round ends `cap` of its height (the texture's 9 of 32), its fill and
--- edge at `fill` / `edge` strength.
+-- Quadrata): put right, so 1 to 5 stand on one middle; `drop` of its size lower, as letters sit high in their line. Its finish is the
+-- tracker's Teal rim (28 Dec 2026): an outline `line` thick, round ends `cap` wide, their outline a disc (Media/PillDisc) with a hole
+-- in it, `hole` of its picture (Media/PillHole) wide; the outline's gold at its top `lit` of C.party.
 L.party = { h = L.quest.box.w, left = px(7), gap = px(5), right = px(6.4), icon = 10.5, ink = 0.75, font = TY.small, num = 0.6025,
-	off = { 0.022, -0.005, 0.008, 0.006, 0 }, cap = 9 / 32, fill = 0.18, edge = 0.6 }
+	off = { 0.022, -0.005, 0.008, 0.006, 0 }, drop = 0.035, line = px(1), cap = px(13), hole = 0.75, lit = 0.6 }

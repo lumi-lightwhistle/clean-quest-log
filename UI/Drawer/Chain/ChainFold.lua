@@ -46,7 +46,7 @@ local function pill(row)
 	row.pill = p
 	p:SetScript("OnEnter", function(self)
 		setOver(true)
-		ns.PartyTip(self, "On these steps", self.party)
+		ns.PartyTip(self, "On these steps")
 	end)
 	p:SetScript("OnLeave", function()
 		setOver(false)
@@ -130,9 +130,8 @@ function K.RenderFold(fp)
 	local right = w - V.r
 	if row.pill then
 		row.pill:SetShown(pt ~= nil)
-		row.pill.party = pt
 		if pt then
-			ns.SetPartyPill(row.pill, #pt.who)
+			ns.SetPartyPill(row.pill, pt)
 			right = w - L.chainRow.r - ns.PartyPillW()
 			row.pill:SetPoint("LEFT", row, "TOPLEFT", U(right), -U(V.mid))
 			right = right - V.clear

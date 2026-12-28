@@ -23,12 +23,7 @@ local function ink(fs, a, b, k, al)
 end
 K.Tint, K.InkBetween = tint, ink
 
--- A texture that moves: it may stand between two pixels, so it never steps.
-function K.Free(t)
-	t:SetSnapToPixelGrid(false)
-	t:SetTexelSnappingBias(0)
-	return t
-end
+K.Free = ns.Free -- a texture that moves
 
 -- Colours that go over into the next ones, seen on frame `on`: paint(colours) draws them. Returns its Go(colours, snap).
 function K.Melts(on, paint)

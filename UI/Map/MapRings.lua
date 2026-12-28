@@ -32,8 +32,7 @@ end
 local function make(s, i)
 	local t = s.f:CreateTexture(nil, "ARTWORK")
 	ns.Media(t, "MapRing")
-	t:SetSnapToPixelGrid(false)
-	t:SetTexelSnappingBias(0)
+	ns.Free(t)
 	t:SetVertexColor(C.mapRing[1], C.mapRing[2], C.mapRing[3])
 	s[i] = t
 	return t

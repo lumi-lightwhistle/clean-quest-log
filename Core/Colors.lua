@@ -149,7 +149,9 @@ ns.C = {
 	rowTitle = { done = hex("4aa04e"), current = hex("ffd128"), ahead = hex("b0a795"), again = hex("5aabe6") },
 	-- The party count (chain rows, a picked step, the list's pill): Clean Quest Tracker's badge colour, whatever the count.
 	party = hex("d9b86e"),
-	partyText = hex("f0e6cf"), -- the list's party pill: its number (Clean Quest Tracker's light text); the pill is `party`
+	partyText = hex("f0e6cf"), -- the party pill's number (Clean Quest Tracker's light text)
+	-- the pill, as the tracker's Teal rim: its outline goes from `party` at the top to this at the foot; its fill, top and foot
+	partyRim = { 0.198, 0.53, 0.63 }, partyFill = { { 0.11, 0.086, 0.07 }, { 0.02, 0.016, 0.012 } },
 	trayText = hex("efe9dc"),
 	traySub = hex("a9a191"),
 	trayLabel = hex("8d8779"),

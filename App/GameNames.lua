@@ -42,7 +42,7 @@ Constants.QuestWatchConsts: MAX_QUEST_WATCHES
 Enum.AddOnRestrictionState: Activating Inactive
 Enum.AddOnRestrictionType: Combat
 Enum.GameRule: WorldMapDisabled
-Enum.TooltipDataLineType: QuestPlayer
+Enum.TooltipDataLineType: QuestObjective QuestPlayer
 GameTooltip: SetItemByID SetQuestLogItem
 GamepadMode.FrameControlsManager: shownFrames
 InputIconTextureSetUtility: GetNormalActiveInputIconButtonTexture
