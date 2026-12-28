@@ -82,6 +82,11 @@ function T.Load(opts)
 			opts.db.mapAsked = true
 		end
 	end
+	-- The same with what is said once without Questie (App/Lifecycle.lua; opts.tell): elsewhere the character has been told
+	if not opts.tell then
+		opts.cdb = opts.cdb or {}
+		opts.cdb.noQuestie = true
+	end
 	CleanQuestLogDB = opts.db
 	CleanQuestLogCharDB = opts.cdb
 	local ns = opts.ns or {}

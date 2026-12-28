@@ -143,6 +143,19 @@ QuestieDB and QuestieTrace off: no error. What was missing, built the same day:
   already lands on that same pin without Questie, once; nothing new built.
 - Only Questie knows: chains and their rewards, who a quest goes to, its places, a reputation reward. Settings say so.
 
+## No Questie, no chains (28 Dec 2026)
+Found in a test with only Questie ticked off: its data, a separate add-on (QuestieDB), stayed on. The list marked chains and the page said "Step 3 of
+3", but a click only said "The quest chain needs Questie."; the turn-in's name was a link that said the same of the map.
+The user: "Hide chains for them. But no, don't add the switch. We either handle Questie or we don't. And if they don't have Questie, then they
+don't get quest chains. End of story. And it should be made apparent to them."
+- **One question** for all that comes from Questie: `Q.Ready` (the add-on is there and can be read). Its data alone is no Questie: no chain mark,
+  header, turn-in link or rewards from it. `Q.QuestieReady` and `ns.PaneCan`, the second question and the second gate, went; so did
+  both chat lines, as nothing leads there any more.
+- **The settings** show no example chain either (`ns.ExampleChain`), only the example quest and lists; Settings > Quest chain stays, faint, and says
+  "Quest chains need Questie, a separate add-on. Install it or turn it on to see them." No switch for chains.
+- **Said once in chat**, in the same words, at the first open without Questie; again only once Questie was back and gone (`cdb.noQuestie`).
+- The wish for the chain is kept: with Questie back, it opens as it was left.
+
 ## No toast: chat (23 Dec 2026)
 - The user: "I don't think we need to do our toast. We can just output it to the chat log". `ns.Print`
   says it once the game confirms; "needs Questie", the map in combat too. Read aloud: nothing.

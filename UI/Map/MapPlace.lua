@@ -76,21 +76,18 @@ function ns.ZoneMap(z)
 	return ui
 end
 
--- The quest the map is for: the settings' example chain's, else the one selected.
+-- The quest the map is for: the settings' example, else the one selected.
 function ns.MapQuest()
 	local M, S = ns.M, ns.S
-	if ns.ExampleChain() then
-		return ns.ExampleQuest()
-	end
-	return M and S.sel and M.byId[S.sel] or nil
+	return ns.ExampleQuest() or M and S.sel and M.byId[S.sel] or nil
 end
 
 -- Whether the quest's place can be told: Questie's data is in, or there is no Questie to wait for (then its heading's zone).
 function ns.PlaceReady()
-	return not ns.Questie.Loaded() or ns.Questie.QuestieReady()
+	return not ns.Questie.Loaded() or ns.Questie.Ready()
 end
 
--- The selected quest's map context (the settings' example chain in its place: your step's place, and no `sel`, so nothing of
+-- The selected quest's map context (the settings' example in its place: your step's place, and no `sel`, so nothing of
 -- the player's is marked for it): { sel, q, chain, pl, z (zone shown), zName, ui, artZ, stepZ (the picked step's), obj,
 -- chips }; also drops a picked place or chosen zone the quest no longer has.
 function ns.MapContext()
@@ -103,7 +100,7 @@ function ns.MapContext()
 	local turnin = Q.Turnin(q.id)
 	local home = questZone(q)
 	local pl = ns.QuestPlaces(q)
-	local ctx = { sel = not made and S.sel or nil, q = q, chain = chain, pl = pl }
+	local ctx = { sel = not ns.ExampleQuest() and S.sel or nil, q = q, chain = chain, pl = pl }
 	local at = S.panel.pick or made and made.current -- (a row a step)
 	local r = chain and at and chain.rows[at]
 	ctx.stepZ = r and stepZone(r) or nil

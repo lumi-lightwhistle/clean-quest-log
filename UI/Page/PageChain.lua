@@ -173,7 +173,7 @@ local function draw(b, chain)
 	ns.Place(b, F.page, 0, 0, W, B.h)
 	local key = table.concat({ tostring(chain), chain.current, chain.total, tostring(r and r.id), tostring(open), W, ns.Pixel(),
 		ns.ChainArt.seen }, "|")
-	b.open, b.sel = open, not ns.ExampleChain() and S.sel or nil -- (the settings' example: nothing to link)
+	b.open, b.sel = open, not ns.ExampleQuest() and S.sel or nil -- (the settings' example: nothing to link)
 	if b.key == key then
 		return
 	end

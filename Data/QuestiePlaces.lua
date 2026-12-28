@@ -349,7 +349,7 @@ local mapIcons -- Questie's HereBeDragons pins module (HBDPins) once found; fals
 -- until found, or once Questie is ready: then kept.
 local function pins()
 	if mapIcons == nil then
-		if Q.QuestieReady() then
+		if Q.Ready() then
 			mapIcons = false
 		end
 		local v = Q.Toc("Questie", "Version")

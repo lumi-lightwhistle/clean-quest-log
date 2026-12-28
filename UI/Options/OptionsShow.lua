@@ -24,7 +24,7 @@ local mine = false -- the player's own quests
 -- The first of the player's quests with a chain, the selected one before any.
 local function chained(own)
 	local M, has = ns.M, ns.Questie.HasChain
-	if not (M and ns.Questie.QuestieReady()) or own.sel and M.byId[own.sel] and has(own.sel) then
+	if not (M and ns.Questie.Ready()) or own.sel and M.byId[own.sel] and has(own.sel) then
 		return own.sel
 	end
 	for _, q in ipairs(M.quests) do

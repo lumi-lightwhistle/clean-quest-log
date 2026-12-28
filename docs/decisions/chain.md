@@ -10,8 +10,8 @@ and "The quest chain before round 44" (item 5, the rows; build B's item 3).
 
 2. **The user's answers:** Esc shuts the pane first, then the window; the page's red "Quest chain · step N of M"
    line opens the pane; only Default matters beyond Classic (Alliance, Horde, Elune and the leather band parked).
-3. **Map needs Questie itself** (`ns.PaneCan`: Questie's `API.isReady`, a selected quest, a chain); greyed with a
-   tooltip otherwise. The wish (`cdb.drawerWant`) is kept, so the pane comes back when Questie gets ready.
+3. **It needs Questie itself** (`ns.HasChain`; since 28 Dec 2026 no trace of a chain without it: `app.md`,
+   "No Questie, no chains"). The wish (`cdb.drawerWant`) is kept, so the pane comes back when Questie gets ready.
 4. **The boxes sit 2.5 left of the brief's**, as P1's outer edges do (the pane x 831.6, w 254.6; the tray under it on
    the frame plate). The map slot (`F.mapSlot`) is 0 high until build 3; its gold foot rule shows only when it has
    height.

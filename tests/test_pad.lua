@@ -916,7 +916,7 @@ end)
 T.test("Left with the chain shut opens it; with no chain it is the map's; without the map it is kept", function()
 	open()
 	press("PAD1")
-	T.ok(ns.HasChain() and ns.PaneCan())
+	T.ok(ns.HasChain())
 	if ns.F.drawer:IsVisible() then
 		ns.HideChain()
 		WOW.Advance(1)

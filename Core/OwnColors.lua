@@ -11,14 +11,14 @@ local min, max = math.min, math.max
 ----------------------------------------
 -- The eight (and the words on the buttons), in the page's order
 ----------------------------------------
--- key; name, note: what it is and where it is seen; keys: its colours in ns.C ("placeName.ahead": a table's inside), the first the one
+-- key; name, note: what it is and where it is seen (alone: without Questie); keys: its colours in ns.C ("placeName.ahead": a table's inside), the first the one
 -- the others are measured from, so what is dimmer than it stays dimmer; chip: the one shown for it, where that isn't the first;
 -- swatches: what is offered; low, high: how dark and how light it can be and still be read (Oklab).
 local ANY = Logic.QUEST_SWATCHES
 Logic.OWN_COLORS = {
 	{ key = "btn", name = "Buttons", note = "Like Back and Track" },
 	{ key = "btnw", low = 0.6, keys = "btnWord", swatches = ANY },
-	{ key = "zones", name = "Zone names", note = "In the list and in chains", low = 0.6, keys = "zone placeName.ahead placeName.done", swatches = ANY },
+	{ key = "zones", name = "Zone names", note = "In the list and in chains", alone = "In the list", low = 0.6, keys = "zone placeName.ahead placeName.done", swatches = ANY },
 	{ key = "words", name = "Words in the window", note = "Titles, labels, numbers", low = 0.6,
 		keys = [[chainInk titleText headLabel headHover headSec searchInk rwPlateText rwPlateCap trayText chainTabOn chainTab
 			chainNext count right rowSub traySub trayLabel prizeSub hereNote]], swatches = ANY },

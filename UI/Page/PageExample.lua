@@ -14,7 +14,7 @@ function ns.ExampleQuest()
 	end
 end
 
--- Its chain, else nil: with no Questie too, which every real chain needs.
+-- Its chain, else nil: none without Questie, as for any quest.
 function ns.ExampleChain()
-	return ns.Lent("example") and (ns.Questie.MadeChain()) or nil
+	return ns.Lent("example") and ns.Questie.Loaded() and (ns.Questie.MadeChain()) or nil
 end

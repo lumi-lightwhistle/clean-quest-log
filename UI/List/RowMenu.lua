@@ -17,7 +17,7 @@ local function questEntries(r)
 	local q = r.q
 	local id, A = q.id, ns.Abandon
 	local combat, isF, tr = ns.InCombat(), ns.FocusedQuest() == q.id, ns.IsTracked(q.id)
-	local pane = ns.Questie.QuestieReady()
+	local ready = ns.Questie.Ready()
 	local out = {
 		{ title = q.title },
 		{ text = tr and "Untrack" or "Track", off = tr and not ns.CanUntrack(), run = function() -- the game holds a new player's watches
@@ -40,11 +40,11 @@ local function questEntries(r)
 		{ line = true },
 	}
 	if not r.page then -- (on its own page: it is there)
-		out[#out + 1] = { text = "Show on map", off = not (pane or ns.PlaceReady() and (ns.HeadPlace(q.zone) or {}).ui ~= nil), run = function()
+		out[#out + 1] = { text = "Show on map", off = not (ready or ns.PlaceReady() and (ns.HeadPlace(q.zone) or {}).ui ~= nil), run = function()
 			ns.PickQuest(id) -- the map turns to the quest's zone (Swap: its page opens)
 		end }
 	end
-	if pane and ns.Questie.HasChain(id) then
+	if ns.Questie.HasChain(id) then
 		out[#out + 1] = { text = "Show quest chain", run = function()
 			ns.PickQuest(id, nil, true)
 		end }

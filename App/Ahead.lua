@@ -151,7 +151,7 @@ function I.StartWarmUp()
 	local waited = 0
 	I.warmTicker = ns.Every(POLL, "preloading", function()
 		waited = waited + POLL
-		if I.warmed or ns.Questie.QuestieReady() or rawget(_G, "Questie") == nil or waited >= GIVEUP then
+		if I.warmed or ns.Questie.Ready() or rawget(_G, "Questie") == nil or waited >= GIVEUP then
 			I.warmTicker:Cancel()
 			I.warmTicker = nil
 			ns.Prewarm()

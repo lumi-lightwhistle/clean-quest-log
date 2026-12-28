@@ -90,6 +90,7 @@ local function loadChar()
 		cdb.selected = nil
 	end
 	cdb.drawerWant = cdb.drawerWant and true or false
+	cdb.noQuestie = cdb.noQuestie == true or nil
 	-- a /reload while the game opened the docked map left its CVars held (UI/Map/MapDock.lua): the values from before
 	local held = cdb.heldCVars
 	if type(held) == "table" and SetCVar then
@@ -149,6 +150,11 @@ end
 -- The drawer wish (UI/Drawer/Pane/ChainState.lua).
 function ns.SaveDrawerWant(on)
 	ns.cdb.drawerWant = on
+end
+
+-- Whether this character plays without Questie, and has been told what that leaves out (App/Lifecycle.lua); nil: with it.
+function ns.SaveNoQuestie(on)
+	ns.cdb.noQuestie = on or nil
 end
 
 -- An index of Questie's data as text (key: "questItems", the items each quest gives; "questLinks", what comes after and before it), and

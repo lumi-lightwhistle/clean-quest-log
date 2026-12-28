@@ -377,7 +377,7 @@ T.test("nothing of the player's is touched: its buttons are off, no link, no par
 	T.eq(#ns.errors, 0)
 end)
 -- the example shut saves the player's chain as shut
-T.catches("if not lent and not ns.ExampleChain()", "if not lent")
+T.catches("if not lent and not ns.ExampleQuest()", "if not lent")
 -- a made-up quest linked in chat
 T.catches("not (id and id > 0 and ", "not (id and ")
 -- the game asked what a made-up quest pays
@@ -599,7 +599,7 @@ T.test("/reload on it, or on another page: nothing of what it showed was kept", 
 	end
 end)
 -- a settings page's view of the chain saved as the player's own
-T.catches("if not lent and not ns.ExampleChain()", "if true")
+T.catches("if not lent and not ns.ExampleQuest()", "if true")
 
 T.test("a quest picked while it shows, the same one or another: that quest, and it stays; Back: the list, nothing saved", function()
 	for _, id in ipairs({ 6184, 3509 }) do
@@ -714,21 +714,46 @@ T.catches(" or was.example ~= to.example -- another", " -- another")
 ----------------------------------------
 -- Without Questie, with it loading, with no quests
 ----------------------------------------
-T.test("without Questie, or with it still loading: the example all the same", function()
-	for _, opts in ipairs({ { questie = false }, { ready = false } }) do
-		local ns = open(opts)
-		local own = state(ns)
-		page(ns, "Quest chain")
-		T.ok(example(ns), "there, with its steps")
-		T.eq(#select(1, steps(ns)), 6)
-		T.ok(ns.F.chainBar:IsVisible(), "and its header")
-		ns.F.options:Hide()
-		WOW.Advance(1)
-		T.ok(not ns.ExampleQuest() and not ns.DrawerIsOpen(), "gone")
-		T.same(state(ns), own)
-		T.eq(#ns.errors, 0)
-	end
+T.test("with Questie still loading: the example all the same", function()
+	local ns = open({ ready = false })
+	local own = state(ns)
+	page(ns, "Quest chain")
+	T.ok(example(ns), "there, with its steps")
+	T.eq(#select(1, steps(ns)), 6)
+	T.ok(ns.F.chainBar:IsVisible(), "and its header")
+	ns.F.options:Hide()
+	WOW.Advance(1)
+	T.ok(not ns.ExampleQuest() and not ns.DrawerIsOpen(), "gone")
+	T.same(state(ns), own)
+	T.eq(#ns.errors, 0)
 end)
+
+-- The user, 28 Dec 2026 (docs/decisions/app.md, "No Questie, no chains").
+T.test("without Questie no page of the settings shows a chain: the example quest and list alone; the player's own wish kept", function()
+	local ns = open({ questie = false, want = true, map = true })
+	local own = state(ns)
+	for _, P in ipairs(ns.OPTION_PAGES) do
+		page(ns, P.name)
+		WOW.Advance(1)
+		T.ok(not ns.DrawerIsOpen() and not ns.F.drawer:IsVisible() and not ns.HasChain(), P.name .. ": no chain")
+		T.ok(not ns.F.chainBar:IsVisible(), P.name .. ": no header")
+		if P.shows == "chain" or P.shows == "page" then
+			T.eq(ns.F.pageBlocks.title:GetText(), "Your step now", P.name .. ": the example quest")
+			T.eq(ns.F.mapCtx.sel, nil, P.name .. ": nothing of the player's marked for it")
+			T.eq(ns.F.mapCtx.q, ns.ExampleQuest(), P.name .. ": the map is the example's")
+		end
+	end
+	ns.F.options:Hide()
+	WOW.Advance(1)
+	T.same(state(ns), own)
+	T.eq(#ns.errors, 0)
+end)
+-- the example chain without Questie
+T.catches('ns.Lent("example") and ns.Questie.Loaded() and', 'ns.Lent("example") and')
+-- the player's own quest marked under the example
+T.catches("sel = not ns.ExampleQuest() and S.sel or nil", "sel = not made and S.sel or nil")
+-- the map stays the player's
+T.catches("return ns.ExampleQuest() or M and S.sel", "return M and S.sel")
 
 T.test("an empty log, a log with no chain in it, nothing selected: the example all the same", function()
 	for name, filter in pairs({ empty = function()
@@ -751,4 +776,4 @@ T.test("an empty log, a log with no chain in it, nothing selected: the example a
 	end
 end)
 -- no example with no quest selected
-T.catches("return ns.ExampleChain() ~= nil or ns.Questie.QuestieReady()", "return ns.Questie.QuestieReady()")
+T.catches("return ns.ExampleChain() or S.sel and", "return S.sel and (ns.ExampleChain()) or S.sel and")

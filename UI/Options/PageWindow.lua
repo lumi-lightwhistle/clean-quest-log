@@ -26,7 +26,7 @@ local windows = { "mapSide", "scale", "xpShow" } -- what is on the page
 local function window(p)
 	local wide = { note = 440 }
 	K.Title(p, "Window", "How big this window is, and what goes where in it.")
-	K.Block(p, "mapSide")
+	K.Block(p, ns.Questie.Loaded() and "mapSide" or { "mapSide", note = "Which side of the map your quests are on" })
 	K.Setting(p, "scale")
 	K.Setting(p, "xpShow", "none", wide)
 	if ns.Pad.On() then

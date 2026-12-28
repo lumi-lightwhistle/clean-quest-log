@@ -787,7 +787,7 @@ T.test("no Questie: Show on map where the quest's heading is a zone; no chain of
 	T.ok(shape(log):find("| Show on map | -- | Collapse this zone", 1, true), shape(log))
 end)
 -- Show on map off without Questie
-T.catches("pane or ns.PlaceReady() and (ns.HeadPlace(q.zone) or {}).ui ~= nil", "pane")
+T.catches("ready or ns.PlaceReady() and (ns.HeadPlace(q.zone) or {}).ui ~= nil", "ready")
 
 T.test("Show on map selects the quest; Show quest chain also opens its chain", function()
 	local log = fakeMenu()

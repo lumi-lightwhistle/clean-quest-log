@@ -83,14 +83,9 @@ function ns.PickStepPlace(who, owner)
 	return true
 end
 
--- The page's turn-in, clicked on `owner`. True when it could.
+-- The page's turn-in, clicked on `owner`.
 function ns.PickTurnin(owner)
-	if not ns.PaneCan() then
-		ns.Print("The map needs Questie.")
-		return false
-	end
 	goTo(owner, "end")
-	return true
 end
 
 -- A goal of the page (o: its place, ns.QuestPlaces), clicked on `owner`.
