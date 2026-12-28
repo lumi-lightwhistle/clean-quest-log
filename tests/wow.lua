@@ -1200,6 +1200,14 @@ function WOW.Say(event, ...)
 	WOW.Fire(event, ...)
 	WOW.NextFrame()
 end
+-- A quest's data come (WOW.rewardData, WOW.gives say what they are): the event, and the frames till the add-on counts them as in
+-- (Data/QuestData.lua) and has drawn what it shows of them.
+function WOW.QuestData(id, found)
+	WOW.Fire("QUEST_DATA_LOAD_RESULT", id, found ~= false)
+	for _ = 1, 4 do
+		WOW.NextFrame()
+	end
+end
 
 ----------------------------------------
 -- Bindings, combat, the secure state driver
@@ -1517,31 +1525,31 @@ local function giving(id)
 	end
 	return sel()
 end
+-- One of them: an item's number, or { its number, how many }.
+local function giveInfo(q, list, i)
+	local id, count = q and q[list] and q[list][i], 1
+	if type(id) == "table" then
+		id, count = id[1], id[2]
+	end
+	if not id then
+		return nil
+	end
+	local name, _, quality, _, _, _, _, _, _, icon = itemInfo(id)
+	return name, icon, count, quality, true, id
+end
 function GetNumQuestLogChoices(id)
 	local q = giving(id)
 	return q and q.choices and #q.choices or 0
 end
 function GetQuestLogChoiceInfo(i, quest)
-	local q = giving(quest)
-	local id = q and q.choices and q.choices[i]
-	if not id then
-		return nil
-	end
-	local name, _, quality, _, _, _, _, _, _, icon = itemInfo(id)
-	return name, icon, 1, quality, true, id
+	return giveInfo(giving(quest), "choices", i)
 end
 function GetNumQuestLogRewards(id)
 	local q = giving(id)
 	return q and q.rewards and #q.rewards or 0
 end
 function GetQuestLogRewardInfo(i, quest)
-	local q = giving(quest)
-	local id = q and q.rewards and q.rewards[i]
-	if not id then
-		return nil
-	end
-	local name, _, quality, _, _, _, _, _, _, icon = itemInfo(id)
-	return name, icon, 1, quality, true, id
+	return giveInfo(giving(quest), "rewards", i)
 end
 -- With an id any quest's, in the log or not (WOW.gold[id]): 0 until its data is loaded, as in the game.
 function GetQuestLogRewardMoney(id)

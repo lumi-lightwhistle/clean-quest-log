@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from prereview import MAX_BYTES, MAX_LINES  # noqa: E402  (an add-on file's limits)
+from prereview import LISTS, MAX_BYTES, MAX_LINES  # noqa: E402  (an add-on file's limits, and those that have none)
 
 TOC = ROOT / "CleanQuestLog.toc"
 DECISIONS = ROOT / "docs" / "decisions"
@@ -181,7 +181,7 @@ def size(lines):
 
 
 def describe(rel, lines, keys=None):
-    out = [f"## {rel} ({size(lines) if rel in toc_files() else f'{len(lines)} lines'})"]
+    out = [f"## {rel} ({size(lines) if rel in toc_files() and rel not in LISTS else f'{len(lines)} lines'})"]
     text = purpose(lines)
     if text:
         out += wrap(text)

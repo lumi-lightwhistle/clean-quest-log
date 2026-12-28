@@ -1,0 +1,6 @@
+## Interface: 16001
+## Title: CQLQuests (helper)
+## Notes: Asks the game about every quest, for Clean Quest Log's list of choices. Take it out again afterwards.
+## Dependencies: CleanQuestLog
+
+CQLQuests.lua

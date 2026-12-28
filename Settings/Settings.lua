@@ -163,15 +163,17 @@ function ns.SaveQuestIndex(key, made, text)
 	ns.db[key] = made and { made = made, text = text } or nil
 end
 
--- What the game said quest `id` gives, as text (Data/QuestieRewards.lua): db.questGives = { made (the game's build), lists }.
+-- What the game said quest `id` gives, as text (Data/QuestGives.lua): db.questGives = { made (the game's build), lists }.
 function ns.KeptGives(id)
-	local gives = ns.db.questGives
+	local gives = ns.db and ns.db.questGives
 	local text = gives and gives.lists[id]
 	return type(text) == "string" and text or nil
 end
 function ns.KeepGives(id, text)
-	local gives = ns.db.questGives or { made = ns.GameBuild(), lists = {} }
-	gives.lists[id], ns.db.questGives = text, gives
+	if ns.db then
+		local gives = ns.db.questGives or { made = ns.GameBuild(), lists = {} }
+		gives.lists[id], ns.db.questGives = text, gives
+	end
 end
 
 function ns.SaveChecks(record)

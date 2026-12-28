@@ -3,7 +3,8 @@ local _, ns = ...
 local Snap = ns.Snapshot
 
 ----------------------------------------
--- A read is final (kept) or provisional (shown, never kept). Final needs the quest's reward data loaded (HaveQuestRewardData),
+-- A read is final (kept) or provisional (shown, never kept). Final needs the quest's reward data loaded (ns.QuestIn; e.again:
+-- they have come once more since, and may be others),
 -- the choices checked against Questie's items (addMissing), every item named with an icon, and the quest selected.
 -- Every page opening reads afresh, as the game's own log does: the game may since list choices it had left out
 -- (docs/agents/quirks/quests.md). The other reads are on data events, once a frame (App/Lifecycle.lua: "details", "items"); log rebuilds
@@ -41,43 +42,36 @@ local function canUse(itemID)
 	return nil
 end
 
--- The choices the game left out, added to read e; false while one has no name yet. This client lists a quest's
--- choices while the interface loads, without the items it holds no data for then: none, or 2 of 4, until a
--- quest is accepted, with HaveQuestRewardData true (docs/agents/quirks/quests.md). It always lists the fixed rewards, so
--- what Questie has and the game's lists don't is a choice. One alone, the game listing none, is Questie's stale row
--- far more often than a choice: left out. For a quest Questie has fewer items for, the choices the game said before, too. e.unchecked: Questie can't say yet (D.ItemsKnown reads again).
+-- The choices the game left out, added to read e, each in its place; false while one has no name yet. This client lists a quest's
+-- choices while the interface loads, without the items it holds no data for then: none, or 2 of 4, until a quest is accepted, with
+-- HaveQuestRewardData true (docs/agents/quirks/quests.md). Who knows them: Q.GivesOf (Data/QuestieRewards.lua); a guess of its names no choice.
+-- Of an item without its name the game says one, whatever the number: Q.GivesOf's then. e.unchecked: Questie can't say yet (D.ItemsKnown reads
+-- again); e.likely: the choices are Questie's alone, likely ones (the chain's panel says so);
+-- e.stray: it has an item that is hardly one, on the panel alone.
 local function addMissing(e)
-	local Q = ns.Questie
-	local game, ids = Q.GivesOf(e.id)
-	e.unchecked = not ids and Q.ItemsPending() or nil
-	local listed, missing, named = {}, {}, true
+	local gives, waits = ns.Questie.GivesOf(e.id)
+	e.unchecked, e.likely, e.stray = waits or nil, gives and gives.likely or nil, gives and gives.guess or nil
+	local listed, named, many = {}, true, {}
+	for _, it in ipairs(gives or {}) do
+		many[it.id] = it.count
+	end
 	for _, list in ipairs({ e.choices, e.rewards }) do
 		for _, it in ipairs(list) do
 			if not it.itemID then
 				return true -- can't be compared
 			end
 			listed[it.itemID] = true
+			it.count = (it.name or "") == "" and many[it.itemID] or it.count
 		end
 	end
-	local function add(itemID)
-		if not listed[itemID] then
-			listed[itemID], missing[#missing + 1] = true, itemID
+	for i = 1, gives and gives.n or 0 do
+		local it = gives[i]
+		if not listed[it.id] then
+			local name, quality, icon = ns.ItemInfo(it.id)
+			named = named and name ~= nil and icon ~= nil
+			table.insert(e.choices, math.min(i, #e.choices + 1), { name = name, texture = icon, count = it.count, quality = quality,
+				usable = name and canUse(it.id), itemID = it.id, kind = "choice" }) -- no index: the item's own tooltip
 		end
-	end
-	for _, itemID in ipairs(ids or {}) do
-		add(itemID)
-	end
-	for i = 1, game and game.n or 0 do -- (its choices alone: the rest it always lists)
-		add(game[i].id)
-	end
-	if #e.choices + #missing < 2 then
-		return true
-	end
-	for _, itemID in ipairs(missing) do
-		local name, quality, icon = ns.ItemInfo(itemID)
-		named = named and name ~= nil and icon ~= nil
-		e.choices[#e.choices + 1] = { name = name, texture = icon, count = 1, quality = quality,
-			usable = name and canUse(itemID), itemID = itemID, kind = "choice" } -- no index: the item's own tooltip
 	end
 	return named
 end
@@ -99,13 +93,13 @@ local function read(id)
 	end)
 	e.selected = ok
 	e.named = namedC and namedR and namedM
-	e.confirmed = HaveQuestRewardData(id)
+	e.confirmed = ns.QuestIn(id)
 	e.final = ok and e.named and e.confirmed and e.desc ~= nil and not e.unchecked
 	return e
 end
 
 -- Whether the items that have come (ids: { [id] = true }) can change read e: an incomplete read retries on any; a read waiting only
--- on reward data (QUEST_DATA_LOAD_RESULT brings that) on none; otherwise only on one of its unnamed items (or one with no ID).
+-- on reward data (ns.OnQuestData brings that) on none; otherwise only on one of its unnamed items (or one with no ID).
 local function waitsFor(e, ids)
 	if not (e and e.selected and e.desc ~= nil) then
 		return true
@@ -123,6 +117,33 @@ local function waitsFor(e, ids)
 	return false
 end
 
+-- What read e gives, to compare.
+local function told(e)
+	local t = {}
+	for _, list in ipairs({ e.choices, e.rewards }) do
+		for _, it in ipairs(list) do
+			t[#t + 1] = tostring(it.itemID) .. "x" .. it.count
+		end
+		t[#t + 1] = "/"
+	end
+	return table.concat(t, " ")
+end
+
+-- Reads quest id and keeps that: the read now to go by, and whether it says something else than a final one before it.
+local function take(id)
+	local e, kept = read(id), D.cache[id]
+	if e.final then
+		D.cache[id], D.last[id] = e, nil
+		return e, not kept or told(e) ~= told(kept)
+	end
+	if kept and #e.choices + #e.rewards <= #kept.choices + #kept.rewards then
+		kept.again = nil
+		return kept, false -- nothing new: the client only let the items' names go
+	end
+	D.cache[id], D.last[id] = nil, e
+	return e, true
+end
+
 function D.Open(id)
 	D.current = id
 	if not id then
@@ -132,16 +153,10 @@ function D.Open(id)
 	if ns.InCombat() and (kept or D.last[id]) then
 		return kept or D.last[id] -- a combat read would be empty; PLAYER_REGEN_ENABLED re-reads a provisional one
 	end
-	local e = read(id)
-	if e.final then
-		D.cache[id], D.last[id] = e, nil
-		return e
+	local e = take(id)
+	if not e.final then
+		C_QuestLog.RequestLoadQuestByID(id)
 	end
-	if kept and #e.choices + #e.rewards <= #kept.choices + #kept.rewards then
-		return kept -- nothing new: the client only let the items' names go
-	end
-	D.cache[id], D.last[id] = nil, e
-	C_QuestLog.RequestLoadQuestByID(id)
 	return e
 end
 
@@ -149,19 +164,15 @@ function D.Get(id)
 	return id and (D.cache[id] or D.last[id]) or nil
 end
 
--- Reads the open quest again unless its read is final already. True when it did: who shows it draws.
+-- Reads the open quest again unless its read is final already and nothing has come since. True when there is something to draw: who shows it does.
 function D.Reread()
 	local id = D.current
-	if not id or ns.InCombat() or D.cache[id] then
+	local kept = id and D.cache[id]
+	if not id or ns.InCombat() or kept and not kept.again then
 		return false
 	end
-	local e = read(id)
-	if e.final then
-		D.cache[id], D.last[id] = e, nil
-	else
-		D.last[id] = e
-	end
-	return true
+	local _, new = take(id)
+	return new
 end
 
 -- The same once items have come (ids), if its read waits for one of them.
@@ -180,11 +191,11 @@ function Snap.Drop(id)
 	D.cache[id], D.last[id] = nil, nil
 end
 
-ns.On("QUEST_DATA_LOAD_RESULT", function(_, id)
+ns.OnQuestData(function(id)
+	if D.cache[id] then
+		D.cache[id].again = true
+	end
 	ns.DataChanged("details", id)
-end)
-ns.On("PLAYER_REGEN_ENABLED", function()
-	ns.DataChanged("details", D.current)
 end)
 ns.On("QUEST_REMOVED", function(_, id)
 	Snap.Drop(id)
@@ -192,8 +203,14 @@ end)
 ns.On("QUEST_TURNED_IN", function(_, id)
 	Snap.Drop(id)
 end)
--- A level up drops every entry; the open page keeps what it shows and is re-read at once.
-ns.On("PLAYER_LEVEL_UP", function()
+-- Every entry is dropped when the game's lists change: at a level up, and as a quest is accepted (the choices it left out are back, the others
+-- at new places: their tooltips go by those). The open page keeps what it shows and is re-read at once. In a fight, which reads nothing: after it.
+local late = false
+local function readAgain()
+	late = ns.InCombat()
+	if late then
+		return
+	end
 	local id = D.current
 	local keep = id and (D.cache[id] or D.last[id])
 	wipe(D.cache)
@@ -204,5 +221,14 @@ ns.On("PLAYER_LEVEL_UP", function()
 			C_QuestLog.RequestLoadQuestByID(id)
 			ns.DataChanged("details", id)
 		end
+	end
+end
+ns.On("PLAYER_LEVEL_UP", readAgain)
+ns.On("QUEST_ACCEPTED", readAgain)
+ns.On("PLAYER_REGEN_ENABLED", function()
+	if late then
+		readAgain()
+	else
+		ns.DataChanged("details", D.current)
 	end
 end)

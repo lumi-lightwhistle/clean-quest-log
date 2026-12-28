@@ -57,11 +57,12 @@ local CHANGED = {
 		parts.page = parts.page or Snap.Details.ItemsKnown() or nil
 		return parts
 	end },
-	{ "given", stepToo }, -- what the game says quests give may be more than it was (Data/QuestieRewards.lua)
-	{ "gold", function() -- what quests pay: once the whole chain's is known, when it pays or a step is on the page
+	{ "given", stepToo }, -- what the game says quests give may be more than it was (Data/QuestGives.lua)
+	{ "gold", function() -- what quests pay: once the whole chain's is known, when it pays, a step is on the page or the game gives more than was shown
 		local chain = ns.SelectedChain()
 		local pays = chain and ns.ChainGold(chain)
-		return pays and (pays.all > 0 or F.pageStep) and stepToo()
+		local more = pays and ns.GivesNews()
+		return pays and (pays.all > 0 or F.pageStep or more) and stepToo()
 	end },
 	{ "xp", function() -- yours alone, the log the same
 		ns.SettleXPBar()

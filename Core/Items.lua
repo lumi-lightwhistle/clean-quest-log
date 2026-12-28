@@ -73,6 +73,13 @@ local function filled()
 	return GameTooltip:NumLines() > 0
 end
 
+-- Whether the game still has item it at the place it was read from: its list grows as you accept a quest, in a fight too, where the page can't
+-- be read again (Data/Details.lua).
+local function inPlace(it, quest)
+	local getter = it.kind == "choice" and GetQuestLogChoiceInfo or GetQuestLogRewardInfo
+	return it.kind and it.index and ns.Public((select(6, getter(it.index, quest)))) == it.itemID
+end
+
 -- For a button with an item: self.item = { itemID, name, quality, kind and index (in the game's log: a reward of quest questID, else
 -- of the open one) }.
 function ns.ItemTip(self)
@@ -81,9 +88,9 @@ function ns.ItemTip(self)
 		return
 	end
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-	local ok = false
-	if it.kind and it.index then
-		ok = pcall(GameTooltip.SetQuestLogItem, GameTooltip, it.kind, it.index, it.questID or ns.S.sel) and filled()
+	local ok, quest = false, it.questID or ns.S.sel
+	if inPlace(it, quest) then
+		ok = pcall(GameTooltip.SetQuestLogItem, GameTooltip, it.kind, it.index, quest) and filled()
 	end
 	if not ok and it.itemID then
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT") -- afresh: after an empty fill this client ignores what follows

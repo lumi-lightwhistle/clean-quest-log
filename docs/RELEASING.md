@@ -53,6 +53,7 @@ How a change reaches players. The user's pick: `docs/decisions/process.md`, "Rel
   always in it. The repo's own line is what is used when the lookup gets no answer (the run then shows a warning).
 - **After a game patch:** a hotfix (the same 1.60.x) needs nothing. For a new 1.60.x the last release already covers, because it was
   on the test realm then, nothing either. Otherwise release once more; with nothing new for players, give the version by hand.
+  New quests in it: "What quests give", below.
 - `tools/zipcheck.py ZIP`: one `CleanQuestLog/` folder; a real version; every file the `.toc` names, every Lua file
   named; nothing but the `.toc`, `CHANGELOG.md`, `LICENSE`, `Core`, `Data`, `UI`, `App`, `Settings`, `Media`.
 - Players get the Lua without its comments (`tools/strip.py`; the repo and the copy in your game keep them): 40% less to load from disk.
@@ -61,6 +62,16 @@ How a change reaches players. The user's pick: `docs/decisions/process.md`, "Rel
   To see it here: `python tools/strip.py --out FOLDER`.
 - Locally: the packager is a bash script, and Git Bash has no `zip` (the 17 Dec dry run used a stand-in that calls
   Python's zipfile). CI's `zip` job is the real check.
+
+## What quests give (`Data/QuestChoices.lua`; why: `docs/decisions/quest-rewards.md`)
+Our own list of the quests with a choice of items. Worth bringing up to date before the release that follows a patch with new quests (the user
+starts and shuts the game):
+1. Copy `tools/CQLQuests` into `Interface\AddOns`, log in on any character and play on. After some minutes it says "done" in the chat: it has asked
+   the game about every quest there may be. Shut the game, which writes them to its file.
+2. `python tools/quest_choices.py` says what would change; `--write` writes it. It refuses files it can't be sure to read right.
+3. Start the game again and type `/cqlquests`. Every quest is on disk now, as for someone who installs the add-on late: it says how many the
+   game leaves choices out of, and names any quest the add-on shows otherwise than the list.
+4. Take `CQLQuests` out of `Interface\AddOns`.
 
 ## Uploads
 - CurseForge: once the `.toc` has `## X-Curse-Project-ID: <number>` and the repo has the secret `CF_API_TOKEN`

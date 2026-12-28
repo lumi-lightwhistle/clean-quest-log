@@ -96,6 +96,11 @@ function T.Load(opts)
 	end
 	T.ns = ns
 	T.loaded[#T.loaded + 1] = ns
+	-- Our own list of choices (Data/QuestChoices.lua) would add to what the tests' real quests are made to give: none of it, or a list of the
+	-- test's own (opts.choices: " 9=2:71,72"; true: the real one)
+	if opts.choices ~= true then
+		ns.QUEST_CHOICES = opts.choices or ""
+	end
 	-- ns.Place skips a repeat of its last arguments: check the region really is still where that put it (a region
 	-- moved by other code would be left stale by the skip).
 	ns.Checks.Place = function(r, parent, x, y, w, h)

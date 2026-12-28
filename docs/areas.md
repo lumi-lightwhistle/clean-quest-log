@@ -43,8 +43,10 @@ page's chain header: `UI/Frame/ChainBand.lua`; `Data/QuestieChains.lua`, `ChainR
 Owns `S.want` (`ns.WantChain`), `S.panel` (its pick and place: `ns.SetPick`): `ChainState.lua`. Suites chain*, mapchain. In game: a
 chain; a place, a step, Esc. Decisions: `chain.md`, `chain-panel.md`, `chain-tabs.md`.
 
-**Chain rewards** (`UI/Drawer/Panel/`): the drawer's Rewards view and its foot; `Data/QuestieRewards.lua`, `QuestieIndex.lua`.
-Suite chainpanel. In game: a chain's Rewards. Decisions: `chain-overview.md`, `quest-gold.md`.
+**Chain rewards** (`UI/Drawer/Panel/`): the drawer's Rewards view and its foot; `Data/QuestieRewards.lua`, `QuestieIndex.lua`; what a quest
+gives, here and on its page: `Data/QuestGives.lua` and its list, `QuestChoices.lua` (made by `tools/quest_choices.py`);
+when the game's data of a quest are in: `Data/QuestData.lua`.
+Suites chainpanel, gives. In game: a chain's Rewards; `/cql check <id>`. Decisions: `chain-overview.md`, `quest-gold.md`, `quest-rewards.md`.
 
 **Popup** (`UI/Popups/`): the abandon popup. Suite abandon. In game: Cancel; Esc order; abandon a quest, read chat.
 Decisions: `app.md`.
