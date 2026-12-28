@@ -34,7 +34,7 @@
 
 ## Next
 - First place (`frame.md`): in 1.0.4.
-- No XP bar at the highest level (`xp-bar.md`): in game, committed. Not: a real level-up.
+- No XP bar at 60 (`xp-bar.md`): in game. Not: a real level-up.
 - Page links (43): a star chart awaits a pick. https://claude.ai/artifact/6ZgMxYYXoKyZoTjXvJseVU
 - Polish (44): committed. Not in game: the log on the left, combat, a failed quest.
 - In game: 46 (`panel-texture.md`; 45's zipped there), 47, 50, 51, the defaults (`settings.md`), gaps (`list-left.md`), 57 (`page.md`),
@@ -49,6 +49,6 @@
 - 70 (`carved-lines.md`): 1f in game. C1a: unseen.
 - 75 (`settings-feel.md`): in game; example chain (`settings.md`) too. Not: fight, ChainBlend.
 - 77 (`quest-gold.md`): in game. Not: under 60, 2+ reputations.
-- 84 (`chain.md`): in game.
-- 85 (`readme.md`): icon.
+- 84 (`chain.md`): in game, 28 Dec's too.
+- 85: icon.
 - User: review Map mode

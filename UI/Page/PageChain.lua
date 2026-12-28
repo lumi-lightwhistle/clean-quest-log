@@ -90,20 +90,20 @@ end
 ----------------------------------------
 -- Drawing
 ----------------------------------------
--- What comes after step `at`: "Next" and the first quest of it, cut to the room both have ("+2": as many more at once); "Opens 3 quests",
+-- What comes after step `at`: "Next" and its quest, cut to the room both have; "Opens 3 quests",
 -- "Choose 1 of 2"; after the last, "The last step"; on one the last step opens, "After" and that step's quest. Returns where the words
 -- start (units).
 local function drawNext(b, chain, at)
 	local N, right = B.next, L.page.w - B.r
 	local y = -U(N.y + L.head.ink * N.font)
-	local name, more, id, several = Logic.StepAfter(chain, at)
+	local name, id, several = Logic.StepAfter(chain, at)
 	local word = "Next"
 	if several then
 		word, name = several[1], several[2]
 	elseif at > chain.total then
-		word, name, more, id = "After", Logic.StepAfter(chain, chain.total - 1)
+		word, name, id = "After", Logic.StepAfter(chain, chain.total - 1)
 		if not name then -- (you did one of several)
-			name, more = "the last step", 0
+			name = "the last step"
 		end
 	end
 	b.nextId, b.several = id, several
@@ -118,15 +118,12 @@ local function drawNext(b, chain, at)
 	end
 	b.next:SetText(word)
 	local label = b.next:GetStringWidth() / L.k + N.gap
-	local plus = more > 0 and " +" .. more or ""
-	b.name:SetText(plus)
-	local room = B.most - label - (more > 0 and b.name:GetStringWidth() / L.k or 0)
+	local room = B.most - label
 	b.name:SetText(name)
 	if b.name:GetStringWidth() / L.k > room then
 		ns.CutName(b.name, name, room) -- UI/List/ListRows.lua
 		b.name:SetWidth(0)
 	end
-	b.name:SetText(b.name:GetText() .. plus)
 	local w = b.name:GetStringWidth() / L.k
 	b.name:SetWidth(U(w + 0.1))
 	b.next:SetPoint("RIGHT", b, "TOPLEFT", U(right - w - N.gap), y)

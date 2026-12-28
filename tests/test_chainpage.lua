@@ -197,7 +197,7 @@ T.catches("\tone = px * math.max(1, math.floor(one / px + 0.01))\n", "")
 -- a groove on the window's pixels, not the screen's: smeared
 T.catches("return math.floor((v + at) / px + 0.5) * px - at", "return math.floor(v / px + 0.5) * px")
 
-T.test("what comes next: its name at the bar's right end, cut to its room; two at once; after the last step, that", function()
+T.test("what comes next: its name at the bar's right end, cut to its room; after the last step, that", function()
 	local ns = open()
 	local b, Logic = ns.F.chainBar, ns.Logic
 	T.eq(plain(b.next) .. ": " .. plain(b.name), "Next: The Eastern Plagues")
@@ -224,21 +224,14 @@ T.test("what comes next: its name at the bar's right end, cut to its room; two a
 	n, x = px(ns, b.name), px(ns, b.next)
 	T.ok(n.x + n.w - x.x <= 262.3, "in 262 together, not " .. (n.x + n.w - x.x))
 	chain.rows[4].title = was
-	-- pure: the first of the step, and how many more come with it
+	-- pure: the quest of the next step
 	local function row(step, title)
 		return { step = step, title = title }
 	end
-	local fork = { rows = { row(1, "A"), row(2, "B"), row(2, "C"), row(2, "D"), row(3, "E") } }
-	T.same({ Logic.StepAfter(fork, 1) }, { "B", 2 })
-	T.same({ Logic.StepAfter(fork, 2) }, { "E", 0 })
+	local fork = { rows = { row(1, "A"), row(2, "B"), row(3, "C") } }
+	T.same({ Logic.StepAfter(fork, 1) }, { "B" })
+	T.same({ Logic.StepAfter(fork, 2) }, { "C" })
 	T.eq(Logic.StepAfter(fork, 3), nil, "nothing after the last")
-	local rows = ns.SelectedChain().rows
-	local extra = { step = 4, title = "Another of Step Four", state = "ahead", id = 1 }
-	rows[#rows + 1] = extra
-	b.key = nil
-	ns.PageKit.PlaceBar()
-	T.eq(plain(b.name), "The Eastern Plagues +1", "two at once")
-	rows[#rows] = nil
 end)
 -- a long next quest's name runs over the bar's most
 T.catches("b.name:GetStringWidth() / L.k > room", "false")
@@ -408,7 +401,7 @@ T.test("the header at a fork (the user, 27 Dec 2026): how many the last step ope
 	T.eq(says(), "Step 7 of 7 | The last step", "one of them")
 end)
 T.catches('chain.opens and at == chain.total and "Step %d" or', "")
-T.catches('word, name, more, id = "After", Logic.StepAfter(chain, chain.total - 1)', "name = nil")
+T.catches('word, name, id = "After", Logic.StepAfter(chain, chain.total - 1)', "name = nil")
 T.catches('state = done and "Done" or need or', 'state = done and "Done" or')
 T.catches("under = l.whole and stop <", "under = false and stop <")
 T.catches("h = h + fs:GetStringHeight() / L.k", "")

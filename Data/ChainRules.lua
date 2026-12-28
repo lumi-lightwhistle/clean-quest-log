@@ -98,12 +98,12 @@ function Logic.IsChain(qid, db, mask, class)
 	return Logic.ChainRoad(qid, Logic.ChainLinks(qid, db, mask, class)) and true or false
 end
 
--- The rows of a step of which you do only one: `choice`, the heading over them.
+-- The rows of which you do only one: `choice`, the heading over them. (row.step: still how far on it is, Logic.ChainSteps.)
 local function markChoices(rows, L)
 	local i = 1
 	while rows[i] do
 		local to, list = i, { rows[i].id }
-		while rows[to + 1] and rows[to + 1].step == rows[i].step do
+		while rows[to + 1] and rows[to + 1].step == rows[i].step and rows[to + 1].state == rows[i].state do
 			to = to + 1
 			list[#list + 1] = rows[to].id
 		end
@@ -113,6 +113,20 @@ local function markChoices(rows, L)
 		end
 		i = to + 1
 	end
+end
+
+-- Each row's number, as you count them: quests you can do side by side too (the user, 28 Dec 2026: 18 quests said "14"); those of which you do
+-- one share theirs. Returns the last one and yours.
+local function number(rows)
+	local n, current, far = 0, nil, nil
+	for i, r in ipairs(rows) do
+		if not (r.choice and rows[i - 1].choice and r.step == far) then
+			n = n + 1
+		end
+		far, r.step, r.range = r.step, n, tostring(n)
+		current = r.state == "current" and n or current
+	end
+	return n, current
 end
 
 -- The quests the last step opens at once, under the steps (the user, 27 Dec 2026): rows as a step's, `fork` their heading, `also` what
@@ -166,7 +180,7 @@ function Logic.Chain(qid, db, mask, class)
 	end
 	local mine = { qid }
 	local stepOf = Logic.ChainSteps({ done, mine, ahead }, L)
-	local rows, n, current = {}, 0, nil
+	local rows = {}
 	local function row(id, step, state)
 		local r, xp = L.rec(id), db.xp(id)
 		local lv, obj = r.questLevel, r.objectivesText
@@ -179,19 +193,15 @@ function Logic.Chain(qid, db, mask, class)
 		}
 	end
 	local function add(steps, state)
-		local last
 		for _, s in ipairs(steps) do
-			if s.step ~= last then
-				last, n = s.step, n + 1
-			end
-			rows[#rows + 1] = row(s.id, n, state)
+			rows[#rows + 1] = row(s.id, s.step, state)
 		end
 	end
 	add(inOrder(done, L, stepOf), "done")
 	add(inOrder(mine, L, stepOf), "current")
-	current = n
 	add(oneVersion(inOrder(ahead, L, stepOf), L), "future")
 	markChoices(rows, L)
+	local n, current = number(rows)
 	for _, r in ipairs(rows) do
 		if r.state == "future" then
 			r.state = "next"
