@@ -166,6 +166,9 @@ local KEYS = {
 	end, PADDDOWN = function()
 		return ns.SortCarry(1) or down()
 	end, PADDLEFT = nothing, PADDRIGHT = nothing },
+	tray = { PAD1 = click, PAD2 = function()
+		F.guestTray:Hide()
+	end },
 	options = { PAD1 = function()
 		ns.OptionsPress(select(2, P.At()))
 	end, PAD2 = function()

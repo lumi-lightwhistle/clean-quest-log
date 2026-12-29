@@ -312,7 +312,7 @@ end)
 -- the button's press shuts the panel, its click opens it again
 T.catches("end, p, F.sortButton)", "end, p)")
 -- it isn't told of a press at all
-T.catches('p:SetScript("OnShow", function()\n\t\twatch(true)', 'p:SetScript("OnShow", function()')
+T.catches('p:SetScript("OnShow", function()\n\t\twatch(true)\n\tend)', 'p:SetScript("OnShow", function()\n\tend)')
 -- the panel comes back open with the window
 T.catches("self:Hide() -- gone with the list: shut when that comes back", "")
 

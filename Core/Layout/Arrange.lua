@@ -12,7 +12,7 @@ local function put(box, x, y, w, h)
 end
 
 ----------------------------------------
--- The title bar's buttons, from the right: close, maximise, lock, cog
+-- The title bar's buttons, from the right: close, maximise, lock, cog; other add-ons' (MapTray.lua)
 ----------------------------------------
 local function placeTitle()
 	local x = L.win.w - L.close.r
@@ -20,6 +20,9 @@ local function placeTitle()
 		b.x = x - b.w
 		x = b.x - L.mm.max.gap
 	end
+	local G = L.mm.guests
+	G.line.x = L.cog.x - G.line.gap
+	G.x, G.y = G.line.x - G.line.gap + G.line.w - G.w, L.cog.y
 end
 
 ----------------------------------------

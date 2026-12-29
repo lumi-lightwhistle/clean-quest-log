@@ -91,6 +91,9 @@ local function show(s, on)
 	for _, key in ipairs({ "notch", "body", "point", "groove", "shade", "arrow", "name" }) do
 		s[key]:SetShown(on)
 	end
+	if s.click and not on then
+		s.click:Hide()
+	end
 	s.left = nil -- placed afresh when it shows again: some of its parts don't
 end
 
@@ -120,6 +123,30 @@ local function draw(n, first, here, text, left, right, menu, hot, over, open)
 	if lit then
 		colour(s)
 	end
+end
+
+-- The bar hidden by another add-on (Leatrix Maps' simple map frame): its buttons take no clicks, so a button of ours lies on each step that goes
+-- somewhere, over the map's own frame. The lists of its menus are the game's alone: no arrow then.
+local function clicker(n, left, right, ui)
+	local s = steps[n]
+	local b = s.click
+	if not ui then
+		if b then
+			b:Hide()
+		end
+		return
+	end
+	if not b then
+		b = CreateFrame("Button", nil, F.mmOver)
+		s.click = b
+		b:SetScript("OnClick", function(self)
+			ns.MapDock.Focus({ ui = self.ui })
+		end)
+		ns.LevelMapOver()
+	end
+	b.ui = ui
+	ns.Place(b, F.mmPath, left, 0, right + L.mm.path.past - left, F.mmPath.h)
+	b:Show()
 end
 
 local function finish(n, map)
@@ -187,21 +214,44 @@ local function menuOpen(b)
 	return b and b.IsMenuOpen and b:IsMenuOpen() or false
 end
 
+-- Where a step goes: its own map; World's to the topmost over the one shown; the one that lists the hidden steps to the one before the next.
+local function goes(b, i, list, map)
+	if i == 1 then
+		return (ns.MapAbove(map, function(_, info)
+			return not info or (info.parentMapID or 0) == 0
+		end))
+	elseif i > 1 then
+		return b.data and b.data.id
+	end
+	for _, next in ipairs(list) do
+		if next:IsShown() then
+			local info = next.data and next.data.id and ns.MapInfo(next.data.id)
+			return info and info.parentMapID
+		end
+	end
+end
+
 -- One of its buttons as step n, starting at `left`; returns where the next one starts. A step's menu hangs from its
 -- arrow; the button that lists the hidden steps is its own.
-local function button(n, b, first, here, text, left)
+-- mine: the map it goes to, for a button of our own (false: to none; nil: the bar's own are there).
+local function button(n, b, first, here, text, left, mine)
 	local path, m = F.mmPath, b.MenuArrowButton
 	local width = b:GetWidth()
 	local right = left + (width + (b.xoffset or 0)) * path.s
-	local menu = m ~= nil and m:IsShown()
+	local menu = mine == nil and m ~= nil and m:IsShown()
 	if menu and held then
 		fitMenu(m, here, width)
 	end
 	local over = menu and pointed(m) or false
 	local open = menu and menuOpen(m) or menuOpen(b)
 	path.live = path.live or open
-	local hot = over and here or b:IsEnabled() and pointed(b) -- the place shown: its name is its menu's too
+	local by = b
+	if mine ~= nil then
+		by = mine and steps[n] and steps[n].click
+	end
+	local hot = over and here or by and b:IsEnabled() and pointed(by) or false -- the place shown: its name is its menu's too
 	draw(n, first, here, text, left, right, menu, hot, over, open)
+	clicker(n, left, right, mine)
 	return right
 end
 
@@ -224,14 +274,20 @@ function ns.SyncPath(nav, map)
 	end
 	path.live, path.due = over, now + EVERY
 	local x, n = path.x, 0
+	local gone = map and not nav:IsVisible()
+	local function mine(b, i, here)
+		if gone then
+			return not here and goes(b, i, list, map) or false
+		end
+	end
 	local more = nav.overflowButton
 	if more and more:IsShown() then
-		n, x = 1, button(1, more, true, false, "...", x)
+		n, x = 1, button(1, more, true, false, "...", x, mine(more, 0))
 	end
 	for i, b in ipairs(list) do
 		if b:IsShown() then
 			n = n + 1
-			x = button(n, b, i == 1, i == #list, b:GetText(), x)
+			x = button(n, b, i == 1, i == #list, b:GetText(), x, mine(b, i, i == #list))
 		end
 	end
 	finish(n, map)
@@ -284,9 +340,11 @@ function ns.RenderPath(names)
 	local s = path.s
 	local x = path.x + math.min(B.homeMax * s, width(HOME) + B.home * s) + B.homeX * s
 	draw(1, true, #names == 0, WORLD, path.x, x, false, false, false, false)
+	clicker(1)
 	for i, name in ipairs(names) do
 		local right = x + width(name) + B.step * s
 		draw(i + 1, false, i == #names, name, x, right, false, false, false, false)
+		clicker(i + 1)
 		x = right
 	end
 	finish(#names + 1)

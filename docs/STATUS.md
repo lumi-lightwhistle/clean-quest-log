@@ -1,6 +1,6 @@
 # Status
 
-3 KB, 160 wide.
+3 KB.
 
 ## CurseForge project 1903041, MIT; 1.0.0 out 25 Dec (`RELEASING.md`)
 
@@ -21,16 +21,18 @@
   `69-chain-colours`,`70-zone-lines`
 
 ## 83, the log by controller (`gamepad.md`): in 1.1.0, closed
-- Never tried with a real one (the user has none), nor in a fight.
+- Not: a real one, a fight.
 
-## 21 Dec: in game, committed
+## 21 Dec: in game
 - a27ba60 (`map-view.md`): not in game: Blizzard's pins. Hide the list (40, `frame.md`): not:
   the list on the left.
 - Search clears (`header.md`): not: combat, a map icon, row menu.
 
 ## 87, our own list of quests' choices (`quest-rewards.md`, `feat/reward-backup`): merged 28 Dec; all 800 in it
 - In game 28 Dec: 800 of 800 right; a chain, a page. Next: once the game was shut, `quest_choices.py` again (late answers).
-- `dispatch.trace` renewed: accepting reads the page again.
+
+## 89, other add-ons on the map (`map.md`, `fix/window-over-map`): in game, its pull request open
+- Not: a fight, OpenMap.
 
 ## Next
 - No XP bar at 60 (`xp-bar.md`): in game. Not: a real level-up.
@@ -43,7 +45,7 @@
   +8, flush, glide (56); 4 fixes of 74.
 - 64: the map card (`map-light.md`), the fold button (`header.md`), a bar for each zone (`chain-panel.md`): copied, unseen, committed.
 - 67 (`panel-texture.md`): nine list backgrounds: in game.
-  Next: title pieces T1, T4, the quieter faction frame (BRIEF).
+  Next: title pieces T1, T4, a quieter frame.
 - 69 (`colours.md`): finished steps green: in game. No toast (`app.md`): 9d1dea0.
 - 70 (`carved-lines.md`): 1f in game. C1a: unseen.
 - 75 (`settings-feel.md`): in game; example chain (`settings.md`) too. Not: fight, ChainBlend.

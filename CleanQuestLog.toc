@@ -107,8 +107,11 @@ UI\Map\MapDockWant.lua
 UI\Map\MapDockOnce.lua
 UI\Map\MapDockSolid.lua
 UI\Map\MapHold.lua
+UI\Map\MapDockPut.lua
 UI\Map\MapDockParts.lua
 UI\Map\MapDockPanel.lua
+UI\Map\MapGuests.lua
+UI\Map\MapTray.lua
 UI\Map\MapDockWatch.lua
 UI\Map\MapMarks.lua
 UI\Map\MapDim.lua

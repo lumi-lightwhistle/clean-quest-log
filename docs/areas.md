@@ -11,7 +11,7 @@ files (`docs/decisions/`). It changes only when one of these does: files and fun
 Decisions: `frame.md`, `swap-motion.md`.
 
 **Map** (`UI/Map/`): Blizzard's map, docked (`MapDock*`); its band, highlight (`MapLight*`), marks, dimming, a place clicked
-(`MapPick`), breadcrumbs (`MapPath`), the map-icons question; Questie's places (`MapPlace`, `*Rules`,
+(`MapPick`), breadcrumbs (`MapPath`), other add-ons' frames and buttons on it (`MapGuests`, `MapTray`), the map-icons question; Questie's places (`MapPlace`, `*Rules`,
 `Data/QuestiePlaces.lua`). Suites combatclose, redirect, path, marks, light, rings, maprules, places. In game: the map.
 Decisions: `map.md`, `map-view.md`, `map-light.md`, `map-dim.md`, `path.md`.
 

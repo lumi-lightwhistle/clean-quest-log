@@ -148,7 +148,7 @@ T.test("saved keys nothing reads are cleared, the ideas with them (round 66)", f
 	end
 	-- what is no setting and kept beside them
 	local index = { made = "1", text = "a" }
-	local kept = { schema = 4, point = { "CENTER", "CENTER", 1, 2 }, tipRightBack = true, mapChoice = "both", mapChoiceN = 2, mapAsked = true,
+	local kept = { schema = 4, point = { "CENTER", "CENTER", 1, 2 }, tipRightBack = true, tipMapTray = true, mapChoice = "both", mapChoiceN = 2, mapAsked = true,
 		listHidden = true, look = "slate", lookTweaks = { slate = { btn = "forest" } }, questNames = "soft", questOwn = { hardNo = "6aa9ee" }, checks = { {} },
 		questItems = index, questLinks = index }
 	local want = {}

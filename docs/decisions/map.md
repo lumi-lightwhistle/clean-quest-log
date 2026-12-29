@@ -126,3 +126,24 @@ built as a second mode with the shortlisted options in the cog to try in game. T
   (db.mapShows, mapHoverGlow, mapGlowSkip cleared at load). Never doubling is automatic: no glow of ours where
   Questie glows its focused quest, no area of ours for the game's super-tracked quest. Blizzard's area alone was
   not made the default: most classic quests have none, while Questie knows nearly every quest's spawns.
+
+## Other add-ons' frames and buttons on the map (29 Dec 2026)
+- A friend's quest list was black: Leatrix Maps' "Use simple map frame" lays its backdrop over the map and the game's quest panel, so over our list
+  after a tracker's click. The user: "we need this to work regardless of what add-on people have, as much as possible."
+- **Frames** (`UI/Map/MapGuests.lua`): whatever another add-on hung on the map that covers our window beside the map is out of the way while our log has the
+  map, whoever made it, and back as it was after. No message: "I don't think we need to have those informational messages". Icons, buttons and layers on the
+  map stay. The game's coordinates, which Leatrix has in its footer, stay at the map's foot. Settings > Map: "Hide other add-ons' map frames", on.
+- **Buttons** on our title bar (`UI/Map/MapTray.lua`), the user's pick "D" of four pictures: one red button before the cog, there only when there are any, and a
+  small tray with the add-ons' own buttons in it. Not Questie's, nor any on the map itself. Once, a tip under it: "Leatrix Maps' buttons are in here" ("Your map
+  add-ons' buttons" for more than one, or one the game can't name).
+  Same day, with MapUtils too: a press in a menu one of them had opened shut the tray and the menu. The user: "Should we just leave it open until they
+  actually manually close that button ... I don't want something complicated." So only our button, or the window, shuts it.
+  Same day, the pick "A" of three: a row for each add-on, its name before its buttons and a thin line between two; "Other" last, for one the game can't name.
+  Mapster's (a long one with a word on it, on the title of the map's border) too, the same evening: its row is as wide as it needs, the others' stay narrow.
+- Not ours: Mapster (1.14.0) neither moves nor sizes the maximised map; the same with our log off (seen in game, 29 Dec).
+- **The map's own size** (`UI/Map/MapDockPut.lua`): maximised, then L: "the map seems to break". MapUtils has a size and place of its own for the large map and
+  set them over ours at every change, so the large map lay over our log. Ours are now set last, in the same frame, whoever answers; the add-on's come back with
+  its map. Shut, the map no longer keeps our slot's corner for its own place.
+- **The path**: Leatrix hides the game's bar, whose buttons take our path's clicks; then our own do (`MapPath.lua`). No list of neighbours then: it is the game's.
+- Turned down: our list in a layer over the map (hiding is enough), a map of our own (loses every add-on's icons), a part for Leatrix alone.
+- Can't be helped: a window of another add-on's that isn't hung on the map, only laid over it.

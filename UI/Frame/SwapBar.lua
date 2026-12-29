@@ -97,8 +97,8 @@ local function turnArrow(arrow)
 	end
 end
 
-local function buildClose(tip)
-	local T = L.mm.swap.tip
+-- T: `close`, `closeIn`: the x's size and how far in it is.
+local function buildClose(tip, T, shut)
 	local x = CreateFrame("Button", nil, tip)
 	x:SetSize(U(T.close), U(T.close))
 	x:SetPoint("TOPRIGHT", tip, "TOPRIGHT", -U(T.closeIn), -U(T.closeIn))
@@ -111,16 +111,14 @@ local function buildClose(tip)
 	x:SetPushedTexture(down)
 	x:SetScript("OnClick", function()
 		ns.TickSound(true)
-		ns.LearnRightBack()
+		shut()
 	end)
 	tip.close = x
 end
 
-local function buildTip(b)
-	if ns.TipRightBackSeen() or not F.swapMouse then
-		return
-	end
-	local ok, tip = pcall(CreateFrame, "Frame", nil, b, "GlowBoxTemplate")
+-- A help tip on `on`: its .arrow, `drop` under the middle of `target`, its .text and its .close (shut()). nil: a client without the template.
+function ns.HelpTip(on, target, T, shut)
+	local ok, tip = pcall(CreateFrame, "Frame", nil, on, "GlowBoxTemplate")
 	local ok2, arrow = false, nil
 	if ok and tip then
 		ok2, arrow = pcall(CreateFrame, "Frame", nil, tip, "GlowBoxArrowTemplate")
@@ -129,24 +127,35 @@ local function buildTip(b)
 		if ok and tip then
 			tip:Hide()
 		end
-		return
+		return nil
 	end
-	local T = L.mm.swap.tip
-	F.swapTip = tip
-	tip.raise = 30 -- over the page below the header (its scroll and blocks sit a few levels deep)
 	tip:EnableMouse(true)
 	tip.text = tip:CreateFontString(nil, "OVERLAY", "GameFontHighlightLeft")
 	tip.text:SetJustifyH("LEFT")
+	arrow:SetSize(U(T.arrowW), U(T.arrowH))
+	arrow:SetPoint("TOP", target, "BOTTOM", 0, -U(T.drop))
+	turnArrow(arrow)
+	tip.arrow = arrow
+	buildClose(tip, T, shut)
+	return tip
+end
+
+local function buildTip(b)
+	if ns.TipRightBackSeen() or not F.swapMouse then
+		return
+	end
+	local T = L.mm.swap.tip
+	local tip = ns.HelpTip(b, F.swapMouse, T, ns.LearnRightBack)
+	if not tip then
+		return
+	end
+	F.swapTip = tip
+	tip.raise = 30 -- over the page below the header (its scroll and blocks sit a few levels deep)
 	tip.text:SetWordWrap(true)
 	tip.text:SetWidth(U(T.text))
 	tip.text:SetText(TIP)
 	tip.text:SetPoint("LEFT", tip, "LEFT", U(T.textX), U(1))
 	tip:SetSize(U(T.w), U(T.pad) + tip.text:GetStringHeight())
-	arrow:SetSize(U(T.arrowW), U(T.arrowH))
-	arrow:SetPoint("TOP", F.swapMouse, "BOTTOM", 0, -U(T.drop))
-	turnArrow(arrow)
-	tip.arrow = arrow
-	buildClose(tip)
 	ns.ArmRightBack(tip) -- a right-click on it goes Back (and puts it away), as anywhere on the quest's side
 end
 

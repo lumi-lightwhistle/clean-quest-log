@@ -18,6 +18,7 @@ local OVER = {
 	{ "popup", function() return F.popup end },
 	{ "ask", function() return F.mapAsk end },
 	{ "sort", function() return F.sortPanel end },
+	{ "tray", function() return F.guestTray end },
 	{ "options", function() return F.options end },
 }
 

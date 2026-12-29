@@ -54,10 +54,25 @@ function D.PutAway(w)
 	end
 end
 
+-- What an add-on has taken from the parked panel to the map (Leatrix Maps' simple map frame: the search box and the settings button, on its
+-- title bar): off the screen as the rest of it.
+local function parkStrays(p)
+	for _, holder in ipairs({ p, QuestScrollFrame }) do
+		for _, f in ipairs({ holder:GetChildren() }) do
+			if f:IsVisible() and D.Covers(f) then
+				park(f)
+			end
+		end
+	end
+end
+
 function D.Park()
 	local p, portrait = parkable()
 	park(p)
 	park(portrait)
+	if p and D.IsOff(p) and p:IsShown() then
+		parkStrays(p)
+	end
 end
 
 -- Back where the game had them: those it has shut itself (while docked), or, whole, all of them (the map put back).
@@ -139,6 +154,17 @@ function D.LendArrow(w)
 	ns.SetTreeLevel(mm, F.maxBtn:GetFrameLevel())
 	F.maxBtn:Hide()
 	ns.CoverArrow() -- drawn as ours (UI/Frame/Mode.lua)
+end
+
+-- In our title bar still: an add-on that lays out the game's own title bar (Leatrix Maps) takes it along, each time the map changes size.
+function D.KeepArrow()
+	local a = D.at.had.arrow
+	if a and select(2, a.frame:GetPoint(1)) ~= F.maxBtn then
+		a.points = D.Points(a.frame)
+		a.frame:ClearAllPoints()
+		a.frame:SetPoint("CENTER", F.maxBtn, "CENTER")
+		ns.SetTreeLevel(a.frame, F.maxBtn:GetFrameLevel())
+	end
 end
 
 -- a: what it had as it was lent (nil: it never was).

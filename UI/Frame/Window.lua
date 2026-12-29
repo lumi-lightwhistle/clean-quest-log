@@ -14,7 +14,7 @@ local U = ns.U
 ----------------------------------------
 -- On the border, over the NineSlice: the template's frames and ours (F keys), those that exist.
 local OVER_TEMPLATE = { "TitleContainer", "PortraitContainer", "CloseButton" }
-local OVER_F = { "ring", "chrome", "cog", "lock", "maxBtn", "arrow", "maxCover", "shutCover" }
+local OVER_F = { "ring", "chrome", "cog", "lock", "guestBtn", "maxBtn", "arrow", "maxCover", "shutCover" }
 
 local function overBorder(f)
 	local out = {}
@@ -136,6 +136,7 @@ function ns.LevelMapOver()
 	if F.mapSmall then
 		ns.SetTreeLevel(F.mapSmall, F.mmEdge:GetFrameLevel() + 1)
 	end
+	ns.LevelMapTray(F.mmEdge:GetFrameLevel()) -- MapTray.lua
 end
 
 -- Where a frame stands among those raised.
@@ -368,6 +369,7 @@ function ns.PlaceTitleRow()
 	ns.Place(F.maxBtn, f, L.mm.max.x, L.close.y, L.mm.max.w, L.mm.max.h)
 	ns.PlaceBox(F.lock, f, L.lock)
 	ns.PlaceBox(F.cog, f, L.cog)
+	ns.PlaceMapTray()
 	ns.PlaceSeams()
 	local S = L.sec
 	ns.Place(F.headTopLine, f, S.xl, L.head.topLine, S.xr - S.xl, L.head.line)
