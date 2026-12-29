@@ -147,6 +147,8 @@ function SAYS.menu()
 	return { SELECT, BACK }
 end
 
+SAYS.tray = SAYS.menu
+
 function SAYS.sort(stop)
 	if ns.SortCarried() then
 		return { { "PAD1", "Drop" }, { "DIRPADVERTICAL", "Up or down" }, { "PAD2", "Cancel" } }

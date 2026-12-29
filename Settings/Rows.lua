@@ -104,6 +104,10 @@ ns.SETTINGS = {
 	end, needs = "This needs a newer Questie", label = "Fade other quests",
 		note = "When you open one quest, all other quest icons on the map go faint" },
 
+	-- Those that would cover this window (UI/Map/MapGuests.lua; the user, 29 Dec 2026).
+	hideFrames = { bool = true, redraw = "MapFramesChanged", label = "Hide other add-ons\226\128\153 map frames",
+		note = "Some map add-ons draw their own frame round the map, and it can cover your quests" },
+
 	----------------------------------------
 	-- What the quest list wears (docs/decisions/panel-texture.md): the defaults are the user's own (24 Dec 2026)
 	----------------------------------------

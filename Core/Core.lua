@@ -209,7 +209,12 @@ end
 
 -- Whether the game refuses us frame f now: a protected one of its own (or one a secure frame hangs on), till the fight ends.
 function ns.Locked(f)
-	return f and ns.InCombat() and f.IsProtected and f:IsProtected() and true or false
+	return f and ns.InCombat() and ns.Protected(f) or false
+end
+
+-- True when a fight would lock it: taken into a frame of ours it would lock that too.
+function ns.Protected(f)
+	return f.IsProtected and f:IsProtected() and true or false
 end
 
 function ns.Print(msg)

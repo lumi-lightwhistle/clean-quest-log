@@ -12,7 +12,8 @@ local BIG = PROF_BIG or 0 -- extra synthetic quests on top of the mock's log
 -- Widget method counting: every method looked up through the stub's frame metatable is wrapped once
 ----------------------------------------
 local mt = getmetatable(UIParent)
-local origIndex = mt.__index
+local LOOKUP = getmetatable(mt.__index) -- (a table as the game's, its look-up in its own: tests/wow.lua)
+local origIndex = LOOKUP.__index
 local INSTALL = MODE == "count"
 local gi = debug.getinfo
 local SITES = PROF_SITES -- set: each call is also counted under the add-on function that made it (P.sites)
@@ -32,7 +33,7 @@ local function fromAddOn(widget)
 end
 local isVisible = origIndex(UIParent, "IsVisible")
 local wrapped = {}
-if INSTALL then mt.__index = function(self, key)
+if INSTALL then LOOKUP.__index = function(self, key)
 	local v = origIndex(self, key)
 	if type(v) == "function" then
 		local w = wrapped[key]

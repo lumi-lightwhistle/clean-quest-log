@@ -20,6 +20,7 @@ local function map(p)
 	end
 	K.Block(p, icons, "map")
 	K.Setting(p, fade, "map", { note = 440 })
+	K.Setting(p, "hideFrames", nil, { note = 440 })
 end
 
 local windows = { "mapSide", "scale", "xpShow" } -- what is on the page
@@ -57,7 +58,7 @@ ns.OPTION_PAGES = {
 		fields = { "headText", "headHeight", "zoneGap", "questText", "listGap", "questPad", "questIndent" } },
 	{ group = "Quests", name = "Quest page", build = K.QuestPage, shows = "page", fields = { "swapMotion", "repMedal", "chooseStrong" } },
 	{ name = "Quest chain", build = K.ChainPage, shows = "chain", fields = { "mapChain", "chainRows" } },
-	{ group = "General", name = "Map", build = map, shows = "page", fields = { "dimOthers" } },
+	{ group = "General", name = "Map", build = map, shows = "page", fields = { "dimOthers", "hideFrames" } },
 	{ name = "Window", build = window, shows = "list", fields = windows },
 	{ name = "Sound", build = sound, shows = "list", fields = { "soundWindow", "soundFocus" } },
 }

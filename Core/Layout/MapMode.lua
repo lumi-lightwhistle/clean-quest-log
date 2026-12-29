@@ -25,6 +25,16 @@ L.mm = {
 	crumb = { ring = 56, pad = 6.67, bar = 30, scale = TY.small / TY.body, filter = { size = 32, gap = 10, r = 5.5 } },
 	-- The maximise button, beside the close box and as big; the title bar's buttons stand `gap` apart (14 Dec 2026).
 	max = { w = px(30), h = px(30), glyph = px(18), gap = px(6) },
+	-- Before the cog, past a thin `line`: the red button for the map buttons of other add-ons, and the tray under it that holds them (UI/Map/
+	-- MapTray.lua; the user's picks "D", then "A", 29 Dec 2026): each in a `slot` (a bigger
+	-- one: `gap` more than it), at most `row` in a row, `pad` round them all, `down` from the button, its shade `shade` out; before an add-on's own
+	-- its name (`text`, `side` clear on both sides, at most `name` wide), a `line` between two add-ons (`lineA`). tip: Blizzard's help tip
+	-- under the button, once: its text `x` in and `y` from top and foot, `room` after it for the x, its side `right` of the button's middle.
+	guests = { w = px(30), h = px(30), glyph = px(20), line = { w = px(1), h = px(18), gap = px(10) },
+		tray = { slot = px(44), gap = px(6), row = 5, pad = px(6), down = px(8), over = 10, shade = px(8), shadeA = 0.6,
+			text = 9.5, side = px(10), name = px(220), line = px(1), lineA = 0.5 },
+		tip = { x = px(20), y = px(18), room = px(56), right = px(61), close = 18, closeIn = px(10), arrowW = 53, arrowH = 21, overlap = 3,
+			drop = 1 } },
 	-- The quest chain's panel over the map (UI/Drawer/Pane/MapChain.lua): `edge` a bronze line on the map side and, short of the map's
 	-- foot, below; `shadow` (SoftShadow) on the map side and below; flush under the header and on the footer, a `tuck` shade `h` high
 	-- fading from `a` (round 2) (the chain panel round, 14 Dec 2026).

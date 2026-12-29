@@ -327,7 +327,7 @@ end
 -- the hidden map not kept out of sight when the game moves its panels
 T.catches("\t\tD.PutAway(w)\n\t\treturn\n", "\t\treturn\n", "/cql: the map out of sight at once")
 -- the log opened again in the fight: the hidden map not back in its slot
-T.catches("stale or rel ~= F.mmMap or", "stale or")
+T.catches("stale or rel ~= F.mmMap or D.FilterGone(w) or", "stale or")
 
 T.test("the map out of sight, then the game shuts it (Esc): put back at once; the game's next show is its own", function()
 	local ns, w = open()

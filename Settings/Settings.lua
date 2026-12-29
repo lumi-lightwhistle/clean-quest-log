@@ -12,7 +12,7 @@ ns.SCHEMA = 4
 ----------------------------------------
 -- What is saved beside the settings (Rows.lua).
 local KEPT = {}
-for _, key in ipairs({ "schema", "point", "tipRightBack", "mapChoice", "mapChoiceN", "mapAsked", "listHidden", "look", "lookTweaks", "questNames",
+for _, key in ipairs({ "schema", "point", "tipRightBack", "tipMapTray", "mapChoice", "mapChoiceN", "mapAsked", "listHidden", "look", "lookTweaks", "questNames",
 	"questOwn",
 	"checks", "questItems", "questLinks", "questGives" }) do
 	KEPT[key] = true
@@ -65,6 +65,7 @@ local function validate(db)
 	ns.ValidSettings(db) -- Picks.lua
 	-- The first-time help tip seen (account-wide; the user, 17 Dec 2026)
 	db.tipRightBack = db.tipRightBack == true or nil
+	db.tipMapTray = db.tipMapTray == true or nil -- (29 Dec 2026)
 	for _, key in ipairs({ "questItems", "questLinks" }) do
 		local kept = db[key]
 		if type(kept) ~= "table" or type(kept.made) ~= "string" or type(kept.text) ~= "string" then
@@ -195,4 +196,13 @@ end
 
 function ns.SaveTipRightBack()
 	ns.db.tipRightBack = true
+end
+
+-- The one at the button that holds other add-ons' map buttons (UI/Map/MapTray.lua), the same.
+function ns.TipMapTraySeen()
+	return ns.db ~= nil and ns.db.tipMapTray == true
+end
+
+function ns.SaveTipMapTray()
+	ns.db.tipMapTray = true
 end

@@ -84,7 +84,7 @@ local function follow(w, had)
 	local _, rel = w:GetPoint(1)
 	local width, height = w:GetSize()
 	local s, c, stale = had.size, had.canvas, had.stale
-	if stale or rel ~= F.mmMap or w:GetNumPoints() ~= 1 or not s or math.abs(width - s[1]) > 0.5
+	if stale or rel ~= F.mmMap or D.FilterGone(w) or w:GetNumPoints() ~= 1 or not s or math.abs(width - s[1]) > 0.5
 		or math.abs(height - s[2]) > 0.5 then
 		D.Place(w) -- the game's panel layout moved or resized it, or the window's size or scale changed
 		if stale or not c or math.abs(had.canvas[1] - c[1]) > 0.5 or math.abs(had.canvas[2] - c[2]) > 0.5 then
@@ -123,6 +123,7 @@ local function moved(w)
 	put("fight", ns.InCombat())
 	put("panel", p and p:IsShown() and (D.IsOff(p) and "off" or "on"))
 	put("portrait", m and m:IsShown() and (D.IsOff(m) and "off" or "on"))
+	put("filter", D.FilterGone(w))
 	put("chrome", toggle and toggle:IsShown() or black and black:IsShown())
 	return seen.new or ns.MapHold.Reading()
 end
@@ -187,9 +188,11 @@ function EACH.docked(w, at)
 	if not locked then
 		ns.Try("map place", follow, w, had) -- an error there still raises the stack and syncs the marks (ST1)
 		D.PayOwed() -- a map asked for in combat: set once it ends (MapDockWant.lua)
+		D.KeepArrow()
 		D.SizeArrow() -- once the game has laid out its arrow (MapDockPanel.lua)
 		ns.Stack() -- the game raises its map when it sets it: the window's one stack again (UI/Frame/Window.lua)
 	end
+	ns.Try("map guests", D.PutGuests, w, had.guests, now) -- what other add-ons have hung on it since (MapGuests.lua)
 	ns.Try("map hold", ns.MapHold.Look, w) -- the last zone's art in view till a new one's is read (MapHold.lua)
 	ns.MapMarks.Sync(F.mapCtx) -- our marks: hidden while the user browses another map, back with the quest's
 end

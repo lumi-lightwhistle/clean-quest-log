@@ -43,3 +43,13 @@ topics are beside this file.
   `newplayertutorial-icon-mouse-rightbutton` exists (14 Dec; `Swap.lua`).
 - No instance maps: `C_Map.GetMapInfo` is nil for each; raw tiles load from
   `Interface\WorldMap\<Name>\<Name><floor>_<1..12>`; `ns.MapContext` shows the entrance zone's (12 Dec probes).
+- Who made a frame: `issecurevariable(frame, key)` gives false and the add-on's folder name for a field an add-on set; a frame with no fields can't be
+  told (in game, 29 Dec 2026: Leatrix_Maps, Questie, NeedRoll; `MapGuests.lua`).
+- A frame given another parent and then its own back is drawn over its neighbours from then on: `GetRaisedFrameLevel` is the map's (32), theirs 0
+  (29 Dec: Leatrix Maps' title bar over its own close button). To hide another's frame, move and clear it, never take it from its parent.
+- `OnSizeChanged` isn't run within `SetSize`: later in the same frame, or as soon as anyone asks for the place (`GetLeft`). An add-on that sizes the map in
+  there wins over ours, each frame anew (MapUtils, 29 Dec: 800 changes in a few seconds): set it again in there, then ask `GetLeft` (`MapDockPut.lua`).
+- `hooksecurefunc(frame, "SetPoint", ...)` hangs on that one frame: `getmetatable(frame).__index.SetPoint(frame, ...)` moves it with no hook run.
+- A frame's `GetSourceLocation()` names the file it was made in, so its add-on, where no field does.
+- With Leatrix Maps' "Unlock map frame", the large map may open at the game's place (TOPLEFT 16, 0), not where the player put it, after our maximise
+  button: the game places its docked map meanwhile and `D.NotePlace` keeps that one (29 Dec, seen; not looked into, nor whether 1.5.0 does it).

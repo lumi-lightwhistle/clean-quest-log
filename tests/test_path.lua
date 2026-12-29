@@ -177,7 +177,7 @@ T.catches("not (over or path.live)", "not path.live")
 -- a step's name dark while its list is open
 T.catches("(s.hot or s.open) and", "s.hot and")
 -- the place shown's name dark while it opens the list
-T.catches("over and here or b:IsEnabled", "b:IsEnabled")
+T.catches("over and here or by and b:IsEnabled", "b:IsEnabled")
 
 T.test("docked: another map's path at once; one too long for the bar starts with the button that lists the rest", function()
 	local ns, nav, w = docked()
@@ -448,3 +448,56 @@ T.test("a look's colours on the path at once", function()
 	T.ok(rgb(unpack(ns.C.pathHere)) ~= "0.894,0.722,0.408", "fixture: Slate's own")
 	T.eq(rgb(unpack(ns.C.pathHere)), rgb(unpack(ns.C.hereEdge)), "the same light as the list header's lit boxes")
 end)
+
+-- Leatrix Maps' simple map frame hides the game's bar (29 Dec 2026).
+T.test("docked, the game's bar hidden by another add-on: each step before the place shown takes our click to its map; no list, no arrow", function()
+	WOW.mapInfo = { [947] = { name = "Azeroth", parentMapID = 946 }, [1414] = { name = "Kalimdor", parentMapID = 947 },
+		[1447] = { name = "Azshara", parentMapID = 1414 } }
+	local ns, nav, w = docked()
+	w.mapID = 1447
+	nav.navList[2].data = { id = 1414 }
+	nav.navList[3].data = { id = 1447 }
+	local function ours()
+		local out = {}
+		for _, b in ipairs({ ns.F.mmOver:GetChildren() }) do
+			if b.ui and b:IsVisible() then
+				out[#out + 1] = b
+			end
+		end
+		table.sort(out, function(a, b)
+			return a:GetLeft() < b:GetLeft()
+		end)
+		return out
+	end
+	WOW.now = WOW.now + 1
+	WOW.NextFrame()
+	T.eq(#ours(), 0, "the game's bar there: its own clicks")
+	nav:Hide()
+	WOW.now = WOW.now + 1
+	WOW.NextFrame()
+	local got, b = steps(ns), ours()
+	T.eq(#got, 3, "still drawn")
+	T.eq(#got[3].arrows, 0, "no list to open")
+	T.eq(#b, 2, "World and Kalimdor, not the place shown")
+	T.eq(b[1].ui .. "/" .. b[2].ui, "947/1414", "World: Azeroth, never its parent, a map the game hasn't")
+	WOW.mapInfo[946], WOW.mapInfo[947].mapType = { name = "Cosmic", parentMapID = 0 }, 1
+	b[2].ui = nil
+	WOW.now = WOW.now + 1
+	WOW.NextFrame()
+	T.eq(ours()[1].ui, 947, "nor where it says something of it")
+	WOW.mouseOver[b[2]], WOW.mouseOver[ns.F.mmPath] = true, true
+	WOW.NextFrame()
+	T.eq(light(steps(ns)[2]), glow(ns, false, true), "lit under the pointer")
+	b[2]:Click()
+	T.eq(w.mapID, 1414, "there")
+	nav:Show()
+	WOW.now = WOW.now + 1
+	WOW.NextFrame()
+	T.eq(#ours(), 0, "the bar back: its own again")
+end)
+T.catches("return not here and goes(b, i, list, map) or false", "return false")
+T.catches("return not here and goes(b, i, list, map) or false", "return goes(b, i, list, map) or false")
+T.catches("or not ns.MapInfo(info.parentMapID))", "or (info.parentMapID or 0) == 0)")
+T.catches("info.mapType == WORLD_MAP or not", "not")
+T.catches("by = mine and steps[n] and steps[n].click", "by = b")
+T.catches("local menu = mine == nil and m ~= nil", "local menu = m ~= nil")

@@ -133,7 +133,8 @@ local function new(kind, parent, name)
 	return f
 end
 
-Frame.__index = function(self, key)
+-- (a table, as the game's: its own function is there whatever has been hooked on one frame)
+Frame.__index = setmetatable({}, { __index = function(_, key)
 	local m = methods[key]
 	if m then
 		return m
@@ -147,7 +148,7 @@ Frame.__index = function(self, key)
 		end
 	end
 	return nil
-end
+end })
 
 local REGION_KINDS = { Texture = true, FontString = true, MaskTexture = true, Line = true }
 
@@ -178,6 +179,9 @@ function methods:SetParent(parent)
 		local list = REGION_KINDS[self._kind] and parent._regions or parent._children
 		list[#list + 1] = self
 	end
+end
+function methods:GetNumChildren()
+	return #self._children
 end
 function methods:GetChildren()
 	return unpack(self._children)
@@ -1834,6 +1838,22 @@ function HideUIPanel(frame)
 	frame:Hide()
 end
 function GetUIPanel() end
+-- The list in the game's quest panel, with nothing in it.
+QuestScrollFrame = { GetChildren = function() end }
+-- Who set a field: the game, or the add-on WOW.madeBy names for its table (WOW.madeBy[frame] = "Leatrix_Maps"; "": the game can't say which).
+WOW.madeBy = {}
+WOW.madeIn = {} -- where a frame was made: WOW.madeIn[frame] = "Interface/AddOns/MapUtils/mapmenu.lua:479"
+function methods:GetSourceLocation()
+	return WOW.madeIn[self]
+end
+function issecurevariable(t, k)
+	local by = WOW.madeBy[t]
+	if type(t) == "string" or by == nil or k == nil then
+		return true, nil
+	end
+	return false, by
+end
+
 function issecretvalue()
 	return false
 end

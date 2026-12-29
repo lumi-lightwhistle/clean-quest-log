@@ -698,6 +698,120 @@ end)
 -- our own set of the map taken for a tracker's request
 T.catches("\tns.Redirect.MapReleased() -- (a quest", "\t-- (a quest")
 
+-- As MapUtils does (1.10.100): each point the map is given and each change of its size is answered with a size of its own, the map hung on the
+-- screen where it lies. As in the game, a change of size is told of at the frame's end, or once someone asks where the map is. answer: another's.
+local function resizer(w, answer)
+	local busy, told = false, w:GetWidth()
+	local function tell()
+		local width, height = w:GetSize()
+		if width ~= told then
+			told = width
+			WOW.RunScript(w, "OnSizeChanged", width, height)
+		end
+	end
+	local function own()
+		if busy or not w:IsShown() then
+			return
+		end
+		busy = true
+		w:SetSize(1480, 1028)
+		local x, y = w:GetLeft(), w:GetTop()
+		w:ClearAllPoints()
+		w:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
+		busy = false
+	end
+	hooksecurefunc(w, "SetPoint", answer or own)
+	w:HookScript("OnSizeChanged", answer or own)
+	CreateFrame("Frame"):SetScript("OnUpdate", tell)
+	local left = w.GetLeft
+	w.GetLeft = function(...)
+		tell()
+		return left(...)
+	end
+end
+
+for _, size in ipairs({ "large", "small" }) do
+	T.test(("another add-on with a size of its own for the map, L over the game's %s one: in our slot all the same, and at rest"):format(size), function()
+		local ns, w = load()
+		resizer(w)
+		WOW.cvars.miniWorldMap, WOW.cvars.questLogOpen = size == "large" and "0" or "1", "0"
+		ToggleWorldMap()
+		settle()
+		T.eq(w:GetWidth(), 1480, "fixture: its size")
+		local point, on, to, x, y = w:GetPoint(1)
+		local was = ("%s %s %s %d %d"):format(point, tostring(on), to, x, y)
+		for i = 1, 2 do
+			ns.Show()
+			settle()
+			T.ok(ns.MapDock.Docked(), "docked")
+			T.eq(select(2, w:GetPoint(1)), ns.F.mmMap, "on the slot")
+			T.near(w:GetWidth(), ns.F.mmMap:GetWidth() + 5, 1, "of its width")
+			T.near(w:GetHeight(), ns.F.mmMap:GetHeight() + 69, 1, "and height")
+			local n, set = 0, w.SetSize
+			w.SetSize = function(...)
+				n = n + 1
+				return set(...)
+			end
+			WOW.Advance(1)
+			T.eq(n, 0, "nobody at odds over it")
+			w.SetSize = set
+			local left, top = w:GetLeft(), w:GetTop() -- hung on the screen as it lies: no place of the game's
+			w:ClearAllPoints()
+			w:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+			WOW.Advance(1)
+			T.eq(select(2, w:GetPoint(1)), ns.F.mmMap, "on the slot again")
+			ns.MapDock.Leave(false)
+			point, on, to, x, y = w:GetPoint(1)
+			T.eq(("%s %s %s %d %d"):format(point, tostring(on), to, x, y), was, "back where the game had it, time " .. i)
+			w:GetLeft()
+			T.eq(w:GetWidth(), 1480, "at its size")
+			ns.Hide()
+			settle()
+			if not w:IsShown() then
+				ToggleWorldMap()
+				settle()
+			end
+		end
+	end)
+end
+-- its size left to stand, its place too; its hook set off by our place; the slot's corner kept as the game's place
+T.catches("\t\tw:SetSize(put[1], put[2])\n", "")
+T.catches("\t\tw:GetLeft()\n", "")
+T.catches("\tif not D.OnSlot(w, F.mmMap) then\n\t\tpin(w)", "\tif false then\n\t\tpin(w)")
+T.catches("\town.SetPoint(f, ...)", "\tf:SetPoint(...)")
+T.catches(" or D.IsOff(w) or atSlot(w)", " or D.IsOff(w)")
+
+T.test("an add-on that answers every size of the map's, ours too: no endless round, the window stays", function()
+	local ns, w = load()
+	local n = 0
+	local function answer()
+		n = n + 1
+		if n < 90 and w:GetWidth() ~= 1480 then
+			w:SetSize(1480, 1028)
+			w:GetLeft()
+		end
+	end
+	resizer(w, answer)
+	ns.Show()
+	WOW.NextFrame()
+	T.ok(ns.frame:IsShown() and ns.MapDock.Docked(), "docked")
+	T.ok(n < 30, "asked " .. n .. " times")
+end)
+T.catches("if put[3] > 0 and (", "if (")
+
+T.test("a map whose functions an add-on has wrapped in one of its own: docked all the same", function()
+	local ns, w = load()
+	local game = getmetatable(w).__index
+	setmetatable(w, { __index = function(_, key)
+		return game[key]
+	end })
+	ns.Show()
+	settle()
+	T.ok(ns.MapDock.Docked() and select(2, w:GetPoint(1)) == ns.F.mmMap)
+	T.eq(#ns.errors, 0)
+end)
+T.catches('type(own) == "table" and own or f', "own")
+
 -- The map's own OnShow, in our open's call or once all our window's OnShow does is over (WOW.nested): the player's map and settings put back.
 for _, nested in ipairs({ "after", "at once" }) do
 	T.test(("the map's own OnShow run %s: the quest's map all the same, and its quest list left shut"):format(nested), function()
