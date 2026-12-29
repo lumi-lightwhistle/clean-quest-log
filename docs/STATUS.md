@@ -31,7 +31,7 @@
 ## 87, our own list of quests' choices (`quest-rewards.md`, `feat/reward-backup`): merged 28 Dec; all 800 in it
 - In game 28 Dec: 800 of 800 right; a chain, a page. Next: once the game was shut, `quest_choices.py` again (late answers).
 
-## 89, other add-ons on the map (`map.md`, `fix/window-over-map`): in game, its pull request open
+## 89, other add-ons on the map (`map.md`, `fix/window-over-map`): in game, out in 1.6.0 (29 Dec)
 - Not: a fight, OpenMap.
 
 ## Next
