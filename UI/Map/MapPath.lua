@@ -214,11 +214,13 @@ local function menuOpen(b)
 	return b and b.IsMenuOpen and b:IsMenuOpen() or false
 end
 
--- Where a step goes: its own map; World's to the topmost over the one shown; the one that lists the hidden steps to the one before the next.
+-- Where a step goes: its own map; World's to the topmost the game has over the one shown (Azeroth's parent, 946, isn't in Forever: MapDockWant.lua); the one that lists the hidden steps to the one before the next.
+local WORLD_MAP = 1 -- Enum.UIMapType.World
+
 local function goes(b, i, list, map)
 	if i == 1 then
 		return (ns.MapAbove(map, function(_, info)
-			return not info or (info.parentMapID or 0) == 0
+			return info ~= nil and (info.mapType == WORLD_MAP or not ns.MapInfo(info.parentMapID))
 		end))
 	elseif i > 1 then
 		return b.data and b.data.id

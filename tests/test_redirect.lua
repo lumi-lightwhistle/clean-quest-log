@@ -799,6 +799,19 @@ T.test("an add-on that answers every size of the map's, ours too: no endless rou
 end)
 T.catches("if put[3] > 0 and (", "if (")
 
+T.test("a map whose functions an add-on has wrapped in one of its own: docked all the same", function()
+	local ns, w = load()
+	local game = getmetatable(w).__index
+	setmetatable(w, { __index = function(_, key)
+		return game[key]
+	end })
+	ns.Show()
+	settle()
+	T.ok(ns.MapDock.Docked() and select(2, w:GetPoint(1)) == ns.F.mmMap)
+	T.eq(#ns.errors, 0)
+end)
+T.catches('type(own) == "table" and own or f', "own")
+
 -- The map's own OnShow, in our open's call or once all our window's OnShow does is over (WOW.nested): the player's map and settings put back.
 for _, nested in ipairs({ "after", "at once" }) do
 	T.test(("the map's own OnShow run %s: the quest's map all the same, and its quest list left shut"):format(nested), function()

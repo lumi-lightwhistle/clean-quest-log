@@ -11,6 +11,7 @@ local D = ns.MapDock
 -- place and size the player gave it there, and keeps the point for later (seen in game, 29 Dec 2026).
 function D.PinTo(f, ...)
 	local own = getmetatable(f).__index
+	own = type(own) == "table" and own or f -- (one another add-on has wrapped)
 	own.ClearAllPoints(f)
 	own.SetPoint(f, ...)
 end

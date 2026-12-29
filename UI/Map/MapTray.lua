@@ -19,7 +19,8 @@ local OTHER = "Other" -- those the game can't name
 local function nameOf(by)
 	local title = by and (C_AddOns.GetAddOnMetadata(by, "Title") or by) or OTHER
 	title = title:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "")
-	return (title:gsub("%s+by%s.*$", ""):gsub("^%s+", ""):gsub("%s+$", ""))
+	title = title:gsub("%s+by%s.*$", ""):gsub("^%s+", ""):gsub("%s+$", "")
+	return title ~= "" and title or by -- (one that is all picture)
 end
 
 -- The add-ons' names, each once; and whether one couldn't be told.
@@ -187,6 +188,12 @@ local function sayings(f)
 	return out
 end
 
+local function sayAgain(h)
+	for _, t in ipairs(h.says) do
+		t[1]:SetAlpha(t[2])
+	end
+end
+
 -- The buttons shown round the map that aren't in yet, as they stand from left to right.
 local function newcomers(w, g)
 	local out = {}
@@ -319,7 +326,7 @@ end
 function D.FillTray(w, g)
 	for i = #g.tray, 1, -1 do
 		if g.tray[i].f:GetParent() ~= F.guestTray then
-			table.remove(g.tray, i)
+			sayAgain(table.remove(g.tray, i))
 		end
 	end
 	local come = newcomers(w, g)
@@ -353,15 +360,14 @@ end
 
 -- The map let go: each as its add-on had it.
 function D.EmptyTray(g)
-	for _, h in ipairs(g.tray) do
-		if h.f:GetParent() == F.guestTray then
-			D.BackWhence(h.f, h.was)
-			for _, t in ipairs(h.says) do
-				t[1]:SetAlpha(t[2])
-			end
-		end
-	end
+	local held = g.tray
 	g.tray = {}
+	for _, h in ipairs(held) do
+		if h.f:GetParent() == F.guestTray then
+			ns.Try("map guests", D.BackWhence, h.f, h.was) -- (each by itself)
+		end
+		sayAgain(h)
+	end
 	if F.guestBtn then
 		F.guestBtn:Hide()
 		F.guestTray:Hide()

@@ -451,7 +451,7 @@ end)
 
 -- Leatrix Maps' simple map frame hides the game's bar (29 Dec 2026).
 T.test("docked, the game's bar hidden by another add-on: each step before the place shown takes our click to its map; no list, no arrow", function()
-	WOW.mapInfo = { [947] = { name = "Azeroth", parentMapID = 0 }, [1414] = { name = "Kalimdor", parentMapID = 947 },
+	WOW.mapInfo = { [947] = { name = "Azeroth", parentMapID = 946 }, [1414] = { name = "Kalimdor", parentMapID = 947 },
 		[1447] = { name = "Azshara", parentMapID = 1414 } }
 	local ns, nav, w = docked()
 	w.mapID = 1447
@@ -479,7 +479,12 @@ T.test("docked, the game's bar hidden by another add-on: each step before the pl
 	T.eq(#got, 3, "still drawn")
 	T.eq(#got[3].arrows, 0, "no list to open")
 	T.eq(#b, 2, "World and Kalimdor, not the place shown")
-	T.eq(b[1].ui .. "/" .. b[2].ui, "947/1414")
+	T.eq(b[1].ui .. "/" .. b[2].ui, "947/1414", "World: Azeroth, never its parent, a map the game hasn't")
+	WOW.mapInfo[946], WOW.mapInfo[947].mapType = { name = "Cosmic", parentMapID = 0 }, 1
+	b[2].ui = nil
+	WOW.now = WOW.now + 1
+	WOW.NextFrame()
+	T.eq(ours()[1].ui, 947, "nor where it says something of it")
 	WOW.mouseOver[b[2]], WOW.mouseOver[ns.F.mmPath] = true, true
 	WOW.NextFrame()
 	T.eq(light(steps(ns)[2]), glow(ns, false, true), "lit under the pointer")
@@ -492,6 +497,7 @@ T.test("docked, the game's bar hidden by another add-on: each step before the pl
 end)
 T.catches("return not here and goes(b, i, list, map) or false", "return false")
 T.catches("return not here and goes(b, i, list, map) or false", "return goes(b, i, list, map) or false")
-T.catches("(info.parentMapID or 0) == 0", "true")
+T.catches("or not ns.MapInfo(info.parentMapID))", "or (info.parentMapID or 0) == 0)")
+T.catches("info.mapType == WORLD_MAP or not", "not")
 T.catches("by = mine and steps[n] and steps[n].click", "by = b")
 T.catches("local menu = mine == nil and m ~= nil", "local menu = m ~= nil")

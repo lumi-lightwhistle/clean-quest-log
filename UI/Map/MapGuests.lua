@@ -120,6 +120,9 @@ function D.IsButton(f)
 	return f:IsObjectType("Button") and w ~= nil and h ~= nil and (w <= BIG and h <= BIG or w <= LONG and h <= LOW)
 end
 
+-- A menu, a list or a dialog of theirs, there while the player uses it: these levels are for those, and it may lie over us as the game's own do.
+local POPS = { DIALOG = true, FULLSCREEN_DIALOG = true, TOOLTIP = true }
+
 -- True when f lies over our window beside the map, on any side of it.
 function D.Covers(f)
 	local l, r, b, t = D.Box(f)
@@ -201,22 +204,34 @@ local function bringBack(w, away, lent)
 	end
 end
 
--- Those away that their add-on has touched since: placed anew, off again and back to the new place later; hung elsewhere, let go.
+-- Those away that their add-on has touched since: placed anew or hung elsewhere, let go as they are; looked at afresh then (D.PutGuests), so one
+-- that covers us no more is seen.
 local function follow(away)
 	for f, was in pairs(away) do
-		if f:GetParent() ~= was.parent then
-			away[f] = nil
-			back(f, was)
-		elseif not ns.Locked(f) then
+		if not ns.Locked(f) then
 			local a = f:GetAlpha()
 			was.alpha = a > 0 and a or was.alpha
-			if not D.IsOff(f) then
-				was.points = D.Points(f)
-				off(f)
+			if f:GetParent() ~= was.parent or not D.IsOff(f) then
+				away[f] = nil
+				back(f, was)
 			elseif a > 0 then
 				f:SetAlpha(0)
 			end
 		end
+	end
+end
+
+-- The frames back; each by itself, so one that fails leaves the others to come back.
+local function framesBack(g)
+	local away, lent = g.away, g.lent
+	g.away, g.lent = {}, {}
+	for part, was in pairs(lent) do
+		if part:GetParent() == D.Map().ScrollContainer then
+			ns.Try("map guests", D.BackWhence, part, was)
+		end
+	end
+	for f, was in pairs(away) do
+		ns.Try("map guests", back, f, was)
 	end
 end
 
@@ -230,7 +245,7 @@ function D.PutGuests(w, g, now)
 		local go = {} -- all looked at first: one gone takes along those placed by it
 		for _, s in ipairs(D.Strangers(w, g)) do
 			local f = s.f
-			if not (g.away[f] or s.framed or D.IsButton(f) or ns.Locked(f)) and f:IsVisible() and D.Covers(f) then
+			if not (g.away[f] or s.framed or D.IsButton(f) or POPS[f:GetFrameStrata()] or ns.Locked(f)) and f:IsVisible() and D.Covers(f) then
 				go[#go + 1] = f
 			end
 		end
@@ -239,21 +254,15 @@ function D.PutGuests(w, g, now)
 			off(f)
 		end
 		bringBack(w, g.away, g.lent)
+	elseif (next(g.away) or next(g.lent)) and not ns.Locked(w) then
+		framesBack(g)
 	end
 	D.FillTray(w, g) -- (their buttons: MapTray.lua)
 end
 
 -- All of it back where its add-on had it. What that has taken elsewhere itself since stays there.
 function D.GuestsBack(g)
-	for part, was in pairs(g.lent) do
-		if part:GetParent() == D.Map().ScrollContainer then
-			D.BackWhence(part, was)
-		end
-	end
-	for f, was in pairs(g.away) do
-		back(f, was)
-	end
-	g.away, g.lent = {}, {}
+	framesBack(g)
 	D.EmptyTray(g)
 end
 
@@ -261,7 +270,6 @@ end
 function ns.MapFramesChanged()
 	local g = D.Guests()
 	if g then
-		D.GuestsBack(g)
 		D.PutGuests(D.Map(), g, GetTime())
 	end
 end

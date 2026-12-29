@@ -133,6 +133,7 @@ built as a second mode with the shortlisted options in the cog to try in game. T
 - **Frames** (`UI/Map/MapGuests.lua`): whatever another add-on hung on the map that covers our window beside the map is out of the way while our log has the
   map, whoever made it, and back as it was after. No message: "I don't think we need to have those informational messages". Icons, buttons and layers on the
   map stay. The game's coordinates, which Leatrix has in its footer, stay at the map's foot. Settings > Map: "Hide other add-ons' map frames", on.
+  A menu, list or dialog of theirs (strata DIALOG and up) may lie over us, and one placed anew is looked at afresh (the review of 1.6.0).
 - **Buttons** on our title bar (`UI/Map/MapTray.lua`), the user's pick "D" of four pictures: one red button before the cog, there only when there are any, and a
   small tray with the add-ons' own buttons in it. Not Questie's, nor any on the map itself. Once, a tip under it: "Leatrix Maps' buttons are in here" ("Your map
   add-ons' buttons" for more than one, or one the game can't name).
