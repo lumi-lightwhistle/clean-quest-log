@@ -28,8 +28,11 @@ a high degree of correctness".
    game lists, it is a choice.
 5. **So it is said exactly**: "Choose 1 of 3" where it was "One or more of 3", in Questie's order; "All 2" for two that everyone gets; how many
    of each (200 arrows, not 1).
-6. **Its tooltip** is the quest log's while the item is still at the place in the game's list it was read from, else the item's own: the list grows as
-   you accept a quest, in a fight too, where the page can't be read again.
+6. **Its tooltip** is the item's own, by its ID (30 Dec 2026; the user missed the vendor and auction prices on rewards): on the quest log's,
+   Auctionator prices the reward of the game's selected quest, not this one's (`docs/agents/quirks/quests.md`). Only when the item's own is empty is
+   the quest log's asked for, while the item is still at the place in the game's list it was read from: the list grows as you accept a quest, in a
+   fight too, where the page can't be read again. A stack is priced as one.
+   In game 30 Dec: The Last Barov's trinket shows the game's Sell Price and Auctionator's Vendor. Not seen: a choice, the chain's panel.
 7. **From here on**: with the add-on on, the choices of any quest are kept the first time its data come, whoever asked for them, and those in
    your log each time you accept a quest. So a quest newer than the list is missing only for someone who had it on disk before they installed the
    add-on. The list is brought up to date with a release after a patch with new quests (`docs/RELEASING.md`, "What quests give").

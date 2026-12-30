@@ -66,7 +66,7 @@ function ns.ItemLink(id)
 end
 
 ----------------------------------------
--- The game's tooltip on it: the quest log's, else the item's, else its name
+-- The game's tooltip on it: the item's, else the quest log's, else its name
 ----------------------------------------
 -- True when the tooltip has lines (a call can return without error and fill nothing while the item loads).
 local function filled()
@@ -89,12 +89,13 @@ function ns.ItemTip(self)
 	end
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 	local ok, quest = false, it.questID or ns.S.sel
-	if inPlace(it, quest) then
-		ok = pcall(GameTooltip.SetQuestLogItem, GameTooltip, it.kind, it.index, quest) and filled()
-	end
-	if not ok and it.itemID then
-		GameTooltip:SetOwner(self, "ANCHOR_RIGHT") -- afresh: after an empty fill this client ignores what follows
+	-- By its ID first: on a quest log's tooltip Auctionator prices the reward of the game's selected quest, which is seldom this one.
+	if it.itemID then
 		ok = pcall(GameTooltip.SetItemByID, GameTooltip, it.itemID) and filled()
+	end
+	if not ok and inPlace(it, quest) then
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT") -- afresh: after an empty fill this client ignores what follows
+		ok = pcall(GameTooltip.SetQuestLogItem, GameTooltip, it.kind, it.index, quest) and filled()
 	end
 	if not ok and it.name then
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")

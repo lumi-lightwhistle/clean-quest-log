@@ -46,6 +46,10 @@ topics are beside this file.
   login: 17 ms each then. It ranks again after your gear changes: the next hover is slow once more. Every hover: 7 to 12 ms, nearly all of it
   other add-ons' lines, on the item and on the comparison tooltips. With ForeverLevelingBiS off: the first
   hover 21 ms without the login step (ForeverDungeonJournal gets ready in it), 9 with; the step itself 4 to 7 ms a tooltip, about 30 in all.
+- **`GetQuestLogItemLink(kind, i)` takes no quest**: it is the selected quest's (`C_QuestLog.SetSelectedQuest`), and the log puts the old selection back
+  after each read. Auctionator (361) asks it on every `SetQuestLogItem` tooltip, whatever quest that was given: no price, or another item's. On
+  `SetItemByID` it goes by the ID (30 Dec; `Core/Items.lua`). In game the selected quest was 0 and the link nil.
+- **The quest log's item tooltip has no Sell Price line**, the item's own has: the only difference on four rewards read in full (30 Dec).
 - **No global `GetCoinTextureString`.** Use `C_CurrencyInfo.GetCoinTextureString` (present), or `GetMoneyString`.
   `ns.MoneyText` in UI/Page/PageRewards.lua does this.
 
