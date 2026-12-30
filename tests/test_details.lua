@@ -527,7 +527,29 @@ T.test("reputation: a header-only faction (the Alliance's share) left out; a too
 	end
 end)
 
-T.test("an item tooltip the quest log leaves empty falls back to the item's name in its quality colour", function()
+T.test("a reward's tooltip is the item's own, so other add-ons price that item, not the selected quest's", function()
+	local ns = setup({ choices = { 3001 }, rewards = { 3002 }, sel = ID })
+	item(3001, "Claw Gloves", true)
+	item(3002, "Tusk Belt", true)
+	WOW.rewardData[ID] = true
+	local asked = {}
+	hooksecurefunc(GameTooltip, "SetItemByID", function(_, id)
+		asked[#asked + 1] = id
+	end)
+	GameTooltip.SetQuestLogItem = function()
+		error("the quest log's")
+	end
+	T.ShowPage(ns)
+	for i, slot in ipairs({ ns.F.pageBlocks.slots[1], ns.F.pageBlocks.slots[2] }) do
+		WOW.RunScript(slot, "OnEnter")
+		T.eq(asked[i], slot.item.itemID)
+		T.eq(WOW.tooltip.lines[1].text, slot.item.name)
+	end
+	T.eq(#asked, 2, "a choice and what everyone gets")
+end)
+T.catches("\tif it.itemID then\n\t\tok = pcall(GameTooltip.SetItemByID", "\tif it.itemID and not inPlace(it, quest) then\n\t\tok = pcall(GameTooltip.SetItemByID")
+
+T.test("an item tooltip the game leaves empty falls back to the item's name in its quality colour", function()
 	local ns = setup({ choices = { 3001 }, rewards = { 3002 }, sel = ID })
 	item(3001, "Claw Gloves", true)
 	item(3002, "Tusk Belt", true)
@@ -535,6 +557,7 @@ T.test("an item tooltip the quest log leaves empty falls back to the item's name
 	GameTooltip.SetQuestLogItem = function()
 		WOW.tooltip.lines = {}
 	end
+	GameTooltip.SetItemByID = GameTooltip.SetQuestLogItem
 	T.ShowPage(ns)
 	local ink = ns.F.pageBlocks.slots[1]
 	WOW.RunScript(ink, "OnEnter")
@@ -743,6 +766,9 @@ T.test("accepting a quest brings the choices back at new places in the game's li
 		end
 		return table.concat(t, " ")
 	end
+	GameTooltip.SetItemByID = function() -- the item's own left empty: the quest log's is asked for
+		WOW.tooltip.lines = {}
+	end
 	local function hover(ns) -- the belt
 		for _, slot in ipairs(ns.F.pageBlocks.slots) do
 			if slot:IsShown() and slot.item.itemID == 3002 then
@@ -771,7 +797,7 @@ T.test("accepting a quest brings the choices back at new places in the game's li
 			WOW.NextFrame()
 			if fight then
 				T.eq(cells(ns), c[2], "as it was till the fight ends")
-				T.eq(hover(ns), "Whipping Belt", "the item's own: another is at its place in the game's list now")
+				T.eq(hover(ns), "Whipping Belt", "its name: another is at its place in the game's list now")
 				WOW.LeaveCombat()
 				WOW.NextFrame()
 			end
@@ -786,7 +812,7 @@ T.catches('ns.On("QUEST_ACCEPTED", readAgain)\n', "")
 T.catches("\tif late then\n\t\treadAgain()\n", "\tif false then\n")
 -- the tooltip of what is at its old place now
 T.catches("ns.Public((select(6, getter(it.index, quest)))) == it.itemID", "getter ~= nil")
-T.catches("if inPlace(it, quest) then", "if false then")
+T.catches("if not ok and inPlace(it, quest) then", "if false then")
 
 T.test("our own list has one item to choose: you get it, as the game's own log says", function()
 	item(3001, "Runed Ring", true)
