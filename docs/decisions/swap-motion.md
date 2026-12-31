@@ -100,7 +100,7 @@ Superseded parts: `docs/history/decisions-archive.md`, Swap's open and back (the
 The user: "whenever I right-click the quest log page, I can see there's some like vertical stripes appear on the quest chain header". The
 squeeze (98.5%) took the header with it, and its map is pieces side by side: scaled, each ends between two pixels, so hairlines of the ground
 showed. It hangs beside the page now (`holder`, `UI/Page/PageChain.lua`), still, as the button bar at the foot; the press's wash still darkens it.
-The squeeze reaches the parchment as before. Not in game yet.
+The squeeze reaches the parchment as before. Released, not seen in game yet.
 
 ## One glide in Slide's place; Soft edge tried and dropped (round 72, 24 Dec 2026)
 The page of four ideas: https://claude.ai/artifact/7cko6MzvCmUxK9486mVuV3. The user: "Can you do the one glide and replace it, or replace my

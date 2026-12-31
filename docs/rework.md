@@ -91,8 +91,7 @@ About the same: one run each can't show a small gain. Loading time and the pictu
 6-24; in part 3-11, 3-18 (the wrong note), 3-19 (Standard's sizes), 3-20 (`hex`). And what kept the log open through a hidden UI.
 **Left, with why:**
 - The user's word: names the tests froze (`ns.U`, with `L.k` always 1, 2-19; `Logic.SearchHit`, `Logic.DefaultStep`, `ns.SplitFirstLetter`,
-  `ns.ScrollPage`); two that change what is seen: the colour swatches in Edit mode answer as the button goes down (4-12), its four small heading
-  pictures as Settings has them (4-14).
+  `ns.ScrollPage`). 4-12 and 4-14 went with Edit mode (round 82, 25 Dec).
 - Moves code about and saves next to nothing; for the change that next needs it: 1-11, 2-18, 2-20 (15 lines, on what draws each heading), 4-21,
   4-22, 6-23, the four tables a zone stands in (3-18), the panel's names "tray" and "tab" (5-22, 6-25).
 - 3-17 (a kind of quest read off the game's colour): more code, against a patch nobody has seen. 3-19's swatches: colours of their own, of the same name.
@@ -138,7 +137,7 @@ Left is what a character standing still in a house can't show. Take a line out o
 - **In a group:** the counts, who they are and their colours.
 - **With other quests:** at 25 tracked the game's red line (new); a quest turned in or abandoned while Settings show an example: the next one's page
   (new); an item no one has loaded yet, Ctrl-clicked; capitals with accents found by the search (new).
-- **Not pressed, the user's own settings:** Reset all settings (with the colour wheel open too), sounds off, saved colours, a change of the UI's scale.
+- **Not pressed, the user's own settings:** Reset all settings (with the colour wheel open too), sounds off, a change of the UI's scale.
 
 **In a fight** (the user's own test)
 - The log shut by L, its close box, Esc, /cql and M, opened again in it, and the fight ended after each. No "Interface action failed", no dead

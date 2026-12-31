@@ -37,4 +37,4 @@ Colours `Logic.CarvedGround`, sizes `L.headCarve`, drawing `K.DrawCarved` (`UI/L
 - 3: Classic's stone alone, the same in every theme; the theme's own colour, only lighter (Midnight's dungeon still 11).
 
 ## In game
-24 Dec: only the first one, "1f" (zones, dungeons, four themes). The stone: copied, not seen yet; a new picture, so it takes a full restart of the game.
+24 Dec: only the first one, "1f" (zones, dungeons, four themes). The stone (C1a): released, not seen yet.

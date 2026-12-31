@@ -27,7 +27,7 @@ for like 9 as well ... Could have the option as well to even make it like darker
 **More room over and under the quests** (the user, 23 Dec: "a bit more padding with inside the top and bottom, not the left and right ...
 to help create a distinction of the actual section"): of none, 4, 8 and 12 px more, "C, +8". From the heading's map to the first quest, and
 from the last quest to the ground's foot, 16 px (8 before); your zone's card the same (`L.here.padB`).
-"Maybe like a setting ... but maybe not now": a third slider for Opened zone, later. Not in game yet.
+"Maybe like a setting ... but maybe not now": a third slider for Opened zone, later. Released, not seen in game yet.
 
 ## The headings flush, and the list glides to an opened zone (23 Dec 2026)
 The user: "do we need to increase the space between each zone heading and the above section, or decrease it so as it's flush? ... if we ever
@@ -40,7 +40,7 @@ fully in view each time". Drawn on their list: today's 8 px, flush, folded zones
   last quest clear of the foot's fade; all in view already: nothing moves; too tall: its heading just under the top's fade. A heading half in that
   fade comes down out of it. Not for one shut, Expand all, or your zone while it is held at the top. The wheel takes over from it.
 - Nothing lights under the pointer meanwhile, as with the wheel; the heading slides out from under it, so shutting it again means moving to it.
-- Not in game yet.
+- Released, not seen in game yet.
 
 ## "You are here" pressed in again
 The user: "It used to be like pressed in looking. Why isn't that there anymore? I want that back." It went with round 53's borders:

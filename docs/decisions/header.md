@@ -111,7 +111,7 @@ pictures; picked: "Build 3, 8 and 12". Built (`UI/Header/HeadBox.lua`, `Toolbar.
 ## The fold button as the rest of its row (23 Dec 2026)
 The user: "for the expand all collapse all button ... making that in line with everything else on that row"; of four signs in the pin's dark
 square: "the plus and minus, which I think is number 1". As big as the sort button, its right edge still the close box's, never lit; its signs
-ours (`GlyphPlus`, `GlyphMinus`). Undoes "Fold all stays red" and its size of 14 Dec. Not in game yet.
+ours (`GlyphPlus`, `GlyphMinus`). Undoes "Fold all stays red" and its size of 14 Dec. Released, not seen in game yet.
 
 ## The cog and the padlock light up while in use (24 Dec 2026)
 The user: "whenever we have like our icons there where we have it unlocked, or whenever options has been clicked and we are in

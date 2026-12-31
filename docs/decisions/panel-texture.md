@@ -36,6 +36,8 @@ follows another (to begin with: the user's own settings, `settings.md`, 24 Dec):
 - The chain: "make it defaulted then to collections".
 - **The window's frame has no setting**: "thin line kind of reveals things a bit too much ... just stick with what we have
   current day. We can kind of come back to that." The title bar's Dark wood is out.
+- **Alliance and Horde window frames: dropped by the user, 31 Dec 2026** ("Drop them"). Picked in round 67 (23 Dec) as options, never by the character's faction: T1, low wings over the title
+  (Alliance), T4, diamond and horns (Horde), each with the faction frame, quieter; never built.
 
 ## The list's pictures (round 67, 24 Dec 2026; https://claude.ai/artifact/WKFK14UnVcgjUwnimJ3K6F)
 - **Old book** takes Deep book's place ("Replace Deep book"; the name is the user's), saved as `book` still. Of six ways to merge the

@@ -32,7 +32,7 @@ What the user likes, in their words: "I like subtlety … I like things that bel
   blue gradient there coming from the right". No card round your place ("what is that card denoting to me?").
 - **A bar for each zone** (`ChainBar.lua`; round 64, 23 Dec, pick 1 of five; before: 48, one line): the page header's
   "segmented" bar, "unindent the zone names". Beside its steps only, a piece a step; names 20 in, as on Rewards. The header's steps
-  to come as black (`L.chainLine.ahead`). Not in game yet.
+  to come as black (`L.chainLine.ahead`). Released, not seen in game yet.
 - **One place only** ("handle the design better for whenever it's a chain of only 2 steps"): its steps a little apart.
 - **Finished steps folded** when the chain is higher than the map (`ChainFold.lua`): 64 "From above": "9 steps done", "in 4 places"; the
   places before yours. The whole line is the button; they slide out in a quarter second; it stays put while the steps scroll. It starts
