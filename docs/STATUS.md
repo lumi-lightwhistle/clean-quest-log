@@ -4,11 +4,11 @@
 
 ## CurseForge project 1903041, MIT; 1.0.0 out 25 Dec (`RELEASING.md`)
 
-## The rework (`docs/rework.md`): 1 to 4 (speed) in game, committed; 5 (size) in game and committed 25 Dec
+## The rework (`docs/rework.md`): 1 to 5 in game, committed 25 Dec
 - Next: the user's fight test; "To see in the game"; 6.
 - The user's word: frozen names; 4-12, 4-14 ("Stage 5").
 
-## 82, the settings again, Edit mode gone (`settings.md`, `colours.md`): in game, committed 25 Dec, closed
+## 82, the settings again, Edit mode gone (`settings.md`, `colours.md`): closed 25 Dec
 - Next: "Show quest icons from", More: not seen. The game folder's 18 old files: the user's word.
 
 ## Map mode: on `main`. Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
@@ -28,10 +28,10 @@
   the list on the left.
 - Search clears (`header.md`): not: combat, a map icon, row menu.
 
-## 87, our own list of quests' choices (`quest-rewards.md`, `feat/reward-backup`): merged 28 Dec; all 800 in it
-- In game 28 Dec: 800 of 800 right; a chain, a page. Next: once the game was shut, `quest_choices.py` again (late answers).
+## 87, our own list of quests' choices (`quest-rewards.md`, `feat/reward-backup`): merged 28 Dec
+- In game: 800 of 800 right. Next: once the game was shut, `quest_choices.py` again (late answers).
 
-## 89, other add-ons on the map (`map.md`, `fix/window-over-map`): in game, out in 1.6.0 (29 Dec)
+## 89, other add-ons on the map (`map.md`, `fix/window-over-map`): in 1.6.0
 - Not: a fight, OpenMap.
 
 ## Next
@@ -51,4 +51,5 @@
 - 75 (`settings-feel.md`): in game; example chain (`settings.md`). Not: fight, ChainBlend.
 - 77 (`quest-gold.md`): in game. Not: under 60, 2+ reputations.
 - 84 (`chain.md`), side quests, 86 (chains need Questie, `app.md`): in game.
+- 91, medallion size, lit cog, lock (`medallions.md`, `header.md`): merged, copied, unseen.
 - 85: icon. 88: `party.md`. 90 (`quest-rewards.md`), portals: in game.

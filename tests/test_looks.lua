@@ -299,7 +299,7 @@ T.test("the medallions' spacing (round 63, 50): as wide as fits, to the column's
 	function()
 	T.MockLog()
 	WOW.items[3003] = { name = "Hide Scrap", cached = true, icon = 134400, quality = 1 }
-	for id, money in pairs({ [6184] = 4500, [7261] = 1234567 }) do
+	for id, money in pairs({ [6184] = 4500, [7261] = 12345678 }) do
 		local q = WOW.quests[id]
 		q.choices, q.rewards, q.money, q.xp = {}, id == 7261 and { 3003 } or {}, money, 6200
 		WOW.rewardData[id] = true

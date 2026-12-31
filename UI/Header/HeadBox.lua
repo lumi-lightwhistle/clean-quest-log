@@ -126,27 +126,36 @@ local function ownFace(b)
 	return { face = { art(b, "ButtonFace", w, "BACKGROUND", 1) }, rim = { art(b, "ButtonRim", w, "BACKGROUND", 3) } }
 end
 
--- What lights one in use: a soft glow, a warm light on its red, its rim gold and gold again, added (a rim as bright as its icon).
-local function rimLights(b)
-	local R = L.redSquare
-	local lights = { art(b, "HereGlow", R.glow, "BORDER", 0), art(b, "HereLight", R.warm, "BORDER", 2),
-		art(b, "ButtonRim", R.rim, "BORDER", 3), art(b, "ButtonRim", R.rim, "BORDER", 4) }
-	lights[4]:SetBlendMode("ADD")
+-- What lights one in use: a glow round its ring, the ring, a halo round its icon (`glyph`, `size`), the icon again, added. The last two
+-- go with the icon when it is pressed.
+local HALO = { GlyphCog = "GlyphCogHalo", GlyphUnlock = "GlyphUnlockHalo", FoldArrow = "FoldArrowHalo" }
+local function rimLights(b, glyph, size)
+	local S = L.redSquare.lit
+	local lights = { art(b, "LitGlow", S.w, "BORDER", 2), art(b, "LitRing", S.w, "BORDER", 3),
+		art(b, HALO[glyph], size * S.over, "BORDER", 4), art(b, glyph, size, "ARTWORK", 2) }
+	for i, t in ipairs(lights) do
+		if i ~= 2 then
+			t:SetBlendMode("ADD")
+		end
+		if i > 2 then
+			t:SetPoint("CENTER", b.glyph, "CENTER", 0, 0)
+		end
+	end
 	return lights
 end
 
--- In the look's highlight; `own`: on its own button colour, less warm. A soft gold is added softer and whiter (R.add).
-local function paintLights(lights, own)
-	local R, c = L.redSquare, C.hereName
-	local soft = math.min(1, c[3] * 1.5) * R.add.soft
-	for i, a in ipairs({ R.glowA, own and R.warmOwn or R.warmA, 1 }) do
-		lights[i]:SetVertexColor(c[1], c[2], c[3], a)
-	end
-	lights[4]:SetVertexColor(c[1], c[2] * (R.add.g + soft), c[3] * R.add.b, R.add.a - soft)
+-- In the look's highlight. dim: how bright its icon is.
+local function paintLights(lights, dim)
+	local S, c = L.redSquare.lit, C.hereName
+	local w, k = S.white, S.pale
+	lights[1]:SetVertexColor(c[1], c[2] * S.deep[1], c[3], S.glow)
+	lights[2]:SetVertexColor(ns.Mix(c[1], w[1], k), ns.Mix(c[2], w[2], k), ns.Mix(c[3], w[3], k), S.ring)
+	lights[3]:SetVertexColor(c[1], c[2] * S.deep[2], c[3], S.halo * dim)
+	lights[4]:SetVertexColor(S.icon[1], S.icon[2], S.icon[3], S.iconA * dim)
 end
 
 -- Frame b as one, its own art clear, with `glyph` (a Media name, `size` units: b.glyph). Returns look(b), which draws b.over and
--- b.down. `lights`: one that shows it is in use, its rim gold by b.Light(on) (the cog, the lock).
+-- b.down. `lights`: one that shows it is in use, by b.Light(on) (the cog, the lock, the map buttons' arrow): its icon's name then.
 function A.TitleArt(b, glyph, size, lights)
 	local R, w = L.redSquare, L.cog.w
 	b:SetSize(U(w), U(w))
@@ -155,8 +164,8 @@ function A.TitleArt(b, glyph, size, lights)
 	ns.Atlas(b.lit, "128-RedButton-Exit-Highlight")
 	b.lit:SetBlendMode("ADD")
 	b.lit:SetAlpha(R.hotA)
-	b.lights = lights and rimLights(b) or {}
 	b.glyph = art(b, glyph, size, "ARTWORK", 1)
+	b.lights = lights and rimLights(b, lights, size) or {}
 	for _, state in ipairs({ "Normal", "Pushed", "Highlight", "Disabled" }) do
 		local get = b["Get" .. state .. "Texture"]
 		local t = get and get(b)
@@ -181,11 +190,11 @@ function A.TitleArt(b, glyph, size, lights)
 		for _, t in ipairs(b.lights) do
 			t:SetShown(inUse)
 		end
+		local by, dim = down and U(R.press) or 0, down and R.dim or 1
 		if inUse then
-			paintLights(b.lights, own)
+			paintLights(b.lights, dim)
 		end
-		local by = down and U(R.press) or 0
-		ns.TintGold(b.glyph, down and R.dim or 1)
+		ns.TintGold(b.glyph, dim)
 		b.glyph:SetPoint("CENTER", b, "CENTER", by, -by)
 	end
 	ns.Paint(function()

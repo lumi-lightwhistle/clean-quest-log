@@ -131,6 +131,7 @@ four, each with two ways to light: "B, gold rim". Pictures: stills in the chat.
   picture, whose rim is smaller than its square, and the cog and the padlock had no pressed look. Our own icons on all four.
 - Pointed at: Blizzard's own light. Pressed: pushed in, the icon 2 px right and down, dimmer.
 - **In use** (the cog, the padlock): the rim turns gold, red inside, a soft glow round it. Today's glow alone got lost on red.
+  (Shines since 31 Dec 2026: below.)
 - A theme with its own button colour (Midnight, Pine ...) has them in that colour, as its Back and Abandon.
 - 1 px lower: they stood 1 px high between the bar's two gold lines.
 - Squares, 6 apart, at the bar's right end (round 68). While the map is docked ours are drawn over Blizzard's own two, the clicks theirs
@@ -139,6 +140,17 @@ four, each with two ways to light: "B, gold rim". Pictures: stills in the chat.
 - Replaces the raised look of the same day (the bar's stone, a shade lighter; "go with B"), which was never committed.
 - Not picked: as it was before round 68 (A); red with today's thin gold line (C); a darker red until pointed at (D); a dark ground
   under the lit icon (B2); Blizzard's own arrow and X.
+
+## The cog and the padlock shine in use, a bigger X (31 Dec 2026)
+The user: "I think the ring border around it and the cog or the lock itself need to be like more glowy ... more luminescent, rather than doing this
+kind of bleed of a luminescence across the entire button ... more noticeable in terms of that it's actually clicked"; "whether our X needs
+to be like a bigger size". Of three, from pictures: "A but reduce the luminousity by like 15%", then "Build it".
+- **A2:** a bright gold ring with a glow, the icon brighter with a soft halo, the red left red (`L.redSquare.lit`; `Media/LitRing`, `LitGlow`,
+  `*Halo`). The arrow for other add-ons' map buttons the same, as it had the old light too.
+- Pressed, the shine goes with the icon and dims. In a soft gold (Midnight) it is nearer cream.
+- **The X 22** (was 16): as big to the eye as the cog and the padlock.
+- Not picked: almost white (B); a thick ring (C); the X at 19 or 25.
+- Turned down the same day: bigger buttons in the top two rows ("not the buttons work").
 
 ## The book in the ring and the path over the map
 Rounds 44 and 71: `path.md`.

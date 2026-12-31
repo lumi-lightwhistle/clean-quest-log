@@ -83,7 +83,7 @@
 - F.chainHeads[3]
 - F.tray/FontString1
 - F.tray/FontString2
-F.pageArea Frame parent=F.page level=14 size=328x402.9 points=TOPLEFT@F.window.TOPLEFT(706.5,-56.57) SetClipsChildren(true)
+F.pageArea Frame parent=F.page level=14 size=328x405.3 points=TOPLEFT@F.window.TOPLEFT(706.5,-56.57) SetClipsChildren(true)
 F.pageBlocks.title FontString parent=F.pageContent layer=OVERLAY:0 size=296x- points=TOPLEFT@^.TOPLEFT(16,-14.5) text="The Super Egg-O-Matic" font="Fonts\\MORPHEUS.TTF",18,"" color=0.078,0.043,0.012,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3) SetWordWrap(true)
 F.pageBlocks.level FontString parent=F.pageContent layer=OVERLAY:0 size=48x- points=LEFT@^.TOPLEFT(16,-42.889) text="Level 60" font="Fonts\\FRIZQT__.TTF",12,"" color=0.341,0.224,0.102,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(false)
 F.pageBlocks.levelKind FontString parent=F.pageContent hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",12,"" color=0.341,0.224,0.102,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(false)
