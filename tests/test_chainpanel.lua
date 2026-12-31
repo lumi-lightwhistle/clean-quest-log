@@ -1108,10 +1108,10 @@ T.test("a dungeon's place, a raid's and a battleground's: as in the quest list, 
 		end
 		return n > 0 and c
 	end
-	for k, atlas in ipairs({ "questlog-questtypeicon-dungeon", "questlog-questtypeicon-raid" }) do
+	for k, mark in ipairs({ "DungeonMark", "RaidMark" }) do
 		K.FillHead(b, part(k), ns.F.drawerContent, 100, w, 100)
 		T.ok(b.icon:IsShown())
-		T.ok(tostring(b.icon:GetAtlas()):find(atlas, 1, true), tostring(b.icon:GetAtlas()))
+		T.eq(b.icon:GetTexture(), ns.MEDIA .. mark)
 		local i = px(ns, b.icon, b)
 		T.near(i.x + i.w / 2, w * X - 35, 0.01, "its edge 20 from the right")
 		T.near(i.w, 30, 0.01)

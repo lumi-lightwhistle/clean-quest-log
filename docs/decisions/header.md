@@ -151,6 +151,7 @@ to be like a bigger size". Of three, from pictures: "A but reduce the luminousit
 - **The X 22** (was 16): as big to the eye as the cog and the padlock.
 - Not picked: almost white (B); a thick ring (C); the X at 19 or 25.
 - Turned down the same day: bigger buttons in the top two rows ("not the buttons work").
+- In game 31 Dec 2026: the cog and the padlock in use and not, the X. Not: the arrow lit, another theme.
 
 ## The book in the ring and the path over the map
 Rounds 44 and 71: `path.md`.

@@ -19,7 +19,7 @@ its quests), the drawing `HeadMap.lua`, the pictures by area `L.headPlace.at`.
   Thanes, the Wetlands excavation. A new dungeon with neither: the journal's plain painting, its colour and icon.
 - Each slice was picked by eye (round 51, below). An unlisted place is green once a quest there is tagged Raid.
 - The icons stand in the quests' column of chain icons, the count over the tick boxes ("in line with the column ... remove
-  the glow from it and increase the size a tad"): the quest log's own portals (`questlog-questtypeicon-*`; the game picks their size).
+  the glow from it and increase the size a tad"): once the quest log's own portals (`questlog-questtypeicon-*`), now ours, sharp (below).
   The map's ("Dungeon", "Raid"), used first, have a gold glow and centre in the game.
 - On your zone's card: its big painting, the icon in its column (round 53, `zone-first.md`).
 
@@ -104,6 +104,19 @@ brighter ... maybe even higher percentages as well ... to help be easily discern
   fainter half way in (seen on the user's screenshot). `Logic.FadeOnce` draws one layer as strong as two; in the list only.
 - In game 23 Dec, measured: twelve headings within 7% of the picture, Ironforge and Stormwind within 3; pointed at, a zone, a city, a dungeon;
   `/cql check`. Not seen there: the sort panel's groups, the settings pictures, Old paper, the other cities.
+
+## Sharp portals (31 Dec 2026)
+The user, of the dungeon's icon: "kind of like a bit blurry ... I would love something a bit more high def". The game's is 36 px, painted soft;
+nothing bigger in its files here, and the crisp one in DialogueUI has no licence with it. So ours: `Media/DungeonMark` and `RaidMark`, in the
+headings and the quest chain's places.
+- Glossy ones with many arms: "a touch too big and too circular ... I want to maintain what we have today ... 3 swirls ... the raid one is 4 ...
+  a very soft touch as well ... make them the same size". So the game's own shape, measured: three arms and four, a notch at each tip.
+- Soft: "along the right track ... still just looks like it's blurry ... not as tainted with the orange". Sharp, with a hint of brown (A3) or
+  none, the rim a deep blue or green: "A4".
+- Both 31 of 36 across, as the game's dungeon one; 60 px, twice the 30 they show at, so the game shrinks them cleanly.
+- In game 31 Dec: the Deadmines' and Blackfathom Deeps' headings; the raid's drawn on its own (no raid quests); the Stockade's, and the quest chain's
+  in the settings' example. Not: a raid's heading.
+- The quest page's line keeps the game's swirl (`page-head.md`).
 
 ## Carved lines (round 70, 24 Dec 2026)
 Headings of plain stone: `carved-lines.md`. The bare name, and the mark (icon or word, by the name or at the right): `simple-headings.md`.

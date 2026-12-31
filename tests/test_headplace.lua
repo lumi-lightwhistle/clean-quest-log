@@ -156,9 +156,9 @@ end)
 T.test("a dungeon, a raid and a battleground each wear their own painting, colour and icon; a zone its map and no icon", function()
 	local ns = open({ "Blackrock Depths", "Molten Core", "Warsong Gulch", "Darkspear Islands", "Ruins of Lordaeron", "Winterspring", "Cooking" })
 	local tints = ns.Layout.headPlace.tint
-	for zone, want in pairs({ ["Blackrock Depths"] = { "BlackrockDepths", 1, "questlog-questtypeicon-dungeon" }, ["Molten Core"] = { "MoltenCore", 2, "questlog-questtypeicon-raid" },
+	for zone, want in pairs({ ["Blackrock Depths"] = { "BlackrockDepths", 1, "DungeonMark" }, ["Molten Core"] = { "MoltenCore", 2, "RaidMark" },
 		["Warsong Gulch"] = { "PlaceArt", 3, "UI-PVP-Alliance" }, ["Darkspear Islands"] = { "PlaceArt", 3, "UI-PVP-Alliance" },
-		["Ruins of Lordaeron"] = { "PlaceArt", 1, "questlog-questtypeicon-dungeon" } }) do
+		["Ruins of Lordaeron"] = { "PlaceArt", 1, "DungeonMark" } }) do
 		local row = heading(ns, zone)
 		local art, tint, icon = parts(row)
 		T.ok(#art > 0 and tostring(art[1]:GetTexture()):find(want[1], 1, true), zone .. ": its painting")
@@ -566,14 +566,6 @@ T.test("the icon stands in the quests' column of chain icons, whatever the count
 end)
 -- a dungeon's icon out of line with the chain icons under it
 T.catches("box.gap + Q.chain / 2", "box.gap + Q.chain")
-
-T.test("a client without the quest log's portals: the map's", function()
-	WOW.missingAtlas["questlog-questtypeicon-dungeon"] = true
-	local ns = open({ "Blackrock Depths" })
-	T.eq(tostring(select(3, parts(heading(ns, "Blackrock Depths"))):GetTexture()):match("([^\\]+)$"), "Dungeon")
-end)
--- the larger portals asked for by their own name, which the game says it hasn't: /cql check fails for nothing
-T.catches('"questlog-questtypeicon-" .. MARKS[name]:lower(),', '"questlog-questtypeicon-" .. MARKS[name]:lower() .. "-2x",', "a dungeon, a raid and a battleground")
 
 T.test("your zone's: the icon in its own column on its colour, 'You are here' before it", function()
 	local ns = open({ "Winterspring", "Molten Core" }, { db = { zoneFirst = true }, place = { sub = "", real = "Molten Core" } })

@@ -43,3 +43,4 @@ its default size by 10%"; from pictures of 70, 90, 100 and 120%: "Do the medalli
 - The ring, its picture, its seat and line follow (`L.SetMedalSize`); the figure, the count's badge and the gaps stay. The bar is as
   high as they need: 4 px less at 90%, the text's gain. The first one's line stays under the R of "Rewards".
 - In the hand they grow and shrink with it, between the steps too (`fine`).
+- In game 31 Dec 2026: 70, 90 and 120% on the settings' example page, 90% on three quests' pages. Not: a reputation's.
