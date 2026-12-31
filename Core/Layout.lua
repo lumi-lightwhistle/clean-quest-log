@@ -32,7 +32,7 @@ local L = {
 	-- The title bar's buttons: red squares in the middle of the bar between its two gold lines (rounds 68 and 76, 24 Dec 2026,
 	-- docs/decisions/header.md; how they look: L.redSquare); `glyph`: the gold icon. From the right, the close box `r` in from the
 	-- window's edge (the fold button under it clears the frame's rail, 15 Dec): close, maximise (L.mm.max), lock, cog.
-	close = { r = 8.87, y = px(12), w = px(30), h = px(30), glyph = px(16) },
+	close = { r = 8.87, y = px(12), w = px(30), h = px(30), glyph = px(22) },
 	cog = { y = px(12), w = px(30), h = px(30), glyph = px(20) },
 	lock = { y = px(12), w = px(30), h = px(30), glyph = px(18) },
 	-- The book, centred in the portrait ring, under the ring: Blizzard's newer painting (round 71, 24 Dec 2026,

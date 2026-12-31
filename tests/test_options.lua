@@ -198,7 +198,7 @@ T.test("no two controls for one setting, but the emblem and where it stands; eve
 			T.ok(ns.SETTINGS[s.field].outside or ns.KeptSetting(s.field) ~= nil, s.label .. " reads a saved field")
 		end
 	end
-	T.eq(n, 29, "all of them")
+	T.eq(n, 30, "all of them")
 	for _, P in ipairs(ns.OPTION_PAGES) do
 		for _, field in ipairs(P.fields or {}) do
 			T.ok(seen[field], P.name .. "'s reset names " .. field .. ", which is on it")

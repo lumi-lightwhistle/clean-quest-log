@@ -11,6 +11,7 @@ function K.QuestPage(p)
 	K.Title(p, "Quest page", "What you see when you click a quest.")
 	K.Block(p, "swapMotion", "page")
 	K.Setting(p, "repMedal", "medal", { note = 450 })
+	K.Setting(p, "medalSize", "medals")
 	K.Setting(p, "chooseStrong", "choose")
 end
 

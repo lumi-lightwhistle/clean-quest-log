@@ -34,3 +34,12 @@ reputation." The line had left 6 px to its figure (10 before it) and 20 between 
 - Not picked: 49, the same gaps always (24 px). Dropped: 14 px to the figure (some bars grew a row).
 
 In game 24 Dec 2026: "looks good, commit it".
+
+## Their size, a setting (31 Dec 2026)
+The user: "maybe like a slider to like allow us to change the size of the reward icon medallions ... I would like to maybe reduce
+its default size by 10%"; from pictures of 70, 90, 100 and 120%: "Do the medallion update and setting".
+- **90% as it comes** (`medalSize`, 70 to 120 in fives; 100% is the 24 of 14 Dec), for players from before too: Settings > Quest page,
+  "Reward icon size", under the reputation's switch. Pointed at, all the medallions stay bright.
+- The ring, its picture, its seat and line follow (`L.SetMedalSize`); the figure, the count's badge and the gaps stay. The bar is as
+  high as they need: 4 px less at 90%, the text's gain. The first one's line stays under the R of "Rewards".
+- In the hand they grow and shrink with it, between the steps too (`fine`).

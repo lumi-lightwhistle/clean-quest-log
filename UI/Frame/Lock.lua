@@ -42,7 +42,7 @@ function ns.BuildLock()
 	lock:SetScript("OnClick", function()
 		ns.SetUnlocked(not ns.Unlocked())
 	end)
-	ns.HeadBox.TitleButton(lock, "GlyphLock", L.lock.glyph, true)
+	ns.HeadBox.TitleButton(lock, "GlyphLock", L.lock.glyph, "GlyphUnlock")
 	f:HookScript("OnHide", function()
 		ns.SetUnlocked(false) -- shut whenever the window opens again
 	end)

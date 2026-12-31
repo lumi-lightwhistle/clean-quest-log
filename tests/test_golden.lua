@@ -438,7 +438,7 @@ T.catches('C.zone, C.count = hex("f4e8cb")', 'C.zone, C.count = hex("f4e8cc")')
 -- every gradient's two ends swapped (ns.Gradient)
 T.catches(", orient, first, last", ", orient, last, first")
 -- the title bar's arrow and X built with the lights of a button that can be on (A.TitleArt)
-T.catches("lights and rimLights(b) or {}", "rimLights(b)")
+T.catches("lights and rimLights(b, lights, size) or {}", "rimLights(b, glyph, size)")
 
 ----------------------------------------
 -- Frozen names (tools/names-frozen.txt): each keeps its R2 Lua type, checked at the moment the list names

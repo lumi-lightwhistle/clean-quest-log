@@ -13,7 +13,7 @@ local px = ns.Px
 -- The medallion's seat in the bar (round 63): its art `seat` across, its line `out` outside the ring (rows `gy` apart clear
 -- two of them); `xpCrop` cuts the XP icon's own grey edge. Its spacing: the figure `gap` past the ring and `down` a pixel,
 -- its digits' middle on the ring's; medallions `gx` to `wide` apart, as wide as fits; a row of its own starts `left` in, the
--- line under the heading's first letter
+-- line under the heading's first letter. As they are at 100%: L.SetMedalSize, below
 L.rw = { medal = { d = 24, inset = 4.08, gap = 7.2, gx = 11, wide = 21, gy = 6, mb = 6, fig = TY.body, badge = 16, bx = 1, by = 2,
 	ny = -0.3, nx = { -0.58, 0.73, 0, 0.88, 0, 0.77, 0.56, 0.71, 0.7 },
 	seat = 36, out = 2.4, left = 3.2, down = 0.6, xpCrop = { 0.10, 0.90, 0.12, 0.92 } },
@@ -32,3 +32,18 @@ L.rw = { medal = { d = 24, inset = 4.08, gap = 7.2, gx = 11, wide = 21, gy = 6, 
 	-- its divider, the divider `loot` over the items, the heading `drop` over medallions under it
 	pin = { share = 0.5, keep = 66, top = 9.7, foot = 9.4, rule = 5, loot = px(12), drop = 5,
 		plate = { edge = 1.45, up = 1.1, cast = 8, inner = 8 } } }
+
+-- The medallions at `size` percent (Settings > Quest page; docs/decisions/medallions.md): the ring, its picture, its seat and line. The
+-- figure, the badge and the room round them stay; the first one's line stays under the heading's first letter.
+local WHOLE = {}
+for _, key in ipairs({ "d", "inset", "by", "seat", "out" }) do
+	WHOLE[key] = L.rw.medal[key]
+end
+local lineIn = L.rw.medal.left - L.rw.medal.out
+function L.SetMedalSize(size)
+	local M = L.rw.medal
+	for key, v in pairs(WHOLE) do
+		M[key] = v * size / 100
+	end
+	M.left = M.out + lineIn
+end
