@@ -1,6 +1,6 @@
 -- Clean Quest Log: the party on the chain's steps and the list's quests: how many other members of your party (your
 -- raid subgroup in a raid) are on each, and how far they are with it, read as Clean Quest Tracker's Tracker/Party.lua reads it.
--- Read only: nothing is sent or hooked.
+-- Read only: nothing is sent or hooked. In a group it looks once a second, the window open or not (P.Watch).
 -- Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
 local _, ns = ...
 
@@ -8,10 +8,13 @@ local P = {}
 ns.Party = P
 
 ----------------------------------------
--- Who is on a quest (CQT's sources and order, without the one only the game's older versions have; a member counts when any says yes):
---   1. C_QuestLog.IsUnitOnQuest(unit, questID): your own log only.
---   2. The quest's party-progress data, read only when that answered "secret".
---   3. Questie's party sync (QuestieComms:GetQuest): the only source that sees a member on a step you are not on.
+-- Who is on a quest, as CQT has it (docs/decisions/party.md, "The number holds still"). Two sources, and neither always knows:
+--   1. The game, C_QuestLog.IsUnitOnQuest(unit, questID): quests of your own log, of members close by. Of one far away it says no too,
+--      and that no means nothing.
+--   2. Questie's party sync: its users tell each other what they take and hand in, at any distance: the only source that sees a member on a
+--      step you are not on. Only its users, not every quest when you join them, and a message sent during your loading screen is lost.
+-- So what was last known of a member is kept, and only news changes it: the game's yes, its no while they are close by, and Questie
+-- hearing of a quest it hadn't, or losing one it had. Being out of sight isn't news.
 ----------------------------------------
 local readable = ns.Public
 
@@ -38,34 +41,50 @@ local function shortName(name)
 	return type(name) == "string" and (name:match("^[^%-]+") or name) or nil
 end
 
--- What Questie's members sent of quest id: { [name] = their goals }, or nil.
+-- What Questie's members sent of quest id: { [name] = their goals }, empty for nobody, nil when it can't say. Later versions close
+-- QuestieLoader to other add-ons and answer this through their public API (Questie pull request 8459), so that is asked first.
+local NOBODY = {}
 local function questiePlayers(id)
+	local questie = rawget(_G, "Questie")
+	local api = type(questie) == "table" and questie.API
+	if type(api) == "table" and type(api.GetPartyQuestProgress) == "function" then
+		local ok, players = ns.CallOut("Questie", api.GetPartyQuestProgress, id)
+		return ok and type(players) == "table" and players or nil
+	end
 	local c = questieComms()
 	if not c then
 		return nil
 	end
 	local ok, players = ns.CallOut("Questie", c.GetQuest, c, id)
-	return ok and type(players) == "table" and players or nil
+	return ok and (type(players) == "table" and players or NOBODY) or nil
 end
 
-local function questieNames(id)
-	local names = false
-	for name in pairs(questiePlayers(id) or {}) do
-		if type(readable(name)) == "string" then
-			names = names or {}
-			names[name] = true
-			names[shortName(name)] = true
+-- What `players` has of a member, their goals: false when they aren't among them, nil when that can't be said. The full name first: two
+-- members may share a first one.
+local function questieHas(players, unit)
+	if not (players and next(players)) then
+		return players and false
+	end
+	local full, short = readable(GetUnitName(unit, true)), readable(UnitName(unit))
+	if not (full or short) then
+		return nil
+	end
+	if full and players[full] then
+		return players[full]
+	end
+	for name, goals in pairs(players) do
+		local first = shortName(readable(name))
+		if first and (first == full or first == short) then
+			return goals
 		end
 	end
-	return names
+	return false
 end
 
+-- The game's answer: true, false, or nil when it can't be read.
 local function answer(ok, v)
-	if not ok then
-		return false
-	end
-	if issecretvalue(v) then
-		return "secret"
+	if not ok or issecretvalue(v) then
+		return nil
 	end
 	return v and v ~= 0 and true or false
 end
@@ -109,30 +128,111 @@ local function progressGUIDs(id)
 	return ok and found or false
 end
 
--- Whether unit is on quest id; cache (per quest per pass) holds the GUIDs and Questie's names once read.
-local function onQuest(unit, id, cache)
-	local on = answer(pcall(C_QuestLog.IsUnitOnQuest, unit, id))
-	if on == true then
-		return true
+-- What is known of each member, by GUID: `on[id]`, whether they have that quest; `sent[id]`, whether Questie said so when last asked;
+-- `no[id]`, since when the game has said no with them in sight. That is believed once it has held: somebody coming or going may be in sight
+-- while the game hasn't got their quests.
+local HOLD = 3 -- seconds
+local people = {}
+local travelling = false -- in a loading screen
+
+local function personOf(unit)
+	local guid = readable(UnitGUID(unit))
+	if guid and not people[guid] then
+		people[guid] = { on = {}, sent = {}, no = {} }
 	end
-	if on == "secret" then
-		if cache.guids == nil then
-			cache.guids = progressGUIDs(id)
+	return guid and people[guid], guid
+end
+
+-- Whether unit is on quest id; players: questiePlayers(id).
+local function onQuest(unit, id, players)
+	local game, sent = answer(pcall(C_QuestLog.IsUnitOnQuest, unit, id)), questieHas(players, unit)
+	sent = sent and true or sent -- (false or nil)
+	local person = C_QuestLog.GetLogIndexForQuestID(id) and personOf(unit)
+	if not person then -- nothing is kept of a quest you don't have, nor of somebody the game won't name
+		return game or sent or false
+	end
+	local on, no = person.on, person.no
+	if sent ~= nil and sent ~= (person.sent[id] or false) then
+		person.sent[id], on[id], no[id] = sent or nil, sent, nil
+	end
+	if game then
+		on[id], no[id] = true, nil
+	elseif game == false and not travelling and answer(pcall(UnitIsVisible, unit)) then
+		no[id] = no[id] or GetTime()
+		if GetTime() - no[id] >= HOLD then
+			on[id] = false
 		end
-		local guid = cache.guids and readable(UnitGUID(unit))
-		if guid and cache.guids[guid] then
-			return true
+	else
+		no[id] = nil
+	end
+	return on[id] or false
+end
+
+-- Once a second in a group, the window shut and in a fight too: what each has of every quest in your log, so it is known by the time they
+-- go. Forgets who left the party, and the quests that left your log.
+local asked, here = {}, {}
+function P.Watch()
+	if travelling then
+		return
+	end
+	wipe(asked)
+	wipe(here)
+	local count, all = GetNumSubgroupMembers(), true
+	for k = 1, count do
+		local person, guid = personOf("party" .. k)
+		if person then
+			here[guid] = true
+		else
+			all = false
 		end
 	end
-	if cache.questie == nil then
-		cache.questie = questieNames(id)
+	for index = 1, (C_QuestLog.GetNumQuestLogEntries()) do
+		local id = readable(C_QuestLog.GetQuestIDForLogIndex(index)) -- (0: a header)
+		if id and id > 0 then
+			asked[id] = true
+			local players = questiePlayers(id)
+			for k = 1, count do
+				onQuest("party" .. k, id, players)
+			end
+		end
 	end
-	if cache.questie then
-		local full = readable(GetUnitName(unit, true))
-		local short = readable(UnitName(unit))
-		return (full and cache.questie[full]) or (short and cache.questie[short]) or false
+	for guid, person in pairs(people) do
+		if all and not here[guid] then
+			people[guid] = nil
+		else
+			for id in pairs(person.on) do
+				if not asked[id] and not C_QuestLog.IsOnQuest(id) then
+					person.on[id], person.sent[id], person.no[id] = nil, nil, nil
+				end
+			end
+		end
 	end
-	return false
+end
+
+-- Looks only while in a group. After a loading screen a no has to hold anew.
+local ticker
+local function follow(event)
+	if event ~= "GROUP_ROSTER_UPDATE" then
+		travelling = event == "PLAYER_LEAVING_WORLD"
+		for _, person in pairs(people) do
+			wipe(person.no)
+		end
+	end
+	if travelling then
+		return
+	end
+	if IsInGroup() then
+		ticker = ticker or ns.Every(1, "party", P.Watch)
+	else
+		wipe(people)
+		if ticker then
+			ticker:Cancel()
+			ticker = nil
+		end
+	end
+end
+for _, event in ipairs({ "GROUP_ROSTER_UPDATE", "PLAYER_LEAVING_WORLD", "PLAYER_ENTERING_WORLD" }) do
+	ns.On(event, follow)
 end
 
 ----------------------------------------
@@ -160,10 +260,10 @@ function P.Who(r)
 	if size == 0 then
 		return out, 0
 	end
-	local cache = {}
+	local players = questiePlayers(r.id)
 	for k = 1, size do
 		local unit = "party" .. k
-		if UnitExists(unit) and onQuest(unit, r.id, cache) then
+		if UnitExists(unit) and onQuest(unit, r.id, players) then
 			local class, file = UnitClass(unit)
 			out[#out + 1] = { name = readable(UnitName(unit)) or "?", class = readable(class), file = readable(file), unit = unit }
 		end
@@ -220,13 +320,7 @@ end
 -- Member m's goals of quest id as they last sent them to Questie, at any distance: counts in the log's order, no words. The words are
 -- the game's own (`own`, the quest's goals), else Questie's names for them. nil: nothing from them.
 local function questieGoals(id, m, own)
-	local players = questiePlayers(id)
-	local sent = players and players[readable(GetUnitName(m.unit, true)) or m.name] -- two members may share a name: the realm first
-	for name, goals in pairs(not sent and players or {}) do
-		if shortName(readable(name)) == m.name then
-			sent = goals
-		end
-	end
+	local sent = questieHas(questiePlayers(id), m.unit)
 	if type(sent) ~= "table" then
 		return nil
 	end

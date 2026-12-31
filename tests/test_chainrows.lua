@@ -821,6 +821,7 @@ local function party(ns, boOn)
 		end
 		return old(self, name)
 	end
+	WOW.Fire("GROUP_ROSTER_UPDATE")
 end
 
 T.test("the party on each step: the quest list's pill on its name's line, the names under the pointer", function()
@@ -856,14 +857,14 @@ T.test("the party on each step: the quest list's pill on its name's line, the na
 	WOW.RunScript(cur.party, "OnLeave")
 	T.eq(cur.over, nil)
 	-- another member, the same count: the names follow within a second
-	WOW.party[1].quests[6184], WOW.party[2].quests[6184] = nil, true
+	WOW.party[1] = { name = "Cid", full = "Cid-Realm", quests = { [6184] = true } }
 	WOW.Advance(1.05)
 	T.eq(cur.party.label:GetText(), "1")
-	T.eq(names(cur), "On this step | Bo | 1 of 2 in your party")
-	WOW.party[1].quests[6184] = true
+	T.eq(names(cur), "On this step | Cid | 1 of 2 in your party")
+	WOW.party[2].quests[6184] = true
 	ns.CheckChainParty()
 	T.eq(cur.party.label:GetText(), "2")
-	T.eq(names(cur), "On this step | Ana | Bo | The whole party")
+	T.eq(names(cur), "On this step | Cid | Bo | The whole party")
 	nxt.party:Click()
 	T.eq(ns.S.panel.pick, 4, "a click there picks the step")
 	WOW.inGroup = false

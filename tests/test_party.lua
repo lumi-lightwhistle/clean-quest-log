@@ -85,7 +85,7 @@ T.catches("goals.unread or #goals == 0", "#goals == 0")
 -- Questie's older news before the game's own
 T.catches("not goals or goals.unread", "true or goals.unread")
 -- a member that isn't on it by Questie given another's goals
-T.catches("if shortName(readable(name)) == m.name then", "if true then")
+T.catches("if first and (first == full or first == short) then", "if true then")
 
 T.test("two of one name from two realms: each their own progress", function()
 	local sent = {}
@@ -95,7 +95,7 @@ T.test("two of one name from two realms: each their own progress", function()
 	T.eq(says(ns, q.id, 1), q.goals[1].name .. ": 1/7")
 	T.eq(says(ns, q.id, 2), q.goals[1].name .. ": 2/7")
 end)
-T.catches("players[readable(GetUnitName(m.unit, true)) or m.name]", "nil")
+T.catches("if full and players[full] then", "if false then")
 
 T.test("a step that isn't in your log: Questie's counts with its own names for the goals", function()
 	local sent = {}
@@ -186,3 +186,154 @@ end)
 T.catches("if pill.px == ns.Pixel() then", "if pill.px then")
 -- the outline upside down
 T.catches("[pill.ends[1].rim] = { lit, C.partyRim }", "[pill.ends[1].rim] = { C.partyRim, lit }")
+
+----------------------------------------
+-- The number holds still (docs/decisions/party.md): being out of sight isn't news
+----------------------------------------
+-- The log shut, in a party of Ana and Bo, looked at once a second from when they came.
+local function follow(sent)
+	local ns, q = open(sent)
+	ns.Hide()
+	for _, m in ipairs(WOW.party) do
+		m.quests = {}
+	end
+	for _, group in ipairs({ false, true }) do -- (what the open log saw of them forgotten)
+		WOW.inGroup = group
+		WOW.Fire("GROUP_ROSTER_UPDATE")
+	end
+	return ns, q.id, WOW.party[1], WOW.party[2], function(id)
+		return #ns.Party.Who({ id = id or q.id })
+	end
+end
+
+T.test("a member who goes out of sight keeps their quests, and one come back is asked once the game has them", function()
+	local ns, id, ana, bo, count = follow({})
+	ana.quests[id], bo.quests[id] = true, true
+	WOW.Advance(4)
+	T.eq(count(), 2, "both close by, with the log shut")
+	ana.away, bo.away = true, true
+	T.eq(count(), 2, "gone to another zone")
+	WOW.Advance(60)
+	T.eq(count(), 2, "a minute later")
+	ana.away, ana.quests = nil, {} -- in sight again, her quests still to come
+	T.eq(count(), 2, "just come back")
+	WOW.Advance(2)
+	T.eq(count(), 2, "a moment later")
+	ana.quests[id] = true
+	WOW.Advance(4)
+	ana.quests[id] = nil
+	T.eq(count(), 2, "handed in close by: a no has to hold")
+	WOW.Advance(1)
+	ana.away = true
+	WOW.Advance(5)
+	T.eq(count(), 2, "one that came as she went out of sight is nothing")
+	ana.away = nil
+	T.eq(count(), 2, "nor once she is back")
+	WOW.Advance(5)
+	T.eq(count(), 1, "it holds while she stays")
+	bo.away, bo.quests = nil, {}
+	WOW.Advance(5)
+	T.eq(count(), 0, "handed in far away: known once you meet")
+	WOW.party = { ana }
+	ana.name, ana.quests = "Cid", {}
+	WOW.Advance(1)
+	T.eq(count(), 0, "another in their place starts from nothing")
+end)
+-- the no about one out of sight believed; one just come close believed too soon; never believed
+T.catches("game == false and not travelling and answer(pcall(UnitIsVisible, unit))", "game == false and not travelling")
+T.catches("GetTime() - no[id] >= HOLD", "true")
+T.catches("GetTime() - no[id] >= HOLD", "false")
+-- a no from before they went out of sight counted on
+T.catches("	else\n		no[id] = nil\n", "	elseif false then\n		no[id] = nil\n")
+-- learnt only while the log is open
+T.catches('ns.Every(1, "party", P.Watch)', 'ns.Every(1, "party", function() end)')
+
+T.test("Questie's news of one far away counts, both ways; close by the game knows better, also once they go again", function()
+	local sent = {}
+	local ns, id, ana, _, count = follow(sent)
+	ana.away = true
+	WOW.party[2] = nil
+	T.eq(count(), 0, "far away from the start: not known")
+	sent[id] = { ["Ana-Realm"] = {} }
+	T.eq(count(), 1, "taken")
+	sent[id] = nil
+	T.eq(count(), 0, "handed in")
+	sent[id] = { ["Ana-Realm"] = {} }
+	T.eq(count(), 1, "taken again")
+	ana.away = nil
+	WOW.Advance(5)
+	T.eq(count(), 0, "Questie missed that it went")
+	ana.away = true
+	WOW.Advance(5)
+	T.eq(count(), 0, "and that holds when she goes")
+	ana.away = nil
+	WOW.Advance(5)
+	sent[900001] = { ["Ana-Realm"] = {} }
+	T.eq(count(900001), 1, "a step that isn't in your log: Questie's word")
+	WOW.now = WOW.now + 5
+	T.eq(count(900001), 1, "whatever the game says of it")
+	sent[900001] = nil
+	T.eq(count(900001), 0, "and nothing kept of it")
+end)
+-- Questie's old yes taken for news each time
+T.catches("sent ~= nil and sent ~= (person.sent[id] or false)", "sent ~= nil")
+-- a step you don't have remembered
+T.catches("C_QuestLog.GetLogIndexForQuestID(id) and personOf(unit)", "personOf(unit)")
+
+T.test("Questie's public way to ask, once it has one: that and not its insides, and no answer isn't a no", function()
+	local sent = {}
+	local _, id, ana, bo, count = follow(sent)
+	ana.away, bo.away = true, true
+	sent[id] = { ["Bo-Other"] = {} }
+	local progress
+	rawset(_G, "Questie", { API = { GetPartyQuestProgress = function()
+		return progress
+	end } })
+	T.eq(count(), 0, "not ready yet")
+	progress = { ["Ana-Realm"] = {} }
+	T.eq(count(), 1)
+	progress = nil
+	T.eq(count(), 1, "no answer")
+	progress = {}
+	T.eq(count(), 0, "nobody is")
+	rawset(_G, "Questie", nil)
+end)
+T.catches('type(api.GetPartyQuestProgress) == "function"', "false")
+
+T.test("your own loading screen changes nothing, and out of a group nothing is looked at", function()
+	local ns, id, ana, _, count = follow({})
+	ana.quests[id] = true
+	WOW.Advance(4)
+	for _, looked in ipairs({ false, true }) do
+		ana.quests[id] = nil
+		WOW.Advance(1)
+		WOW.Fire("PLAYER_LEAVING_WORLD")
+		WOW.Advance(4)
+		T.eq(looked and count() or 1, 1, "in it")
+		WOW.Advance(4)
+		T.eq(looked and count() or 1, 1, "still")
+		WOW.Fire("PLAYER_ENTERING_WORLD")
+		T.eq(count(), 1, "just out of it")
+		WOW.Advance(2)
+		T.eq(count(), 1, "before the game has caught up")
+		ana.quests[id] = true
+		WOW.Advance(4)
+	end
+	local looks, size = 0, GetNumSubgroupMembers
+	GetNumSubgroupMembers = function()
+		looks = looks + 1
+		return size()
+	end
+	WOW.Advance(3)
+	T.ok(looks >= 2, "in a group: once a second")
+	looks = 0
+	WOW.inGroup = false
+	WOW.Fire("GROUP_ROSTER_UPDATE")
+	WOW.Advance(3)
+	T.eq(looks, 0, "solo")
+	GetNumSubgroupMembers = size
+end)
+T.catches("			wipe(person.no)\n", "")
+T.catches("			ticker:Cancel()\n", "")
+-- somebody still in sight in your loading screen believed
+T.catches("game == false and not travelling and", "game == false and")

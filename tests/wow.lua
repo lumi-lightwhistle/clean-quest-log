@@ -49,7 +49,7 @@ function WOW.Reset()
 	WOW.addonMeta = {} -- C_AddOns.GetAddOnMetadata's answers: { [addon] = { [field] = value } }
 	WOW.inGroup = false
 	WOW.progress = {}
-	WOW.party = {} -- the other members: { name, full, quests = { [id] = true } } (C_QuestLog.IsUnitOnQuest's answer)
+	WOW.party = {} -- the other members: { name, full, quests = { [id] = true } } (C_QuestLog.IsUnitOnQuest's answer, but for one that is `away`)
 	WOW.missingAtlas = {}
 	WOW.mouseOver = {}
 	WOW.tooltip = { lines = {}, shown = false }
@@ -1369,6 +1369,10 @@ end
 function C_QuestLog.GetInfo(i)
 	return entries()[i]
 end
+function C_QuestLog.GetQuestIDForLogIndex(i)
+	local e = entries()[i]
+	return e and (e.isHeader and 0 or e.questID)
+end
 function C_QuestLog.GetLogIndexForQuestID(id)
 	for i, e in ipairs(entries()) do
 		if e.questID == id then
@@ -1724,7 +1728,11 @@ function GetNumSubgroupMembers()
 end
 function C_QuestLog.IsUnitOnQuest(unit, id)
 	local m = member(unit)
-	return m and m.quests and m.quests[id] or false
+	return m and not m.away and m.quests and m.quests[id] or false
+end
+function UnitIsVisible(unit)
+	local m = member(unit)
+	return m ~= nil and not m.away
 end
 function GetInventoryItemID(_, slot)
 	return WOW.worn and WOW.worn[slot]

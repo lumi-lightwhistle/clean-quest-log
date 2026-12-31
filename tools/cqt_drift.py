@@ -23,7 +23,10 @@ from sync_game import installed_dir  # noqa: E402
 PAIRS = {
     "party: Questie's comms": ("Data/Party.lua", ["questieComms"], "Tracker/Party.lua", ["QuestieComms"]),
     "party: a member's answer": ("Data/Party.lua", ["answer"], "Tracker/Party.lua", ["Answer"]),
-    "party: Questie's names": ("Data/Party.lua", ["questieNames"], "Tracker/Party.lua", ["QuestieNames"]),
+    "party: what Questie has": ("Data/Party.lua", ["questiePlayers"], "Tracker/Party.lua", ["QuestiePlayers"]),
+    "party: what Questie has of one": ("Data/Party.lua", ["questieHas"], "Tracker/Party.lua", ["QuestieObjectives"]),
+    "party: whether they are on it": ("Data/Party.lua", ["onQuest"], "Tracker/Party.lua", ["OnQuest"]),
+    "party: the look once a second": ("Data/Party.lua", ["P.Watch"], "Tracker/Party.lua", ["P.Watch"]),
     "party: progress by GUID": ("Data/Party.lua", ["progressGUIDs"], "Tracker/Party.lua", ["ProgressGUIDs"]),
     "type letters: the table": ("UI/List/ListRules.lua", ["TYPE_LETTERS"], "Tracker/Tracker.lua", ["TYPE_LETTERS"]),
     "type letters: the rule": ("UI/List/ListRules.lua", ["Logic.TypeLetter"], "Tracker/Tracker.lua", ["T.TypeLetter"]),
