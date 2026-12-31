@@ -114,7 +114,8 @@ headings and the quest chain's places.
 - Soft: "along the right track ... still just looks like it's blurry ... not as tainted with the orange". Sharp, with a hint of brown (A3) or
   none, the rim a deep blue or green: "A4".
 - Both 31 of 36 across, as the game's dungeon one; 60 px, twice the 30 they show at, so the game shrinks them cleanly.
-- In game 31 Dec: the Deadmines' and Blackfathom Deeps' headings; the raid's drawn on its own (no raid quests). Not: a raid's heading, the quest chain's.
+- In game 31 Dec: the Deadmines' and Blackfathom Deeps' headings; the raid's drawn on its own (no raid quests); the Stockade's, and the quest chain's
+  in the settings' example. Not: a raid's heading.
 - The quest page's line keeps the game's swirl (`page-head.md`).
 
 ## Carved lines (round 70, 24 Dec 2026)
