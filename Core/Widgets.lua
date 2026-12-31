@@ -107,18 +107,14 @@ function ns.Free(t)
 end
 
 -- An icon by name: "Dungeon" or "Raid" is the game's swirl (Interface\Minimap\<name> where the client lacks the atlas),
--- "DungeonMark" and "RaidMark" the quest log's own, with no glow, "PvPBadge" your side's PvP badge, as
--- beside your portrait (no side yet: the free-for-all one), "EliteIcon" the gold dragon of elites' name plates (none
--- where the client lacks its atlas), any other a texture from Media/. Returns true for a swirl, which ns.PlaceSwirl draws.
-local MARKS = { DungeonMark = "Dungeon", RaidMark = "Raid" }
+-- "PvPBadge" your side's PvP badge, as beside your portrait (no side yet: the free-for-all one), "EliteIcon" the gold
+-- dragon of elites' name plates (none where the client lacks its atlas), any other a texture from Media/ ("DungeonMark" and
+-- "RaidMark": the headings' sharp portals). Returns true for a swirl, which ns.PlaceSwirl draws.
 function ns.SetIcon(tex, name)
 	tex:SetTexCoord(0, 1, 0, 1) -- the badge's trim would stay on an atlas (seen in game, 23 Dec)
 	if name == "Dungeon" or name == "Raid" then
 		ns.Atlas(tex, name, "Interface\\Minimap\\" .. name)
 		return true
-	elseif MARKS[name] then
-		ns.Atlas(tex, "questlog-questtypeicon-" .. MARKS[name]:lower(), "Interface\\Minimap\\" .. MARKS[name])
-		return false
 	elseif name == "PvPBadge" then
 		local side = UnitFactionGroup("player")
 		tex:SetTexture("Interface\\TargetingFrame\\UI-PVP-" .. ((side == "Alliance" or side == "Horde") and side or "FFA"))

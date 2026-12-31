@@ -48,7 +48,7 @@
   Next: title pieces T1, T4, a quieter frame.
 - 69 (`colours.md`): finished steps green: in game. No toast (`app.md`).
 - 70 (`carved-lines.md`): 1f in game. C1a: unseen.
-- 75 (`settings-feel.md`): in game; example chain (`settings.md`) too. Not: fight, ChainBlend.
+- 75 (`settings-feel.md`): in game; example chain (`settings.md`). Not: fight, ChainBlend.
 - 77 (`quest-gold.md`): in game. Not: under 60, 2+ reputations.
-- 84 (`chain.md`), side quests too, 86 (chains need Questie, `app.md`): in game.
-- 85: icon. 88: `party.md`. 90 (`quest-rewards.md`): in game.
+- 84 (`chain.md`), side quests, 86 (chains need Questie, `app.md`): in game.
+- 85: icon. 88: `party.md`. 90 (`quest-rewards.md`), portals: in game.

@@ -44,6 +44,9 @@ Sources:
 - SortIcon (the list header's sort button: an arrow and three lines in the map pin's gold) is drawn by us (tools/art-src/
   sort_arrow.png, 4x its 36 px); GripDots (the six dots its panel's groups are dragged by) is computed here (round 54,
   docs/decisions/list-sort.md).
+- DungeonMark and RaidMark (the portals by a dungeon's and a raid's name) are drawn by us after the quest log's own, three arms and
+  four, sharp and without their brown (tools/art-src/dungeon_mark.png, raid_mark.png, 4x; docs/decisions/zone-headings.md): 60 px,
+  twice the 30 they show at.
 - GlassIcon, ClearIcon, GlyphMinus and GlyphPlus (the header's search glass, its field's X, its fold button) are computed
   here in the sort icon's hand: the same gold, light edge, dark edge and soft dark outline (round 60, docs/decisions/header.md).
 - PageMap* (the masks of the map behind the quest page's title) are computed here (round 61, docs/decisions/page-head.md).
@@ -1100,6 +1103,8 @@ TEXTURES = {
     "GlassIcon": (lambda: head_icon(glass_shape), 72, 72),
     "ClearIcon": (lambda: head_icon(clear_shape), 72, 72),
     "GripDots": (grip_dots, 28, 48),
+    "DungeonMark": (lambda: down(shot("dungeon_mark")), 60, 60),
+    "RaidMark": (lambda: down(shot("raid_mark")), 60, 60),
     "CardRim": (lambda: here_card("rim"), 64, 64),
     "CardShade": (lambda: here_card("shade"), 64, 64),
     "CardCornerTop": (lambda: card_corner(False), 32, 32),
