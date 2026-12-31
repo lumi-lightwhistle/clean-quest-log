@@ -62,8 +62,11 @@ end
 -- What `players` has of a member, their goals: false when they aren't among them, nil when that can't be said. The full name first: two
 -- members may share a first one.
 local function questieHas(players, unit)
+	if not (players and next(players)) then
+		return players and false
+	end
 	local full, short = readable(GetUnitName(unit, true)), readable(UnitName(unit))
-	if not (players and (full or short)) then
+	if not (full or short) then
 		return nil
 	end
 	if full and players[full] then
@@ -125,26 +128,17 @@ local function progressGUIDs(id)
 	return ok and found or false
 end
 
--- What is known of each member, by GUID: `near`, since when they are close by; `on[id]`, whether they have that quest; `sent[id]`, whether
--- Questie said so when last asked.
-local SETTLE = 3 -- seconds: somebody just come close may be in sight before the game has their quests
+-- What is known of each member, by GUID: `on[id]`, whether they have that quest; `sent[id]`, whether Questie said so when last asked;
+-- `no[id]`, since when the game has said no with them in sight. That is believed once it has held: somebody coming or going may be in sight
+-- while the game hasn't got their quests.
+local HOLD = 3 -- seconds
 local people = {}
 local travelling = false -- in a loading screen
-
--- Whether the game knows a member's quests: they are in sight, and have been for a moment.
-local function isNear(unit, person)
-	if travelling or not answer(pcall(UnitIsVisible, unit)) then
-		person.near = nil
-		return false
-	end
-	person.near = person.near or GetTime()
-	return GetTime() - person.near >= SETTLE
-end
 
 local function personOf(unit)
 	local guid = readable(UnitGUID(unit))
 	if guid and not people[guid] then
-		people[guid] = { on = {}, sent = {} }
+		people[guid] = { on = {}, sent = {}, no = {} }
 	end
 	return guid and people[guid], guid
 end
@@ -157,20 +151,25 @@ local function onQuest(unit, id, players)
 	if not person then -- nothing is kept of a quest you don't have, nor of somebody the game won't name
 		return game or sent or false
 	end
-	local on = person.on
+	local on, no = person.on, person.no
 	if sent ~= nil and sent ~= (person.sent[id] or false) then
-		person.sent[id], on[id] = sent or nil, sent
+		person.sent[id], on[id], no[id] = sent or nil, sent, nil
 	end
 	if game then
-		on[id] = true
-	elseif game == false and isNear(unit, person) then
-		on[id] = false
+		on[id], no[id] = true, nil
+	elseif game == false and not travelling and answer(pcall(UnitIsVisible, unit)) then
+		no[id] = no[id] or GetTime()
+		if GetTime() - no[id] >= HOLD then
+			on[id] = false
+		end
+	else
+		no[id] = nil
 	end
 	return on[id] or false
 end
 
--- Once a second in a group, the window shut and in a fight too: who is close by, and what they have of every quest in your log, so it is
--- known by the time they go. Forgets who left the party, and the quests that left your log.
+-- Once a second in a group, the window shut and in a fight too: what each has of every quest in your log, so it is known by the time they
+-- go. Forgets who left the party, and the quests that left your log.
 local asked, here = {}, {}
 function P.Watch()
 	if travelling then
@@ -183,15 +182,13 @@ function P.Watch()
 		local person, guid = personOf("party" .. k)
 		if person then
 			here[guid] = true
-			isNear("party" .. k, person)
 		else
 			all = false
 		end
 	end
 	for index = 1, (C_QuestLog.GetNumQuestLogEntries()) do
-		local info = C_QuestLog.GetInfo(index)
-		local id = info and not info.isHeader and readable(info.questID)
-		if id then
+		local id = readable(C_QuestLog.GetQuestIDForLogIndex(index)) -- (0: a header)
+		if id and id > 0 then
 			asked[id] = true
 			local players = questiePlayers(id)
 			for k = 1, count do
@@ -204,21 +201,21 @@ function P.Watch()
 			people[guid] = nil
 		else
 			for id in pairs(person.on) do
-				if not asked[id] then
-					person.on[id], person.sent[id] = nil, nil
+				if not asked[id] and not C_QuestLog.IsOnQuest(id) then
+					person.on[id], person.sent[id], person.no[id] = nil, nil, nil
 				end
 			end
 		end
 	end
 end
 
--- Looks only while in a group. After a loading screen nobody is close by until they have been for a moment on the other side.
+-- Looks only while in a group. After a loading screen a no has to hold anew.
 local ticker
 local function follow(event)
 	if event ~= "GROUP_ROSTER_UPDATE" then
 		travelling = event == "PLAYER_LEAVING_WORLD"
 		for _, person in pairs(people) do
-			person.near = nil
+			wipe(person.no)
 		end
 	end
 	if travelling then

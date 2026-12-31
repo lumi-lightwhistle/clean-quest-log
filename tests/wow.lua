@@ -1369,6 +1369,10 @@ end
 function C_QuestLog.GetInfo(i)
 	return entries()[i]
 end
+function C_QuestLog.GetQuestIDForLogIndex(i)
+	local e = entries()[i]
+	return e and (e.isHeader and 0 or e.questID)
+end
 function C_QuestLog.GetLogIndexForQuestID(id)
 	for i, e in ipairs(entries()) do
 		if e.questID == id then

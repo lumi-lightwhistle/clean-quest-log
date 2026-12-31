@@ -15,8 +15,8 @@ Built (`UI/List/RowParty.lua`, sizes `L.quest.party`, reads `Data/Party.lua`):
 - **68, tighter** (round 49): 44 px wide, was 57 (8, the person, 6, the number, 7), nothing smaller; every number's ink on one middle.
   The user: "tighten up the width … without reducing the scale of it". Made by `UI/Frame/PartyPill.lua` for both.
 - Counts others in your party (your subgroup in a raid), 1-4; none, or solo: no pill and no gap. Read once
-  a second, and as the log changes, while the window shows; nothing read out of a group. Questie's sync is the only source at
-  a distance.
+  a second, and as the log changes, while the window shows (since 31 Dec 2026 with it shut
+  too: "The number holds still"); nothing read out of a group. Questie's sync is the only source of news at a distance.
 - Hover: "On this quest", each name in its class colour with its class (and since 28 Dec their goals: below), then "The whole party" or "N of M in your
   party" ("group" in a raid). Its clicks are the row's.
 - My calls: the "not synced yet" line from the mock left out (the sources can't tell it from "not on it").
@@ -43,13 +43,15 @@ Asked for: the party number goes up and down when you change zones though nobody
 version", in both add-ons (Clean Quest Tracker has the same, in its decisions on the party badge).
 - Cause: the game most likely knows only the quests of members near you, and says no of the others just as it does of somebody who isn't on
   it. Every no was believed. Not proven on Forever: `/cqt party` with a member in another zone tells.
-- What was last known of a member is kept, and only news changes it (`onQuest`, `Data/Party.lua`): the game's yes; its no once they have been
-  in sight for 3 seconds; Questie hearing of a quest it hadn't, or losing one it had. Somebody far away isn't news, nor is your loading screen.
+- What was last known of a member is kept, and only news changes it (`onQuest`, `Data/Party.lua`): the game's yes; its no once that has held for 3 seconds with
+    them in sight (somebody coming or going can be in sight while the game hasn't got their quests); Questie hearing of a quest it hadn't, or
+  losing one it had. Somebody far away isn't news, nor is your loading screen.
 - In a group the party is looked at once a second, the log shut and in a fight too (`P.Watch`): what a member has is learnt while they are near.
   Out of a group nothing runs. Nothing is kept over a `/reload`.
 - A step that isn't in your log has Questie's word alone, as before. The game's party-progress data no longer counts anybody (it knows the
   same members as the game's own answer); the hover still reads goals from it.
 - Questie means to close its insides to other add-ons and answer through `Questie.API.GetPartyQuestProgress` (its pull request 8459, open on
   31 Dec 2026): that is asked first when it is there. The hover's goals go through the same question.
-- Known limit: somebody far away without Questie who hands a quest in stays counted until you meet.
+- Known limits: somebody far away without Questie who hands a quest in stays counted until you meet; and Questie forgets everybody when you
+  leave any group, an instance's too, so far members can drop out of the count then until it hears of them again or you meet.
 - Not seen in the game, nor with a real party.

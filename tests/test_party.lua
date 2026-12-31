@@ -222,7 +222,15 @@ T.test("a member who goes out of sight keeps their quests, and one come back is 
 	ana.quests[id] = true
 	WOW.Advance(4)
 	ana.quests[id] = nil
-	T.eq(count(), 1, "handed in close by: at once")
+	T.eq(count(), 2, "handed in close by: a no has to hold")
+	WOW.Advance(1)
+	ana.away = true
+	WOW.Advance(5)
+	T.eq(count(), 2, "one that came as she went out of sight is nothing")
+	ana.away = nil
+	T.eq(count(), 2, "nor once she is back")
+	WOW.Advance(5)
+	T.eq(count(), 1, "it holds while she stays")
 	bo.away, bo.quests = nil, {}
 	WOW.Advance(5)
 	T.eq(count(), 0, "handed in far away: known once you meet")
@@ -232,9 +240,11 @@ T.test("a member who goes out of sight keeps their quests, and one come back is 
 	T.eq(count(), 0, "another in their place starts from nothing")
 end)
 -- the no about one out of sight believed; one just come close believed too soon; never believed
-T.catches("game == false and isNear(unit, person)", "game == false")
-T.catches("GetTime() - person.near >= SETTLE", "true")
-T.catches("GetTime() - person.near >= SETTLE", "false")
+T.catches("game == false and not travelling and answer(pcall(UnitIsVisible, unit))", "game == false and not travelling")
+T.catches("GetTime() - no[id] >= HOLD", "true")
+T.catches("GetTime() - no[id] >= HOLD", "false")
+-- a no from before they went out of sight counted on
+T.catches("	else\n		no[id] = nil\n", "	elseif false then\n		no[id] = nil\n")
 -- learnt only while the log is open
 T.catches('ns.Every(1, "party", P.Watch)', 'ns.Every(1, "party", function() end)')
 
@@ -260,6 +270,8 @@ T.test("Questie's news of one far away counts, both ways; close by the game know
 	WOW.Advance(5)
 	sent[900001] = { ["Ana-Realm"] = {} }
 	T.eq(count(900001), 1, "a step that isn't in your log: Questie's word")
+	WOW.now = WOW.now + 5
+	T.eq(count(900001), 1, "whatever the game says of it")
 	sent[900001] = nil
 	T.eq(count(900001), 0, "and nothing kept of it")
 end)
@@ -293,8 +305,9 @@ T.test("your own loading screen changes nothing, and out of a group nothing is l
 	ana.quests[id] = true
 	WOW.Advance(4)
 	for _, looked in ipairs({ false, true }) do
-		WOW.Fire("PLAYER_LEAVING_WORLD")
 		ana.quests[id] = nil
+		WOW.Advance(1)
+		WOW.Fire("PLAYER_LEAVING_WORLD")
 		WOW.Advance(4)
 		T.eq(looked and count() or 1, 1, "in it")
 		WOW.Advance(4)
@@ -320,7 +333,7 @@ T.test("your own loading screen changes nothing, and out of a group nothing is l
 	T.eq(looks, 0, "solo")
 	GetNumSubgroupMembers = size
 end)
-T.catches("		person.near = nil\n		end\n", "		end\n")
+T.catches("			wipe(person.no)\n", "")
 T.catches("			ticker:Cancel()\n", "")
 -- somebody still in sight in your loading screen believed
-T.catches("travelling or not answer", "not answer")
+T.catches("game == false and not travelling and", "game == false and")

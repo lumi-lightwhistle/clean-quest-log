@@ -856,16 +856,15 @@ T.test("the party on each step: the quest list's pill on its name's line, the na
 	T.ok(cur.over and cur.light:IsShown(), "the row stays lit under it")
 	WOW.RunScript(cur.party, "OnLeave")
 	T.eq(cur.over, nil)
-	-- another member, the same count: the names follow within a second (they have been close by for a while)
-	WOW.Advance(5)
-	WOW.party[1].quests[6184], WOW.party[2].quests[6184] = nil, true
+	-- another member, the same count: the names follow within a second
+	WOW.party[1] = { name = "Cid", full = "Cid-Realm", quests = { [6184] = true } }
 	WOW.Advance(1.05)
 	T.eq(cur.party.label:GetText(), "1")
-	T.eq(names(cur), "On this step | Bo | 1 of 2 in your party")
-	WOW.party[1].quests[6184] = true
+	T.eq(names(cur), "On this step | Cid | 1 of 2 in your party")
+	WOW.party[2].quests[6184] = true
 	ns.CheckChainParty()
 	T.eq(cur.party.label:GetText(), "2")
-	T.eq(names(cur), "On this step | Ana | Bo | The whole party")
+	T.eq(names(cur), "On this step | Cid | Bo | The whole party")
 	nxt.party:Click()
 	T.eq(ns.S.panel.pick, 4, "a click there picks the step")
 	WOW.inGroup = false
