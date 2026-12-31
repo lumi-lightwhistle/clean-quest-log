@@ -460,6 +460,61 @@ T.test("medallions: each in a seat with a line of its colour (round 63), the mon
 	end
 end)
 
+T.test("Reward icon size: 90% as it comes; those there already follow it, on the page and pinned; the figure and the count stay", function()
+	local ns = setup({ money = 21000, rep = true })
+	T.FakeQuestie({ extra = { [ID] = { reputationReward = { { 21, 500 }, { 577, 125 } } } } })
+	WOW.rewardData[ID] = true
+	T.ShowPage(ns)
+	local F, k, M = ns.F, ns.Layout.k, ns.Layout.rw.medal
+	local function across(t)
+		local l, _, r = WOW.AbsRect(t)
+		return (r - l) / k
+	end
+	local function drawn(list)
+		local out = {}
+		for _, m in ipairs(list) do
+			out[#out + 1] = m:IsShown() and m or nil
+		end
+		return out
+	end
+	local function check(list, size, what)
+		local all = drawn(list)
+		T.eq(#all, 3, what .. ": XP, coins, reputation")
+		for i, m in ipairs(all) do
+			what = what .. " " .. i
+			T.near(across(m), 24 * size, 0.01, what .. ": its own size")
+			T.near(across(m.ring), 24 * size, 0.01, what .. ": the ring")
+			T.near(across(m.icon), 15.84 * size, 0.01, what .. ": its picture")
+			T.near(across(m.seat), 36 * size, 0.01, what .. ": its seat")
+			T.eq(select(2, m.text:GetFont()), M.fig * k, what .. ": the figure as it was")
+			T.near(m.wide, 24 * size + M.gap + m.text:GetStringWidth() / k, 0.01, what .. ": the room it takes")
+			T.near(across(m.badge), 16, 0.01, what .. ": the count's disc as it was")
+			local _, _, _, foot = WOW.AbsRect(m.ring)
+			local _, t, _, b = WOW.AbsRect(m.badge)
+			T.near(((t + b) / 2 - foot) / k, 2 * size, 0.01, what .. ": as far up the ring")
+		end
+		return all
+	end
+	local first = check(F.pageBlocks.medals, 0.9, "as it comes")[1]
+	ns.KeepSettings({ medalSize = 120 })
+	T.eq(CleanQuestLogDB.medalSize, 120, "saved")
+	T.eq(check(F.pageBlocks.medals, 1.2, "at 120")[1], first, "the same ones")
+	local at, head = WOW.AbsRect(first.seat), WOW.AbsRect(F.pageBlocks.heads[2])
+	T.near((at - head) / k + (36 / 2 - 24 / 2 - 2.4) * 1.2, 0.8, 0.01, "its line still starts under the heading's first letter")
+	ns.Layout.rw.pin.share = 0.5 -- room for the pin again
+	ns.RenderPage()
+	check(F.rwPin.B.medals, 1.2, "pinned")
+	local high = F.rwPin:GetHeight()
+	ns.KeepSettings({ medalSize = 70 })
+	check(F.rwPin.B.medals, 0.7, "pinned at 70")
+	T.ok(F.rwPin:GetHeight() < high, "the bar lower, the text the room")
+	ns.KeepSettings({ medalSize = 90 })
+	T.eq(CleanQuestLogDB.medalSize, nil, "as it comes: nothing saved")
+	check(F.rwPin.B.medals, 0.9, "back")
+end)
+T.catches('L.SetMedalSize(ns.Setting("medalSize"))', "L.SetMedalSize(90)")
+T.catches("if m.d == M.d then", "if m.d then")
+
 T.test("the reputation medallion: off by default (the user, 17 Dec 2026), turned on and off, saved, in the flow and the pin",
 	function()
 	local ns = setup({ money = 21000 })

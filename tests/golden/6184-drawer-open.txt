@@ -16,7 +16,7 @@ F.close/FontString1 layer=OVERLAY:0
 F.close/Texture1 layer=BACKGROUND:1 size=18.889x18.889 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RedUp"
 F.close/Texture2 hidden layer=BACKGROUND:1 size=18.889x18.889 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RedDown"
 F.close/Texture3 hidden alpha=0.55 layer=BORDER:1 size=18.889x18.889 points=CENTER@^.CENTER(0,0) atlas="128-RedButton-Exit-Highlight" SetBlendMode("ADD")
-F.close/Texture4 layer=ARTWORK:1 size=8.889x8.889 points=CENTER@^.CENTER(0,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GlyphClose" SetDesaturated(false)
+F.close/Texture4 layer=ARTWORK:1 size=12.222x12.222 points=CENTER@^.CENTER(0,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GlyphClose" SetDesaturated(false)
 F.window/Frame4 hidden level=13
 F.face Frame parent=F.window level=11 mouse points=BOTTOMRIGHT@^.BOTTOMRIGHT(0,0);TOPLEFT@^.TOPLEFT(0,0) scripts=OnMouseDown,OnMouseUp
 F.faceRegions[1] Texture parent=F.face layer=BACKGROUND:0 points=BOTTOMRIGHT@F.window.BOTTOMRIGHT(-1,3);TOPLEFT@F.window.TOPLEFT(1,-16) vertex=1,1,1 texture="Interface\\FrameGeneral\\UI-Background-Rock"("REPEAT","REPEAT") SetDesaturated(true) SetHorizTile(true) SetVertTile(true)
@@ -311,11 +311,11 @@ F.cog/FontString1 layer=OVERLAY:0
 F.cog/Texture1 layer=BACKGROUND:1 size=18.889x18.889 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RedUp"
 F.cog/Texture2 hidden layer=BACKGROUND:1 size=18.889x18.889 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RedDown"
 F.cog/Texture3 hidden alpha=0.55 layer=BORDER:1 size=18.889x18.889 points=CENTER@^.CENTER(0,0) atlas="128-RedButton-Exit-Highlight" SetBlendMode("ADD")
-F.cog/Texture4 hidden layer=BORDER:0 size=27.778x27.778 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\HereGlow"
-F.cog/Texture5 hidden layer=BORDER:2 size=16.111x16.111 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\HereLight"
-F.cog/Texture6 hidden layer=BORDER:3 size=17.222x17.222 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\ButtonRim"
-F.cog/Texture7 hidden layer=BORDER:4 size=17.222x17.222 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\ButtonRim" SetBlendMode("ADD")
-F.cog/Texture8 layer=ARTWORK:1 size=11.111x11.111 points=CENTER@^.CENTER(0,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GlyphCog" SetDesaturated(false)
+F.cog/Texture4 layer=ARTWORK:1 size=11.111x11.111 points=CENTER@^.CENTER(0,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GlyphCog" SetDesaturated(false)
+F.cog/Texture5 hidden layer=BORDER:2 size=25.556x25.556 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\LitGlow" SetBlendMode("ADD")
+F.cog/Texture6 hidden layer=BORDER:3 size=25.556x25.556 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\LitRing"
+F.cog/Texture7 hidden layer=BORDER:4 size=22.222x22.222 points=CENTER@F.cog/Texture4.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GlyphCogHalo" SetBlendMode("ADD")
+F.cog/Texture8 hidden layer=ARTWORK:2 size=11.111x11.111 points=CENTER@F.cog/Texture4.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GlyphCog" SetBlendMode("ADD")
 F.list Frame parent=F.window hidden level=13 mouse size=330x465 points=TOPLEFT@^.TOPLEFT(706.5,-56.57) EnableMouseWheel(true) scripts=OnMouseWheel
 F.listClip Frame parent=F.list level=14 points=BOTTOMRIGHT@^.BOTTOMRIGHT(0,0);TOPLEFT@^.TOPLEFT(0,0) SetClipsChildren(true)
 F.listHolder Frame parent=F.listClip level=15 points=BOTTOMRIGHT@^.BOTTOMRIGHT(0,0);TOPLEFT@^.TOPLEFT(0,0)
@@ -1080,7 +1080,7 @@ F.corners[1] Texture parent=F.page layer=OVERLAY:7 size=20x20 points=TOPLEFT@^.T
 F.corners[2] Texture parent=F.page layer=OVERLAY:7 size=20x20 points=TOPRIGHT@^.TOPRIGHT(1,1) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerGuard" SetTexCoord(1,0,0,1)
 F.corners[3] Texture parent=F.page layer=OVERLAY:7 size=20x20 points=BOTTOMLEFT@^.BOTTOMLEFT(-1,-1) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerGuard" SetTexCoord(0,1,1,0)
 F.corners[4] Texture parent=F.page layer=OVERLAY:7 size=20x20 points=BOTTOMRIGHT@^.BOTTOMRIGHT(1,-1) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerGuard" SetTexCoord(1,0,1,0)
-F.pageArea Frame parent=F.page level=14 size=328x374.011 points=TOPLEFT@F.window.TOPLEFT(706.5,-85.459) SetClipsChildren(true)
+F.pageArea Frame parent=F.page level=14 size=328x376.411 points=TOPLEFT@F.window.TOPLEFT(706.5,-85.459) SetClipsChildren(true)
 F.pageContent Frame parent=F.pageArea level=15 size=328x438 points=TOPLEFT@^.TOPLEFT(0,0)
 F.pageFade AnimationGroup parent=F.pageContent
 F.pageFade/Alpha1 SetDuration(0.24) SetFromAlpha(0.35) SetSmoothing("OUT") SetToAlpha(1)
@@ -1135,34 +1135,34 @@ F.pageFadeFrame/Texture2 layer=BORDER:0 points=BOTTOMRIGHT@^.BOTTOMRIGHT(0,0);TO
 F.pageFadeFrame/Texture3 layer=ARTWORK:0 size=20x20 points=BOTTOMLEFT@F.page.BOTTOMLEFT(-1,-1) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerGuard" SetGradient("VERTICAL",{a=1,b=1,g=1,r=1},{a=0,b=1,g=1,r=1}) SetTexCoord(0,1,1,0)
 F.pageFadeFrame/Texture4 layer=ARTWORK:0 size=20x20 points=BOTTOMRIGHT@F.page.BOTTOMRIGHT(1,-1) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerGuard" SetGradient("VERTICAL",{a=1,b=1,g=1,r=1},{a=0,b=1,g=1,r=1}) SetTexCoord(1,0,1,0)
 F.page/Frame1 level=14 scripts=OnShow,OnUpdate
-F.page/Frame2 level=16 size=328x43.1 points=TOPLEFT@F.window.TOPLEFT(706.5,-459.47) SetClipsChildren(true)
-F.rwPin Frame parent=F.page/Frame2 level=17 size=328x43.1 points=TOPLEFT@F.window.TOPLEFT(706.5,-459.47)
+F.page/Frame2 level=16 size=328x40.7 points=TOPLEFT@F.window.TOPLEFT(706.5,-461.87) SetClipsChildren(true)
+F.rwPin Frame parent=F.page/Frame2 level=17 size=328x40.7 points=TOPLEFT@F.window.TOPLEFT(706.5,-461.87)
 F.rwPin/Texture1 hidden layer=ARTWORK:0 colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=0,b=0.114,g=0.475,r=0.627},{a=0.7,b=0.114,g=0.475,r=0.627})
 F.rwPin/Texture2 hidden layer=ARTWORK:0 points=TOPLEFT@F.rwPin/Texture1.TOPRIGHT(0,0) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=0.7,b=0.114,g=0.475,r=0.627},{a=0,b=0.114,g=0.475,r=0.627})
 F.rwPin/Texture3 hidden layer=ARTWORK:0 colortex=1,1,1,1 texture="color" SetGradient("VERTICAL",{a=0.5,b=0.184,g=0.729,r=0.898},{a=0,b=0.184,g=0.729,r=0.898})
 F.rwPin/Texture4 hidden layer=ARTWORK:0 points=TOPLEFT@F.rwPin/Texture3.BOTTOMLEFT(0,0) colortex=1,1,1,1 texture="color" SetGradient("VERTICAL",{a=0,b=0.184,g=0.729,r=0.898},{a=0.5,b=0.184,g=0.729,r=0.898})
-F.rwPin/FontString1 layer=OVERLAY:0 points=LEFT@^.TOPLEFT(16,-22.3) text="Rewards" font="Fonts\\FRIZQT__.TTF",13,"" color=0.933,0.898,0.808,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-F.rwPin/Frame1 level=18 size=24x24 points=TOPLEFT@^.TOPLEFT(250.8,-9.7) SetHitRectInsets(0,-37.2,0,0) scripts=OnEnter,OnHide,OnLeave,OnMouseDown,OnMouseUp
-F.rwPin/Frame1/Texture1 layer=BACKGROUND:0 size=36x36 points=CENTER@^.CENTER(0,0) vertex=0.792,0.455,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\MedalSeat"
-F.rwPin/Frame1/Texture2 layer=ARTWORK:0 size=15.84x15.84 points=TOPLEFT@^.TOPLEFT(4.08,-4.08) texture="Interface\\Icons\\XP_Icon" masks=F.rwPin/Frame1/MaskTexture1 SetTexCoord(0.1,0.9,0.12,0.92)
+F.rwPin/FontString1 layer=OVERLAY:0 points=LEFT@^.TOPLEFT(16,-21.1) text="Rewards" font="Fonts\\FRIZQT__.TTF",13,"" color=0.933,0.898,0.808,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.rwPin/Frame1 level=18 size=21.6x21.6 points=TOPLEFT@^.TOPLEFT(253.2,-9.7) SetHitRectInsets(0,-37.2,0,0) scripts=OnEnter,OnHide,OnLeave,OnMouseDown,OnMouseUp
+F.rwPin/Frame1/Texture1 layer=BACKGROUND:0 size=32.4x32.4 points=CENTER@^.CENTER(0,0) vertex=0.792,0.455,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\MedalSeat"
+F.rwPin/Frame1/Texture2 layer=ARTWORK:0 size=14.256x14.256 points=CENTER@^.CENTER(0,0) texture="Interface\\Icons\\XP_Icon" masks=F.rwPin/Frame1/MaskTexture1 SetTexCoord(0.1,0.9,0.12,0.92)
 F.rwPin/Frame1/MaskTexture1 layer=ARTWORK:0 points=BOTTOMRIGHT@F.rwPin/Frame1/Texture2.BOTTOMRIGHT(0,0);TOPLEFT@F.rwPin/Frame1/Texture2.TOPLEFT(0,0) texture="Interface\\CharacterFrame\\TempPortraitAlphaMask"("CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
-F.rwPin/Frame1/Texture3 layer=OVERLAY:0 size=24x24 points=TOPLEFT@^.TOPLEFT(0,0) vertex=1,0.818,0.459 texture="Interface\\AddOns\\CleanQuestLog\\Media\\MedalRing" SetDesaturated(true)
+F.rwPin/Frame1/Texture3 layer=OVERLAY:0 size=21.6x21.6 points=TOPLEFT@^.TOPLEFT(0,0) vertex=1,0.818,0.459 texture="Interface\\AddOns\\CleanQuestLog\\Media\\MedalRing" SetDesaturated(true)
 F.rwPin/Frame1/FontString1 layer=OVERLAY:0 points=LEFT@F.rwPin/Frame1/Texture3.RIGHT(7.2,-0.6) text="4,950" font="Fonts\\FRIZQT__.TTF",12,"" color=0.933,0.898,0.808,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-F.rwPin/Frame1/Texture4 hidden layer=OVERLAY:2 size=16x16 points=CENTER@F.rwPin/Frame1/Texture3.BOTTOMRIGHT(-1,2) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CountBadge"
+F.rwPin/Frame1/Texture4 hidden layer=OVERLAY:2 size=16x16 points=CENTER@F.rwPin/Frame1/Texture3.BOTTOMRIGHT(-1,1.8) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CountBadge"
 F.rwPin/Frame1/FontString2 hidden layer=OVERLAY:3 points=CENTER@F.rwPin/Frame1/Texture4.CENTER(0,-0.3) text="" font="Fonts\\FRIZQT__.TTF",10.5,"OUTLINE" color=1,1,1,1 SetJustifyH("CENTER") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(false)
-F.page/Texture1 layer=BORDER:0 size=330x8 points=TOPLEFT@^.TOPLEFT(0,-402.9) colortex=1,1,1,1 texture="color" SetGradient("VERTICAL",{a=0,b=0.51,g=0.804,r=1},{a=0.055,b=0.51,g=0.804,r=1})
-F.page/Frame3 level=18 size=330x8.35 points=TOPLEFT@^.TOPLEFT(0,-394.9)
+F.page/Texture1 layer=BORDER:0 size=330x8 points=TOPLEFT@^.TOPLEFT(0,-405.3) colortex=1,1,1,1 texture="color" SetGradient("VERTICAL",{a=0,b=0.51,g=0.804,r=1},{a=0.055,b=0.51,g=0.804,r=1})
+F.page/Frame3 level=18 size=330x8.35 points=TOPLEFT@^.TOPLEFT(0,-397.3)
 F.page/Frame3/Texture1 layer=BACKGROUND:0 size=330x8 points=TOPLEFT@^.TOPLEFT(0,0) colortex=1,1,1,1 texture="color" SetGradient("VERTICAL",{a=0.34,b=0.016,g=0.094,r=0.204},{a=0,b=0.016,g=0.094,r=0.204})
 F.page/Frame3/Texture2 layer=ARTWORK:0 size=92.4x1.45 points=TOPLEFT@^.TOPLEFT(0,-6.9) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=1,b=0.141,g=0.361,r=0.463},{a=1,b=0.416,g=0.725,r=0.882})
 F.page/Frame3/Texture3 layer=ARTWORK:0 size=145.2x1.45 points=TOPLEFT@^.TOPLEFT(92.4,-6.9) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=1,b=0.416,g=0.725,r=0.882},{a=1,b=0.416,g=0.725,r=0.882})
 F.page/Frame3/Texture4 layer=ARTWORK:0 size=92.4x1.45 points=TOPLEFT@^.TOPLEFT(237.6,-6.9) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=1,b=0.416,g=0.725,r=0.882},{a=1,b=0.141,g=0.361,r=0.463})
-F.page/Texture2 layer=BORDER:-8 size=330x18.102 points=TOPLEFT@F.page/Texture1.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=1,b=0.098,g=0.106,r=0.11},{a=1,b=0.125,g=0.137,r=0.141})
-F.page/Texture3 layer=BORDER:-8 size=330x24.998 points=TOPLEFT@F.page/Texture1.TOPLEFT(0,-18.102) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=1,b=0.067,g=0.071,r=0.075},{a=1,b=0.098,g=0.106,r=0.11})
-F.page/Texture4 layer=BORDER:-7 size=330x43.1 points=TOPLEFT@F.page/Texture1.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SurfGlow" SetGradient("VERTICAL",{a=0.138,b=0.404,g=0.416,r=0.431},{a=0.138,b=0.404,g=0.416,r=0.431}) SetTexCoord(0,1,0,0.24)
-F.page/Texture5 layer=BORDER:-6 size=330x43.1 points=TOPLEFT@F.page/Texture1.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetGradient("VERTICAL",{a=1,b=0.153,g=0.208,r=0.245},{a=1,b=0.153,g=0.208,r=0.245}) SetTexCoord(0.13,1.419,0.434,0.602)
-F.page/Texture6 layer=BORDER:-5 size=330x21.55 points=TOPLEFT@F.page/Texture1.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerShade" SetGradient("VERTICAL",{a=1,b=0,g=0,r=0},{a=1,b=0,g=0,r=0}) SetTexCoord(0,1,0,0.5)
-F.page/Texture7 layer=BORDER:-5 size=330x21.55 points=TOPLEFT@F.page/Texture1.TOPLEFT(0,-21.55) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerShade" SetGradient("VERTICAL",{a=1,b=0,g=0,r=0},{a=1,b=0,g=0,r=0}) SetTexCoord(0,1,0.5,1)
-F.page/Texture8 layer=BORDER:-3 size=330x43.1 points=TOPLEFT@F.page/Texture1.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0.21,b=0,g=0,r=0},{a=0.21,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
+F.page/Texture2 layer=BORDER:-8 size=330x17.094 points=TOPLEFT@F.page/Texture1.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=1,b=0.098,g=0.106,r=0.11},{a=1,b=0.125,g=0.137,r=0.141})
+F.page/Texture3 layer=BORDER:-8 size=330x23.606 points=TOPLEFT@F.page/Texture1.TOPLEFT(0,-17.094) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=1,b=0.067,g=0.071,r=0.075},{a=1,b=0.098,g=0.106,r=0.11})
+F.page/Texture4 layer=BORDER:-7 size=330x40.7 points=TOPLEFT@F.page/Texture1.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SurfGlow" SetGradient("VERTICAL",{a=0.138,b=0.404,g=0.416,r=0.431},{a=0.138,b=0.404,g=0.416,r=0.431}) SetTexCoord(0,1,0,0.227)
+F.page/Texture5 layer=BORDER:-6 size=330x40.7 points=TOPLEFT@F.page/Texture1.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetGradient("VERTICAL",{a=1,b=0.153,g=0.208,r=0.245},{a=1,b=0.153,g=0.208,r=0.245}) SetTexCoord(0.13,1.419,0.434,0.593)
+F.page/Texture6 layer=BORDER:-5 size=330x20.35 points=TOPLEFT@F.page/Texture1.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerShade" SetGradient("VERTICAL",{a=1,b=0,g=0,r=0},{a=1,b=0,g=0,r=0}) SetTexCoord(0,1,0,0.5)
+F.page/Texture7 layer=BORDER:-5 size=330x20.35 points=TOPLEFT@F.page/Texture1.TOPLEFT(0,-20.35) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerShade" SetGradient("VERTICAL",{a=1,b=0,g=0,r=0},{a=1,b=0,g=0,r=0}) SetTexCoord(0,1,0.5,1)
+F.page/Texture8 layer=BORDER:-3 size=330x40.7 points=TOPLEFT@F.page/Texture1.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0.21,b=0,g=0,r=0},{a=0.21,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
 F.window/Frame5 level=13 points=BOTTOMRIGHT@F.page.BOTTOMRIGHT(0,0);TOPLEFT@F.page.TOPLEFT(0,0) scripts=OnShow
 F.chainBar Button parent=F.window/Frame5 level=19 size=330x28.889 points=TOPLEFT@F.page.TOPLEFT(0,0) fontstring=F.chainBar/FontString1 scripts=OnClick,OnEnter,OnHide,OnLeave,OnMouseDown,OnMouseUp
 F.chainBar/FontString1 layer=OVERLAY:0
@@ -1318,11 +1318,11 @@ F.lock/FontString1 layer=OVERLAY:0
 F.lock/Texture1 layer=BACKGROUND:1 size=18.889x18.889 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RedUp"
 F.lock/Texture2 hidden layer=BACKGROUND:1 size=18.889x18.889 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RedDown"
 F.lock/Texture3 hidden alpha=0.55 layer=BORDER:1 size=18.889x18.889 points=CENTER@^.CENTER(0,0) atlas="128-RedButton-Exit-Highlight" SetBlendMode("ADD")
-F.lock/Texture4 hidden layer=BORDER:0 size=27.778x27.778 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\HereGlow"
-F.lock/Texture5 hidden layer=BORDER:2 size=16.111x16.111 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\HereLight"
-F.lock/Texture6 hidden layer=BORDER:3 size=17.222x17.222 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\ButtonRim"
-F.lock/Texture7 hidden layer=BORDER:4 size=17.222x17.222 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\ButtonRim" SetBlendMode("ADD")
-F.lock/Texture8 layer=ARTWORK:1 size=10x10 points=CENTER@^.CENTER(0,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GlyphLock" SetDesaturated(false)
+F.lock/Texture4 layer=ARTWORK:1 size=10x10 points=CENTER@^.CENTER(0,0) vertex=1,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GlyphLock" SetDesaturated(false)
+F.lock/Texture5 hidden layer=BORDER:2 size=25.556x25.556 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\LitGlow" SetBlendMode("ADD")
+F.lock/Texture6 hidden layer=BORDER:3 size=25.556x25.556 points=CENTER@^.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\LitRing"
+F.lock/Texture7 hidden layer=BORDER:4 size=20x20 points=CENTER@F.lock/Texture4.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GlyphUnlockHalo" SetBlendMode("ADD")
+F.lock/Texture8 hidden layer=ARTWORK:2 size=10x10 points=CENTER@F.lock/Texture4.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GlyphUnlock" SetBlendMode("ADD")
 F.mmMap Frame parent=F.window level=13 mouse size=697x465 points=TOPLEFT@^.TOPLEFT(6.1,-56.57)
 F.mmMap/Texture1 layer=BACKGROUND:0 points=BOTTOMRIGHT@^.BOTTOMRIGHT(0,0);TOPLEFT@^.TOPLEFT(0,0) colortex=0.043,0.039,0.035,1 texture="color"
 F.mmMap/FontString1 layer=OVERLAY:0 points=CENTER@^.CENTER(0,0) text="The game's map can't open here." font="Fonts\\FRIZQT__.TTF",12,"" color=0.773,0.749,0.69,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)

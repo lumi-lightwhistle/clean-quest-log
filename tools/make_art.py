@@ -22,6 +22,7 @@ Sources:
   and squared into tools/art-src/count_disc.png; the pinned-rewards round, 14 Dec 2026).
 - SurfGlow and SurfEdge (the smooth panels' light and side shade), ButtonFace, ButtonRim, GlyphClose and GlyphMax
   (the buttons in a look's own colours) are computed here (round 44, docs/decisions/colours.md), as is TitleDown.
+- LitGlow, LitRing and *Halo (a title bar's button in use, 31 Dec 2026, docs/decisions/header.md) are computed here.
 - RedUp and RedDown (the title bar's buttons, docs/decisions/header.md) are the game's red button cut square: atlases
   128-RedButton-Left and -Right (-c60; -Pressed), the first 88 px of the one, the last 20 of the other, 108 high, and 7 px of
   their shadow round them, at 68 px: twice the 30 px button and its shadow (the game's file has no smaller copies: drawn
@@ -733,6 +734,37 @@ def here_lit(part, n=64):
     return white((d <= 0) * (1 - out * 5.0 / 6.0))
 
 
+def cut_box(x, y, half, cut):
+    """Distance to a square of half-side `half` round (0, 0), its corners cut off by `cut`, as the red buttons'; negative inside."""
+    x, y = np.abs(x), np.abs(y)
+    return np.maximum(np.maximum(x, y) - half, (x + y - (2 * half - cut)) / 2 ** 0.5)
+
+
+def lit_ring(part, n=96):
+    """A title bar's button in use (docs/decisions/header.md), white, 46 px with the 30 px button in its middle: "ring", 2.2 px on its
+    rim, or "glow", from there 7.5 px out and 3.5 px in."""
+    x, y = ss_grid(46.0, 46.0, n, n)
+    x, y = x - 23.0, y - 23.0
+    if part == "ring":
+        d = cut_box(x, y, 15.0, 4.4)
+        return white(((d <= 0) & (d > -2.2)).astype(np.float64))
+    d = cut_box(x, y, 14.0, 3.6)
+    return white(np.where(d > 0, np.clip(1 - d / 7.5, 0, 1) ** 2, np.clip(1 + d / 3.5, 0, 1) ** 1.8))
+
+
+def glyph_halo(name):
+    """The soft light round a lit button's icon, white: the icon without its black copy, spread by 5 of its 64; the texture twice as wide
+    as the icon's, at half its fineness."""
+    a = build(name) / 255.0
+    n = a.shape[0]
+    a = np.pad(a[..., 3] * np.clip(a[..., :3].max(-1) * 1.3, 0, 1), n // 2)
+    at = np.arange(a.shape[0])
+    k = np.exp(-0.5 * ((at[:, None] - at[None, :]) / (5.0 * n / 64)) ** 2)
+    k /= k[len(at) // 2].sum()
+    a = np.clip(k @ a @ k * 1.9, 0, 1)
+    return down(np.dstack([np.ones_like(a)] * 3 + [a]), 2)
+
+
 def title_down(n=64):
     """The dark over a pressed button of the title bar in a look that colours its buttons (docs/decisions/header.md), 30 px with
     9 px corners: black, more under its top, a little light inside its foot, 2 px in."""
@@ -1114,6 +1146,11 @@ TEXTURES = {
     "RedUp": (lambda: copied_png("red_up", 68), 68, 68),
     "RedDown": (lambda: copied_png("red_down", 68), 68, 68),
     "TitleDown": (title_down, 64, 64),
+    "LitGlow": (lambda: lit_ring("glow"), 96, 96),
+    "LitRing": (lambda: lit_ring("ring"), 96, 96),
+    "GlyphCogHalo": (lambda: glyph_halo("GlyphCog"), 64, 64),
+    "GlyphUnlockHalo": (lambda: glyph_halo("GlyphUnlock"), 64, 64),
+    "FoldArrowHalo": (lambda: glyph_halo("FoldArrow"), 32, 32),
     "PathArrow": (path_arrow, 64, 64),
     "PathCut": (path_cut, 40, 96),
     "PathShade": (path_shade, 64, 64),

@@ -96,6 +96,31 @@ T.catches("SetShown(not own and down", "Hide(")
 -- the title buttons red under a look's own colour
 T.catches("SetShown(not own and not ", "SetShown(not ")
 
+T.test("in use, its ring and its icon shine, each icon with its own halo; pressed, the shine goes with the icon (31 Dec 2026)", function()
+	local ns = open()
+	local F, press = ns.F, ns.U(ns.Layout.redSquare.press)
+	for name, b in pairs({ GlyphCog = F.cog, GlyphUnlock = F.lock }) do
+		T.eq(b.lights[1]:IsShown(), false, name .. " not in use")
+		b:Click()
+		for i, t in ipairs(b.lights) do
+			T.ok(t:IsShown(), name .. " in use " .. i)
+		end
+		T.eq(b.lights[3]:GetTexture(), ns.MEDIA .. name .. "Halo", "its own halo")
+		T.eq(b.lights[4]:GetTexture(), b.glyph:GetTexture(), name .. ": the icon it shows")
+		T.eq(b.lights[2]:GetVertexColor() > 0.9, true, name .. ": the ring gold")
+		local x, y = WOW.AbsRect(b.lights[4])
+		WOW.RunScript(b, "OnEnter")
+		WOW.RunScript(b, "OnMouseDown", "LeftButton")
+		local x2, y2 = WOW.AbsRect(b.lights[4])
+		T.near(x2 - x, press, 1e-6, name .. " pressed: right with its icon")
+		T.near(y2 - y, -press, 1e-6, name .. " pressed: and down")
+		WOW.RunScript(b, "OnMouseUp", "LeftButton")
+		WOW.RunScript(b, "OnLeave")
+	end
+end)
+T.catches('L.lock.glyph, "GlyphUnlock")', 'L.lock.glyph, "GlyphCog")')
+T.catches('t:SetPoint("CENTER", b.glyph, "CENTER"', 't:SetPoint("CENTER", b, "CENTER"')
+
 T.test("the title bar's four: as wide, each with a gold icon, none of the art their button came with", function()
 	T.MockLog()
 	local ns = T.Load({})
@@ -261,11 +286,14 @@ T.test("in use the rim is the look's gold, pressed or pointed at too, and in a n
 		local own = C.art.btn ~= nil
 		for _, b in ipairs({ F.cog, F.lock }) do
 			lit(b, true, look .. " in use")
-			for i = 1, 3 do
+			for i, deep in pairs({ [1] = 0.86, [3] = 0.82 }) do
 				local r, g, bl = b.lights[i]:GetVertexColor()
-				T.ok(r == C.hereName[1] and g == C.hereName[2] and bl == C.hereName[3], look .. ": its highlight, light " .. i)
+				T.near(r + g + bl, C.hereName[1] + C.hereName[2] * deep + C.hereName[3], 1e-6, look .. ": its highlight, light " .. i)
 			end
-			T.near(select(4, b.lights[2]:GetVertexColor()), own and 0.16 or 0.3, 1e-6, look .. ": how warm")
+			local ring = { b.lights[2]:GetVertexColor() }
+			for n = 1, 3 do
+				T.ok(ring[n] >= C.hereName[n] - 1e-6, look .. ": the ring no darker")
+			end
 			WOW.RunScript(b, "OnEnter")
 			lit(b, true, look .. " pointed at")
 			WOW.RunScript(b, "OnMouseDown", "LeftButton")

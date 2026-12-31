@@ -64,6 +64,9 @@ ns.SETTINGS = {
 	repMedal = { bool = false, redraw = "page", over = "medal", gate = questie, needs = ns.NO_QUESTIE,
 		label = "Reputation reward",
 		note = "Some quests make a group in the game like you more. This shows how much, next to the coins" },
+	-- The medallions (L.SetMedalSize): a tenth smaller than they were (the user, 31 Dec 2026).
+	medalSize = { min = 70, max = 120, step = 5, default = 90, show = percent, redraw = "page", fine = true,
+		label = "Reward icon size", note = "How big the round XP and coin icons are" },
 	-- 100: three times the approved picture's (UI/Page/PageSlots.lua).
 	chooseStrong = { min = 0, max = 100, step = 5, default = 40, show = percent, redraw = "RenderChooseBox", fine = true,
 		label = "Box around rewards", note = "How bright \226\128\156Choose 1\226\128\157 is" },

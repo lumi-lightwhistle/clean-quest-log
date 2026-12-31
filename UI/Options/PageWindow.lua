@@ -56,7 +56,7 @@ ns.OPTION_PAGES = {
 	{ name = "Zone bars", build = K.BarsPage, shows = "zones", fields = { "texHeads", "texHeadsStrong", "zoneHigh", "headMark", "headMarkAt" } },
 	{ name = "List size", build = K.SizePage, shows = "list",
 		fields = { "headText", "headHeight", "zoneGap", "questText", "listGap", "questPad", "questIndent" } },
-	{ group = "Quests", name = "Quest page", build = K.QuestPage, shows = "page", fields = { "swapMotion", "repMedal", "chooseStrong" } },
+	{ group = "Quests", name = "Quest page", build = K.QuestPage, shows = "page", fields = { "swapMotion", "repMedal", "medalSize", "chooseStrong" } },
 	{ name = "Quest chain", build = K.ChainPage, shows = "chain", fields = { "mapChain", "chainRows" } },
 	{ group = "General", name = "Map", build = map, shows = "page", fields = { "dimOthers", "hideFrames" } },
 	{ name = "Window", build = window, shows = "list", fields = windows },

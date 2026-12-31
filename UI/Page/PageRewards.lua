@@ -50,14 +50,11 @@ end
 local made = {}
 function K.MAKE.medals(content)
 	local m = CreateFrame("Frame", nil, content)
-	m:SetSize(U(RW.medal.d), U(RW.medal.d))
 	m.seat = m:CreateTexture(nil, "BACKGROUND")
 	m.seat:SetTexture(MEDIA .. "MedalSeat")
-	m.seat:SetSize(U(RW.medal.seat), U(RW.medal.seat))
 	m.seat:SetPoint("CENTER", m, "CENTER", 0, 0)
 	m.icon = m:CreateTexture(nil, "ARTWORK") -- (m.wide: with its figure, units)
-	m.icon:SetPoint("TOPLEFT", m, "TOPLEFT", U(RW.medal.inset), -U(RW.medal.inset))
-	m.icon:SetSize(U(RW.medal.d - 2 * RW.medal.inset), U(RW.medal.d - 2 * RW.medal.inset))
+	m.icon:SetPoint("CENTER", m, "CENTER", 0, 0)
 	if m.CreateMaskTexture then
 		local mask = m:CreateMaskTexture()
 		mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
@@ -68,13 +65,11 @@ function K.MAKE.medals(content)
 	m.ring:SetTexture(MEDIA .. "MedalRing")
 	ns.PaintLine(m.ring)
 	m.ring:SetPoint("TOPLEFT", m, "TOPLEFT", 0, 0)
-	m.ring:SetSize(U(RW.medal.d), U(RW.medal.d))
 	m.text = ns.Text(m, RW.medal.fig, C.ink, nil, "OVERLAY", false)
 	m.text:SetPoint("LEFT", m.ring, "RIGHT", U(RW.medal.gap), -U(RW.medal.down))
 	m.badge = m:CreateTexture(nil, "OVERLAY", nil, 2)
 	m.badge:SetTexture(MEDIA .. "CountBadge")
 	m.badge:SetSize(U(RW.medal.badge), U(RW.medal.badge))
-	m.badge:SetPoint("CENTER", m.ring, "BOTTOMRIGHT", -U(RW.medal.bx), U(RW.medal.by))
 	m.count = ns.Text(m, L.type.small, C.rwBadge, nil, "OVERLAY", false)
 	m.count:SetFont(ns.FRIZ, L.type.small * L.k, "OUTLINE")
 	m.count:SetDrawLayer("OVERLAY", 3)
@@ -86,6 +81,21 @@ function K.MAKE.medals(content)
 	made[#made + 1] = m
 	ns.ArmRightBack(m) -- a right-click goes Back, as anywhere on the page (UI/Frame/Swap.lua)
 	return m
+end
+
+-- One at the size they have now (L.SetMedalSize).
+local function sized(m)
+	local M = RW.medal
+	if m.d == M.d then
+		return
+	end
+	m.d = M.d
+	local d, icon = U(M.d), U(M.d - 2 * M.inset)
+	m:SetSize(d, d)
+	m.ring:SetSize(d, d)
+	m.icon:SetSize(icon, icon)
+	m.seat:SetSize(U(M.seat), U(M.seat))
+	m.badge:SetPoint("CENTER", m.ring, "BOTTOMRIGHT", -U(M.bx), U(M.by))
 end
 
 -- Reputation's (all: every one there is), wherever they are: they come and go softly while the settings are open (UI/Frame/Blend.lua).
@@ -103,6 +113,7 @@ local function medalList(ctx, s)
 	local list = {}
 	local function add(icon, line, text, rep)
 		local m = K.Next(ctx, "medals")
+		sized(m)
 		if m.line ~= line then -- a pooled one, refilled for another kind: its picture, crop and colour
 			m.line = line
 			m.icon:SetTexture(icon)
@@ -177,6 +188,7 @@ end
 -- The block: pinned at the page's foot (always since 17 Dec 2026; K.PinRewards says what it pinned), else (a block that
 -- fits no step, or the items the pin left out) in the page's flow under a Rewards heading.
 function K.AddRewards(ctx)
+	L.SetMedalSize(ns.Setting("medalSize"))
 	local q, e = ctx.q, ctx.e
 	local choices, rewards = e.choices or {}, e.rewards or {}
 	if #choices == 1 and not e.some then -- one to "choose" is no choice: you get it, as the game's own log says

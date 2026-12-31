@@ -39,16 +39,24 @@ function AREAS.choose(put)
 	end
 end
 
-function AREAS.medal(put)
+local function medals(put, all)
 	local out, seen = L.opt.medal, false
-	for _, all in ipairs({ false, true }) do
-		for _, m in ipairs(seen and {} or ns.RepMedals(all)) do
-			if m:IsVisible() then
-				seen = true
-				put(m, nil, { -out[1], -out[2], m.wide + 2 * out[1], L.rw.medal.d + 2 * out[2] })
-			end
+	for _, m in ipairs(ns.RepMedals(all)) do
+		if m:IsVisible() then
+			seen = true
+			put(m, nil, { -out[1], -out[2], m.wide + 2 * out[1], L.rw.medal.d + 2 * out[2] })
 		end
 	end
+	return seen
+end
+
+function AREAS.medal(put)
+	return medals(put) or medals(put, true)
+end
+
+-- XP, the coins and the reputation: all there are.
+function AREAS.medals(put)
+	medals(put, true)
 end
 
 -- The map beside the settings.

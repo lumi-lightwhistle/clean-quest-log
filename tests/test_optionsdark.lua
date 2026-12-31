@@ -199,9 +199,15 @@ T.test("on a quest's page: the box you choose from, the reputation beside the co
 	for _, m in ipairs(ns.RepMedals(true)) do
 		T.ok(m.rep or not m:IsVisible() or dark(ns, m) > 0.5, "the others dark")
 	end
+	leave(r)
+	enter(lineOf(ns, p, "Reward icon size"))
+	WOW.Advance(SOON)
+	T.eq(lit(true), 3, "their size: all of them")
 	T.ok(dark(ns, ns.F.pageBlocks.title) > 0.98)
 	T.eq(#ns.errors, 0)
 end)
+
+T.catches("\tmedals(put, true)", "\tmedals(put)")
 
 T.test("it follows the list as it scrolls, and goes with the settings", function()
 	local ns = open({ headHeight = 10, listGap = 8 })
