@@ -41,9 +41,8 @@ step gives'".
    shown, the pane opened, another quest, its rows changed: `ns.JumpChain`) the current quest's row is at the top
    (held back at the content's end); an ordinary redraw keeps your scroll.
 2. The party: `Data/Party.lua` ports Clean Quest Tracker's detection (`Tracker/Party.lua`):
-   `C_QuestLog.IsUnitOnQuest`, the party-progress tooltip data when that answers
-   "secret", then Questie's sync (`QuestieComms:GetQuest`), in that order; a member counts on a row when on its
-   quest. Only Questie's sync can see a member on a step you aren't on yourself (done or
+   `C_QuestLog.IsUnitOnQuest` and Questie's sync (since 31 Dec 2026 what was last known is kept: `party.md`, "The number
+   holds still"); a member counts on a row when on its quest. Only Questie's sync can see a member on a step you aren't on yourself (done or
    later steps): without Questie, only the current step can show a count. CQL sends nothing and does not hook
    Questie (CQT post-hooks its comms; CQL's 1 s watchdog, `ns.CheckChainParty`, redraws the pane when the counts
    change instead). Shown as CQT's own icon (`Media/PartyIcon.tga`, copied byte for byte via `tools/art-src/`) and

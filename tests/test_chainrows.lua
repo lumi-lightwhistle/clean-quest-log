@@ -821,6 +821,7 @@ local function party(ns, boOn)
 		end
 		return old(self, name)
 	end
+	WOW.Fire("GROUP_ROSTER_UPDATE")
 end
 
 T.test("the party on each step: the quest list's pill on its name's line, the names under the pointer", function()
@@ -855,7 +856,8 @@ T.test("the party on each step: the quest list's pill on its name's line, the na
 	T.ok(cur.over and cur.light:IsShown(), "the row stays lit under it")
 	WOW.RunScript(cur.party, "OnLeave")
 	T.eq(cur.over, nil)
-	-- another member, the same count: the names follow within a second
+	-- another member, the same count: the names follow within a second (they have been close by for a while)
+	WOW.Advance(5)
 	WOW.party[1].quests[6184], WOW.party[2].quests[6184] = nil, true
 	WOW.Advance(1.05)
 	T.eq(cur.party.label:GetText(), "1")

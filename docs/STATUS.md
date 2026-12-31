@@ -6,7 +6,7 @@
 
 ## The rework (`docs/rework.md`): 1 to 5 in game, committed 25 Dec
 - Next: the user's fight test; "To see in the game"; 6.
-- The user's word: frozen names; 4-12, 4-14 ("Stage 5").
+- The user's word: frozen names; 4-12, 4-14.
 
 ## 82, the settings again, Edit mode gone (`settings.md`, `colours.md`): closed 25 Dec
 - Next: "Show quest icons from", More: not seen. The game folder's 18 old files: the user's word.
@@ -52,4 +52,4 @@
 - 77 (`quest-gold.md`): in game. Not: under 60, 2+ reputations.
 - 84 (`chain.md`), side quests, 86 (chains need Questie, `app.md`): in game.
 - 91, medallion size, lit cog, lock (`medallions.md`, `header.md`): in game.
-- 85: icon. 88: `party.md`. 90 (`quest-rewards.md`), portals: in game.
+- 85: icon. 88: `party.md` (steady count: unseen). 90 (`quest-rewards.md`), portals: in game.

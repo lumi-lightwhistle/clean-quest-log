@@ -37,3 +37,19 @@ Shown as pictures; picked: **A, Teal pill** with **1, Each goal under the name**
 - `/run CleanQuestLog._internal.Party.fake = 2` shows two with your own progress; `= nil` ends it.
 - Not known: whether the game answers for a quest that isn't in your log (nobody is counted there without Questie, which has it).
 - Built, on top of the reward backup (87), seen in game by the user 28 Dec ("Looks good"); not with a real party, nor in a fight.
+
+## The number holds still (31 Dec 2026)
+Asked for: the party number goes up and down when you change zones though nobody takes or hands in a quest; "the best possible, most stable
+version", in both add-ons (Clean Quest Tracker has the same, in its decisions on the party badge).
+- Cause: the game most likely knows only the quests of members near you, and says no of the others just as it does of somebody who isn't on
+  it. Every no was believed. Not proven on Forever: `/cqt party` with a member in another zone tells.
+- What was last known of a member is kept, and only news changes it (`onQuest`, `Data/Party.lua`): the game's yes; its no once they have been
+  in sight for 3 seconds; Questie hearing of a quest it hadn't, or losing one it had. Somebody far away isn't news, nor is your loading screen.
+- In a group the party is looked at once a second, the log shut and in a fight too (`P.Watch`): what a member has is learnt while they are near.
+  Out of a group nothing runs. Nothing is kept over a `/reload`.
+- A step that isn't in your log has Questie's word alone, as before. The game's party-progress data no longer counts anybody (it knows the
+  same members as the game's own answer); the hover still reads goals from it.
+- Questie means to close its insides to other add-ons and answer through `Questie.API.GetPartyQuestProgress` (its pull request 8459, open on
+  31 Dec 2026): that is asked first when it is there. The hover's goals go through the same question.
+- Known limit: somebody far away without Questie who hands a quest in stays counted until you meet.
+- Not seen in the game, nor with a real party.

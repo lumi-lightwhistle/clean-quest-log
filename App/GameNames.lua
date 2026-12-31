@@ -16,8 +16,8 @@ ABANDON_QUEST_CONFIRM ABANDON_QUEST_CONFIRM_WITH_ITEMS ACCEPT CANCEL COMPLETE Cl
   IsMouseButtonDown IsShiftKeyDown MAP_AND_QUEST_LOG OBJECTIVES_WATCH_TOO_MANY PlaySound QuestScrollFrame RAID_CLASS_COLORS
   REPUTATION RegisterStateDriver SOUNDKIT STOP_SUPER_TRACK_QUEST SUPER_TRACK_QUEST SetCVar SetOverrideBindingClick SlashCmdList
   SmartNavigation SmartNavigation_MarkScrollFrameMaintainPreviousButtonOnScroll StaticPopup_Visible UIErrorsFrame UIParent
-  UISpecialFrames UnitClass UnitExists UnitFactionGroup UnitGUID UnitLevel UnitName UnitRace UnitXP UnitXPMax WORLD WorldFrame
-  date debugprofilestop debugstack geterrorhandler getmetatable hooksecurefunc issecretvalue issecurevariable
+  UISpecialFrames UnitClass UnitExists UnitFactionGroup UnitGUID UnitIsVisible UnitLevel UnitName UnitRace UnitXP UnitXPMax WORLD
+  WorldFrame date debugprofilestop debugstack geterrorhandler getmetatable hooksecurefunc issecretvalue issecurevariable
 C_AddOns: GetAddOnMetadata IsAddOnLoaded
 C_CurrencyInfo: GetCoinTextureString
 C_GameRules: IsGameRuleActive
