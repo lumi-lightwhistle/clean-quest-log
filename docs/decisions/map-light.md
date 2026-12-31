@@ -93,7 +93,7 @@ to the user"; the grey "?" "would stay there until I close ... the quest page". 
 The user: "improve upon the spacing here ... whenever the objective is in another zone ... a bit more high quality looking". It had 8, 11, 15, 10
 and 12 px between things and 7 at its sides, and its second line was as big as the name (`line` stood twice in `L.mm.small`: 23 for 21). Three shown;
 picked 2: "edge to edge". The map meets the box's frame at both sides, no line of its own there; 14 px clear everywhere else; the smaller words
-21. A name too long for it ends in "...". Not in game yet.
+21. A name too long for it ends in "...". Released, not seen in game yet.
 
 ## Seen in game (23 Dec 2026, round 52)
 The list lighting nothing; a quest opened from the list and from its map icon (bright, rings and name) and from the tracker

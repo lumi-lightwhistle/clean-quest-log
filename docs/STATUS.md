@@ -2,14 +2,14 @@
 
 3 KB.
 
-## CurseForge project 1903041, MIT; 1.0.0 out 25 Dec (`RELEASING.md`)
+## CurseForge project 1903041, MIT; 1.7.0 out 31 Dec (`RELEASING.md`)
 
 ## The rework (`docs/rework.md`): 1 to 5 in game, committed 25 Dec
 - Next: the user's fight test; "To see in the game"; 6.
-- The user's word: frozen names; 4-12, 4-14.
+- The user's word: frozen names ("Stage 5").
 
 ## 82, the settings again, Edit mode gone (`settings.md`, `colours.md`): closed 25 Dec
-- Next: "Show quest icons from", More: not seen. The game folder's 18 old files: the user's word.
+- Next: "Show quest icons from", More: not seen.
 
 ## Map mode: on `main`. Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
 - In game: all but the settings' map at 120%.
@@ -28,24 +28,23 @@
   the list on the left.
 - Search clears (`header.md`): not: combat, a map icon, row menu.
 
-## 87, our own list of quests' choices (`quest-rewards.md`, `feat/reward-backup`): merged 28 Dec
+## 87, our own list of quests' choices (`quest-rewards.md`): in 1.5.0
 - In game: 800 of 800 right. Next: once the game was shut, `quest_choices.py` again (late answers).
 
-## 89, other add-ons on the map (`map.md`, `fix/window-over-map`): in 1.6.0
+## 89, other add-ons on the map (`map.md`): in 1.6.0
 - Not: a fight, OpenMap.
 
 ## Next
 - No XP bar at 60 (`xp-bar.md`): in game. Not: a real level-up.
 - Page links (43): a star chart awaits a pick. https://claude.ai/artifact/6ZgMxYYXoKyZoTjXvJseVU
-- Polish (44): committed. Not in game: the log on the left, combat, a failed quest.
+- Polish (44): not in game: the log on the left, combat, a failed quest.
 - In game: 46 (`panel-texture.md`; 45's zipped there), 47, 50, 51, the defaults (`settings.md`), gaps (`list-left.md`), 57 (`page.md`),
   the stone.
 - Closed in combat (`map-view.md`): in game. Not: `/cql`, "!", a locked map.
 - 49, 52 to 63, 65, 66 (with 48), 71 to 74, links (their files: `decisions.md`): in game. Not: zone maps always (59);
-  +8, flush, glide (56); 4 fixes of 74.
-- 64: the map card (`map-light.md`), the fold button (`header.md`), a bar for each zone (`chain-panel.md`): copied, unseen, committed.
+  +8, flush, glide (56).
+- 64: the map card (`map-light.md`), the fold button (`header.md`), a bar for each zone (`chain-panel.md`): released, unseen.
 - 67 (`panel-texture.md`): nine list backgrounds: in game.
-  Next: title pieces T1, T4, a quieter frame.
 - 69 (`colours.md`): finished steps green: in game. No toast (`app.md`).
 - 70 (`carved-lines.md`): 1f in game. C1a: unseen.
 - 75 (`settings-feel.md`): in game; example chain (`settings.md`). Not: fight, ChainBlend.
