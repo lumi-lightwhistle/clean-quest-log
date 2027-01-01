@@ -1,5 +1,5 @@
 -- Clean Quest Log: scrolling without scroll frames: the slim pixel scroll (the page's and the drawer's), the wheel's
--- glide and the thumbs' drag (the list, the page, the chain pane).
+-- glide and the thumbs' drag (the list, the page, the chain pane). How a bar looks: Core/ScrollBar.lua.
 local _, ns = ...
 local L = ns.Layout
 local U = ns.U
@@ -23,18 +23,23 @@ function ns.ScrollOver(content, area, x)
 	end
 end
 
+local ahead = 0 -- how far the pane a glide is drawing has still to go
+
 -- The bar of what is `total` tall, `H` of it seen, `off` down it: `right` in from the area's right edge, on a track `top` down the area and
 -- `run` long; none when all of it is seen. With its grip (ns.ThumbDrag).
 function ns.PlaceThumb(thumb, area, off, total, H, right, top, run)
 	local last = total - H
 	if last > 0 then
-		local th = max(L.thumb.minH, run * H / total)
+		local th = ns.BarLength(run, H / total)
 		thumb:ClearAllPoints()
 		thumb:SetPoint("TOPRIGHT", area, "TOPRIGHT", -U(right), -U(top + min(off / last, 1) * (run - th)))
 		thumb:SetHeight(U(th))
-		thumb:Show()
+		local seen = thumb:IsVisible()
+		thumb.ending = max(0, min((off + ahead) / last, 1)) -- where its glide ends, as `at` (ScrollThread.lua)
+		ns.ShowBar(thumb, true)
+		ns.MoveBar(thumb, right, top, run, th, min(off / last, 1), seen)
 	else
-		thumb:Hide()
+		ns.ShowBar(thumb, false)
 	end
 	ns.ShowGrip(thumb, last > 0)
 end
@@ -78,7 +83,9 @@ local function glide(dt)
 		if moved(g, now) then
 			glides[key] = nil
 		else
+			ahead = g.to - v
 			g.at = g.set(v)
+			ahead = 0
 			if g.at ~= v or v == g.to then
 				glides[key] = nil
 			else
@@ -93,7 +100,7 @@ end
 -- redrawn meanwhile kept, as glide drops it); one that fails again is passed by.
 local function glideEnd()
 	local list = glides
-	glides = {}
+	glides, ahead = {}, 0
 	for _, g in pairs(list) do
 		local ok, now = pcall(g.get)
 		if ok and not moved(g, now) then
@@ -156,7 +163,7 @@ function ns.ThumbDrag(area, thumb, key, get, set, info)
 		end
 		local total, H, hi, run = info()
 		run = run or H
-		local th = math.max(ns.Layout.thumb.minH, run * H / total)
+		local th = ns.BarLength(run, H / total)
 		if total <= H or run <= th then
 			return true
 		end
@@ -180,20 +187,18 @@ function ns.ThumbDrag(area, thumb, key, get, set, info)
 	return grip
 end
 
--- The page review's "Only when needed" (14 Dec 2026; every pane's bar since): a pane's scroll bar shows only while
--- the pointer is on the pane or the bar is being dragged; the pointer checked a few times a second while the window
--- is open (children take the pointer, so the pane's own OnEnter / OnLeave can't tell). It fades in softly over
--- L.barFade.inT, eased (smoothstep), and is gone at once when the pointer leaves; alpha is set only while it changes.
--- Its grip still takes a drag where the bar would be. A pane that can't scroll (ns.ShowGrip's thumb.overflow off) is
--- not watched once its bar has faded out.
+-- A pane's scroll bar is there as long as there is more to see, dim (L.barFade.dim), and bright while the pointer is on the pane or the bar
+-- is dragged (round 92, docs/decisions/scroll-bar.md); the pointer checked a few times a second while the window is open (children take the
+-- pointer, so the pane's own OnEnter / OnLeave can't tell). Soft both ways; alpha is set only while it changes. A pane that can't scroll
+-- (ns.ShowGrip's thumb.overflow off) is not watched once its bar is dim.
 local HOVER_EVERY = 0.05
-local function smooth(t)
-	return t * t * (3 - 2 * t)
-end
 function ns.HoverThumb(pane, thumb)
-	local inT = L.barFade.inT
+	local T = L.barFade
 	local acc, over, v = 0, false, 0
-	thumb:SetAlpha(0)
+	local function lit()
+		thumb:SetAlpha(T.dim + (1 - T.dim) * ns.Smooth(v))
+	end
+	lit()
 	ns.WhileShown(pane, "scroll bar", function(dt, first)
 		if not thumb.overflow and v == 0 then
 			return
@@ -204,14 +209,15 @@ function ns.HoverThumb(pane, thumb)
 			over = (thumb.grip and thumb.grip.dragging) or pane:IsMouseOver() or ns.PadOn(pane, true) -- one widget call a check
 		end
 		if over and v < 1 then
-			v = min(1, v + dt / inT)
-			thumb:SetAlpha(smooth(v))
+			v = min(1, v + dt / T.inT)
+			lit()
 		elseif not over and v > 0 then
-			v = 0
-			thumb:SetAlpha(0)
+			v = first and 0 or max(0, v - dt / T.outT)
+			lit()
 		end
-	end, function() -- after an error (ST1): the bar left showing where the pane scrolls
-		thumb:SetAlpha(thumb.overflow and 1 or 0)
+	end, function() -- after an error (ST1): bright
+		v = 1
+		lit()
 	end)
 end
 

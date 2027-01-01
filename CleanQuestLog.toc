@@ -34,6 +34,9 @@ Core\ColorsList.lua
 Core\Widgets.lua
 Core\Clock.lua
 Core\Scroll.lua
+Core\ScrollBar.lua
+Core\ScrollStitch.lua
+Core\ScrollThread.lua
 Core\Motion.lua
 Core\Draw.lua
 Core\Items.lua

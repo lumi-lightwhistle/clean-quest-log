@@ -5,6 +5,7 @@ F.chainTabs/Button1/Texture2 layer=BACKGROUND:-8 size=118x28.889 points=TOPLEFT@
 F.chainTabs/Button2/FontString2 layer=OVERLAY:0 points=CENTER@^.TOP(0,-13.693) text="Rewards" font="Fonts\\FRIZQT__.TTF",12,"" color=0.957,0.941,0.91,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainTabs/Button2/Texture3 layer=BACKGROUND:-8 size=118x28.889 points=TOPLEFT@^.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetGradient("HORIZONTAL",{a=1,b=0.131,g=0.179,r=0.21},{a=1,b=0.131,g=0.179,r=0.21}) SetTexCoord(0.461,0.921,0.282,0.395)
 F.drawerArea Frame parent=F.drawerBody hidden level=5 strata=MEDIUM size=236x231.111 points=TOPLEFT@^.TOPLEFT(0,-28.889) SetClipsChildren(true)
+F.drawerBody/Frame1 hidden level=13 strata=MEDIUM points=BOTTOMRIGHT@F.drawerArea.BOTTOMRIGHT(0,0);TOPLEFT@F.drawerArea.TOPLEFT(0,0)
 F.tabArea Frame parent=F.drawerBody level=5 strata=MEDIUM size=236x231.111 points=TOPLEFT@^.TOPLEFT(0,-28.889) SetClipsChildren(true)
 F.tabContent Frame parent=F.tabArea level=6 strata=MEDIUM size=236x231.111 points=TOPLEFT@^.TOPLEFT(0,0)
 F.tabContent/Frame1 level=7 size=236x18.889 points=TOPLEFT@^.TOPLEFT(0,-4.444)
@@ -95,6 +96,7 @@ F.tabContent/Frame8/Texture8 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@^.T
 F.tabContent/Frame8/Texture9 hidden layer=ARTWORK:3 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.49,b=0.197,g=0.448,r=0.184},{a=0.49,b=0.383,g=0.87,r=0.357}) SetTexCoord(0.5,0.5,0,1)
 F.tabContent/Frame8/Texture10 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@^.TOPLEFT(14.5,-217.874) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.49,b=0.197,g=0.448,r=0.184},{a=0.49,b=0.383,g=0.87,r=0.357}) SetTexCoord(0.5,1,0,1)
 F.tabContent/Frame9 level=7 mouse size=213.778x23.889 points=TOPLEFT@^.TOPLEFT(11.111,-202.222) scripts=OnEnter,OnHide,OnLeave
+F.drawerBody/Frame5 level=13 strata=MEDIUM points=BOTTOMRIGHT@F.tabArea.BOTTOMRIGHT(0,0);TOPLEFT@F.tabArea.TOPLEFT(0,0)
 F.tray Frame parent=F.drawerBody hidden level=5 strata=MEDIUM mouse size=236x33.333 points=TOPLEFT@^.TOPLEFT(0,-222.778)
 F.tray/FontString1 layer=OVERLAY:0 size=84x- points=TOPLEFT@^.TOPLEFT(68.333,-5.065) text="One or more of 2" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.929,0.914,0.882,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.tray/FontString2 layer=OVERLAY:0 size=63x- points=TOPLEFT@^.TOPLEFT(68.333,-17.287) text="Final reward" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.667,0.651,0.624,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)

@@ -733,7 +733,7 @@ T.test("the whole chain, scrolled to your step whenever it comes into view; an o
 	T.eq(S.panel.off, off, "an ordinary redraw leaves your scroll alone")
 end)
 
-T.test("scrolling: the panel at the map's height, the slim hover bar, its drag, the wheel, the soft ends", function()
+T.test("scrolling: the panel at the map's height, the slim bar, its drag, the wheel, the soft ends", function()
 	local ns = open(3509)
 	local F, L = ns.F, ns.Layout
 	local V = ns.DrawerKit.StepsView
@@ -751,13 +751,14 @@ T.test("scrolling: the panel at the map's height, the slim hover bar, its drag, 
 		"over the rows and their line")
 	do -- the bar drags (ns.ThumbDrag), directly, then goes back to the top
 		local H, total = ns.DrawerKit.ChainAreaH(), V.total
-		local th = math.max(L.thumb.minH, H * H / total)
+		local run = H - L.lbar.top -- its track, clear of the line over it
+		local th = ns.BarLength(run, H / total)
 		local scale = F.drawerArea:GetEffectiveScale()
 		WOW.cursorY = 1000
 		WOW.RunScript(grip, "OnMouseDown", "LeftButton")
 		WOW.cursorY = 1000 - ns.U(4) * scale
 		WOW.NextFrame()
-		T.near(ns.S.panel.off, math.min(total - H, 4 * (total - H) / (H - th)), 0.001, "4 down the track")
+		T.near(ns.S.panel.off, math.min(total - H, 4 * (total - H) / (run - th)), 0.001, "4 down the track")
 		WOW.cursorY = 1000
 		WOW.NextFrame()
 		T.eq(ns.S.panel.off, 0, "back to the top")
@@ -769,13 +770,19 @@ T.test("scrolling: the panel at the map's height, the slim hover bar, its drag, 
 		T.near(ab.x + ab.w - (tb.x + tb.w), L.lbar.r, 0.01, "lbar.r in from the edge")
 		T.ok(rr.x + rr.w - ns.U(L.chainRow.r) <= tb.x + 1e-6, "in the room at the rows' right")
 		WOW.Advance(0.1)
-		T.eq(F.drawerThumb:GetAlpha(), 0, "hidden at rest")
+		T.eq(F.drawerThumb:GetAlpha(), L.barFade.dim, "there, dim, with the pointer elsewhere")
 		WOW.mouseOver[F.drawerBody] = true
 		WOW.Advance(1)
-		T.eq(F.drawerThumb:GetAlpha(), 1, "shown with the pointer on the chain")
+		T.eq(F.drawerThumb:GetAlpha(), 1, "bright with the pointer on the chain")
 		WOW.mouseOver[F.drawerBody] = nil
 		WOW.Advance(1)
-		T.eq(F.drawerThumb:GetAlpha(), 0, "gone when it leaves")
+		T.eq(F.drawerThumb:GetAlpha(), L.barFade.dim, "dim again when it leaves")
+		T.ok(not F.tabThumb:IsVisible() and F.drawerThumb:IsVisible(), "the steps' alone")
+		ns.S.panel.view = "rewards"
+		ns.DrawerKit.PlaceViews()
+		T.ok(not F.drawerThumb:IsVisible(), "gone with its view")
+		ns.S.panel.view = "steps"
+		ns.DrawerKit.PlaceViews()
 	end
 	-- text goes on whole pixels of the screen by itself, art doesn't: all of it stands on one, at rest and on the way
 	local function between()

@@ -3,7 +3,6 @@
 -- scrolled by S.listPos units, and a draggable thumb. Creates ns.ListKit for the UI/List files.
 local _, ns = ...
 local L = ns.Layout
-local C = ns.C
 local F = ns.F
 local Logic = ns.Logic
 local max, min = math.max, math.min
@@ -133,20 +132,15 @@ function ns.BuildList()
 	K.AddRows()
 	F.listFade = buildFade(holder)
 	F.listFadeTop = buildFade(holder, true)
-	-- The slim bar (L.lbar) in from the area's right edge (L.thumb.r), in the lane the rows leave (L.thumb.w); its grip, wider than the
-	-- bar, drags the list (ns.ThumbDrag: directly, no glide).
-	local rail = CreateFrame("Frame", nil, holder) -- over the fades and your zone's card
-	rail.raise = 9 -- kept by ns.SetTreeLevel
-	rail:SetFrameLevel(holder:GetFrameLevel() + rail.raise)
-	rail:SetAllPoints(area)
-	local thumb = rail:CreateTexture(nil, "OVERLAY")
+	-- The slim bar (L.lbar) in from the area's right edge (L.thumb.r), in the lane the rows leave (L.thumb.w), over the fades and your zone's
+	-- card (the holder's + 9); its grip, wider than the bar, drags the list (ns.ThumbDrag: directly, no glide).
+	local thumb = ns.ScrollBar(pane, area, 11)
+	thumb.left = ns.Px(1) -- midway between the tick boxes and the frame, to the pixel
 	F.listThumb = thumb
-	ns.PaintSolid(thumb, C.thumb)
-	thumb:SetWidth(U(L.lbar.w))
-	thumb:Hide()
+	F.listRail = thumb.rail
 	F.listGrip = ns.ThumbDrag(area, thumb, "list", K.ListPos, K.SetListPos, K.ListRange)
 	F.listGrip:SetHitRectInsets(-U(L.lbar.gap), -U(L.lbar.hit), 0, 0) -- not over the rows
-	ns.HoverThumb(pane, thumb) -- shown only while the pointer is on the list, as the page's
+	ns.HoverThumb(pane, thumb)
 	pane:EnableMouseWheel(true)
 	pane:SetScript("OnMouseWheel", function(_, delta)
 		K.Wheel(-delta * WHEEL * L.row.h)

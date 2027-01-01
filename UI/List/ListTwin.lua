@@ -95,7 +95,7 @@ local function stack()
 	at(A, 8, H)
 	at(F.listFade, 14, H)
 	at(F.listFadeTop, 14, H)
-	at(F.listThumb:GetParent(), 34, H)
+	at(F.listRail, 34, H)
 	for _, s in ipairs(still) do
 		for _, row in ipairs(s.rows) do
 			at(row, 2, A)
@@ -125,9 +125,10 @@ end
 
 local function unstack()
 	local H = F.listHolder
-	for _, f in ipairs({ F.listArea, F.listFade, F.listFadeTop, F.listThumb:GetParent(), F.listHeld or nil }) do
+	for _, f in ipairs({ F.listArea, F.listFade, F.listFadeTop, F.listHeld or nil }) do
 		at(f, f.raise or 1, H)
 	end
+	at(F.listRail, F.listRail.raise, F.list)
 	if F.hereFlow then
 		at(F.hereFlow, F.hereFlow.raise or 1, H)
 	end

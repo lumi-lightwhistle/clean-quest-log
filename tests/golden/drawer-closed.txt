@@ -75,6 +75,6 @@ F.drawerSurf.shadeFoot Texture parent=F.drawerBody layer=BACKGROUND:-5 size=236x
 F.drawerSurf.over Texture parent=F.drawerBody layer=BACKGROUND:-3 size=236x465 points=TOPLEFT@^.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0.105,b=0,g=0,r=0},{a=0.105,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
 F.mmShadow.foot Texture parent=F.drawer hidden layer=BACKGROUND:-8 size=-x12 points=TOPLEFT@^.BOTTOMLEFT(0,0);TOPRIGHT@^.BOTTOMRIGHT(0,0) vertex=0,0,0,0.6 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftShadow" SetTexCoord(0,0.031,0,1)
 F.mmShadow.corner Texture parent=F.drawer hidden layer=BACKGROUND:-8 size=12x12 points=TOPRIGHT@^.BOTTOMLEFT(0,0) vertex=0,0,0,0.6 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftShadow" SetTexCoord(1,0,0,1)
-F.mmEdge Frame parent=F.mmOver hidden level=14 points=BOTTOMRIGHT@F.drawer.BOTTOMRIGHT(0,0);TOPLEFT@F.drawer.TOPLEFT(0,0)
+F.mmEdge Frame parent=F.mmOver hidden level=16 points=BOTTOMRIGHT@F.drawer.BOTTOMRIGHT(0,0);TOPLEFT@F.drawer.TOPLEFT(0,0)
 F.mmEdge/Texture1 hidden layer=OVERLAY:0 size=-x1.33 points=BOTTOMLEFT@F.drawer.BOTTOMLEFT(0,0);BOTTOMRIGHT@F.drawer.BOTTOMRIGHT(0,0) colortex=0.463,0.361,0.141,1 texture="color"
 F.mmEdge/Texture4 layer=ARTWORK:0 size=-x6 points=BOTTOMLEFT@F.drawer.BOTTOMLEFT(0,0);BOTTOMRIGHT@F.drawer.BOTTOMRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0.55,b=0,g=0,r=0},{a=0,b=0,g=0,r=0})

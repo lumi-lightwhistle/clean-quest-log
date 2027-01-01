@@ -53,7 +53,8 @@ ns.C = {
 ----------------------------------------
 	-- the rows, their boxes and arrows: Core/ColorsList.lua
 	right = hex("9b9586"),
-	thumb = hex("6d5a38"),
+	-- the scroll bars (Core/ScrollBar.lua): what lies in the groove, its light where it runs; on the page's paper; the groove's shade
+	scrollGold = hex("b8954f"), scrollWarm = hex("f3cd80"), scrollInk = hex("4a2909"), scrollInkWarm = hex("c0721c"), scrollSepia = hex("8a5a2c"), scrollShade = { 0, 0, 0 },
 	-- A complete quest's title: Clean Quest Tracker's "Finished quests" colour (the game's green)
 	done = hex("1aff1a"),
 	-- Your zone (rounds 41, 47 and 53, UI/List/HereArt.lua; the user's picks, 21-23 Dec 2026): its name gold, "You are here"
@@ -76,7 +77,6 @@ ns.C = {
 	-- how much of the paper is added to itself at its left and right edge: the Spellbook's page in the quest page's colours
 	-- (round 57; tools/make_art.py, PAGE_LIFT, has the same)
 	paperLift = { left = { 0.2, 0.111, 0 }, right = { 0.417, 0.575, 0.49 } },
-	pageThumb = { 64 / 255, 36 / 255, 8 / 255 },
 	ink = hex("1e1206"),
 	title = hex("140b03"),
 	head = hex("1e1206"), -- the page's headings: the ink, unless the look colours them

@@ -17,6 +17,7 @@ local VIEWS = {
 	quests = { want = true, sample = "kinds" },
 	zones = { want = true, sample = "heads" },
 	list = { sample = "kinds" },
+	long = { sample = "long" },
 	grounds = { sample = "grounds" },
 }
 local mine = false -- the player's own quests

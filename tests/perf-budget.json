@@ -1,13 +1,13 @@
 {
  "Login: load files + build every frame": {
-  "widget": 6994,
-  "api": 167,
-  "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
+  "widget": 7237,
+  "api": 178,
+  "raised": "1 Jan 2027: round 92: the scroll bars' groove, thread and bar, on frames of their own (docs/decisions/scroll-bar.md)"
  },
  "Warm-up after login (pre-draws the closed window)": {
-  "widget": 6289,
-  "api": 691,
-  "raised": "27 Dec 2026: measured to the warm-up's end now, not its first second; and the first item tooltip is done ahead (App/Ahead.lua)"
+  "widget": 6450,
+  "api": 711,
+  "raised": "01 Jan 2027: round 92: the scroll bars' thread sews itself along, with its holes and the groove (docs/decisions/scroll-bar.md)"
  },
  "Idle 1 s, window closed": {
   "widget": 0,
@@ -70,22 +70,22 @@
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Select another quest (click its row)": {
-  "widget": 1294,
+  "widget": 1304,
   "api": 160,
   "unseen": 11,
-  "raised": "25 Dec 2026: headings with no map (every one of this log's) are Simple ones: the count, the arrow and a line are placed after the name"
+  "raised": "01 Jan 2027: 1 Jan 2027: round 92: the scroll bars' thread goes with the pane at once, its tail drawn out behind it: more stitches on the move (docs/decisions/scroll-bar.md)"
  },
  "Select back (chain quest, drawer content)": {
-  "widget": 761,
-  "api": 43,
+  "widget": 772,
+  "api": 44,
   "unseen": 7,
-  "raised": "25 Dec 2026: round 82: a chain's steps are coloured by how hard each is, which the game is asked"
+  "raised": "01 Jan 2027: round 92: the scroll bars' thread sews itself along, with its holes and the groove (docs/decisions/scroll-bar.md)"
  },
  "QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)": {
   "widget": 35,
   "api": 632,
   "unseen": 0,
-  "raised": "24 Dec 2026: 24 Dec 2026: no new call: the stand-in game now has functions the add-on always asked in the real one (C_QuestLog.IsFailed, QuestUtil.CanRemoveQuestWatch), so they count"
+  "raised": "01 Jan 2027: round 92: the scroll bars' thread sews itself along, with its holes and the groove (docs/decisions/scroll-bar.md)"
  },
  "10 x QUEST_LOG_UPDATE in one frame, window open (+0.55 s)": {
   "widget": 47,
@@ -123,10 +123,10 @@
   "raised": "24 Dec 2026: 24 Dec 2026: no new call: the stand-in game now has functions the add-on always asked in the real one (C_QuestLog.IsFailed, QuestUtil.CanRemoveQuestWatch), so they count"
  },
  "Wheel one notch on the list (+0.25 s glide)": {
-  "widget": 296,
+  "widget": 381,
   "api": 29,
   "unseen": 0,
-  "raised": "25 Dec 2026: a chain asks the game once for each quest on it whether you did it (docs/decisions/chain.md): two calls a quest, no more widget work"
+  "raised": "01 Jan 2027: round 92: the scroll bars' thread sews itself along, with its holes and the groove (docs/decisions/scroll-bar.md)"
  },
  "Wheel one notch on the page (+0.25 s glide)": {
   "widget": 24,
@@ -135,25 +135,25 @@
   "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "Search: type 'the' (3 keystrokes)": {
-  "widget": 2015,
+  "widget": 2038,
   "api": 24,
   "unseen": 75,
-  "raised": "25 Dec 2026: headings with no map (every one of this log's) are Simple ones: the count, the arrow and a line are placed after the name"
+  "raised": "01 Jan 2027: 1 Jan 2027: round 92: the scroll bars' thread goes with the pane at once, its tail drawn out behind it: more stitches on the move (docs/decisions/scroll-bar.md)"
  },
  "Search: clear": {
-  "widget": 577,
+  "widget": 586,
   "api": 5,
   "unseen": 5,
-  "raised": "25 Dec 2026: headings with no map (every one of this log's) are Simple ones: the count, the arrow and a line are placed after the name"
+  "raised": "01 Jan 2027: 1 Jan 2027: round 92: the scroll bars' thread goes with the pane at once, its tail drawn out behind it: more stitches on the move (docs/decisions/scroll-bar.md)"
  },
  "Pick a chain step (row 4) + 1 s glide/fade": {
-  "widget": 1334,
+  "widget": 1370,
   "api": 96,
-  "unseen": 38,
-  "raised": "25 Dec 2026: round 82: a chain's steps are coloured by how hard each is, which the game is asked"
+  "unseen": 40,
+  "raised": "01 Jan 2027: round 92: the scroll bars' thread sews itself along, with its holes and the groove (docs/decisions/scroll-bar.md)"
  },
  "Chain: shut it (the page's line, the menu)": {
-  "widget": 320,
+  "widget": 319,
   "api": 60,
   "unseen": 6,
   "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
@@ -254,20 +254,20 @@
   "raised": "25 Dec 2026: two pieces more to put away, of a chain drawn over several frames"
  },
  "Map: login": {
-  "widget": 7033,
-  "api": 176,
-  "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
+  "widget": 7276,
+  "api": 187,
+  "raised": "1 Jan 2027: round 92: the scroll bars' groove, thread and bar, on frames of their own (docs/decisions/scroll-bar.md)"
  },
  "Map: warm-up after login": {
-  "widget": 6292,
-  "api": 688,
-  "raised": "27 Dec 2026: measured to the warm-up's end now, not its first second; and the first item tooltip is done ahead (App/Ahead.lua)"
+  "widget": 6453,
+  "api": 708,
+  "raised": "01 Jan 2027: round 92: the scroll bars' thread sews itself along, with its holes and the groove (docs/decisions/scroll-bar.md)"
  },
  "Map: open the window (the map docks: 2 deliveries)": {
-  "widget": 901,
-  "api": 49,
-  "unseen": 32,
-  "raised": "25 Dec 2026: round 82: a chain's steps are coloured by how hard each is, which the game is asked"
+  "widget": 949,
+  "api": 52,
+  "unseen": 35,
+  "raised": "01 Jan 2027: round 92: the scroll bars' thread sews itself along, with its holes and the groove (docs/decisions/scroll-bar.md)"
  },
  "Map: idle 1 s, map docked": {
   "widget": 349,
@@ -276,16 +276,16 @@
   "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "Map: select another quest (the map follows)": {
-  "widget": 1300,
+  "widget": 1312,
   "api": 164,
   "unseen": 11,
-  "raised": "25 Dec 2026: headings with no map (every one of this log's) are Simple ones: the count, the arrow and a line are placed after the name"
+  "raised": "01 Jan 2027: 1 Jan 2027: round 92: the scroll bars' thread goes with the pane at once, its tail drawn out behind it: more stitches on the move (docs/decisions/scroll-bar.md)"
  },
  "Map: relayout once (the panel re-placed, as Swap's open and Back)": {
-  "widget": 138,
-  "api": 8,
-  "unseen": 22,
-  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
+  "widget": 143,
+  "api": 9,
+  "unseen": 24,
+  "raised": "01 Jan 2027: round 92: the scroll bars' thread sews itself along, with its holes and the groove (docs/decisions/scroll-bar.md)"
  },
  "Map: close the window": {
   "widget": 51,
@@ -294,10 +294,10 @@
   "raised": "24 Dec 2026: each part of the game's map is looked at where it is before it is put back, so what the game moved since stays"
  },
  "Map: open again (the map docks again)": {
-  "widget": 635,
-  "api": 40,
-  "unseen": 122,
-  "raised": "24 Dec 2026: the game's map set again once its own OnShow is over (docs/agents/quirks/map.md): is a fight on, what time is it"
+  "widget": 672,
+  "api": 42,
+  "unseen": 124,
+  "raised": "1 Jan 2027: round 92: the scroll bars' groove, thread and bar, on frames of their own (docs/decisions/scroll-bar.md)"
  },
  "Map: a tracker's click on another quest, the window shut": {
   "widget": 1190,

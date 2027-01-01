@@ -844,7 +844,7 @@ local function runs(ns, area)
 	return n
 end
 
-T.test("a scroll bar's hover watch failing: one record, the watch stopped, the bar left showing", function()
+T.test("a scroll bar's hover watch failing: one record, the watch stopped, the bar left bright", function()
 	local ns = open()
 	local F = ns.F
 	T.ok(F.listThumb.overflow, "the list scrolls")
@@ -853,15 +853,15 @@ T.test("a scroll bar's hover watch failing: one record, the watch stopped, the b
 	WOW.Advance(0.2)
 	kept(ns, "scroll bar", "bar probe", "the bar")
 	T.eq(runs(ns, "scroll bar"), 0, "the watch stopped")
-	T.eq(F.listThumb:GetAlpha(), 1, "the bar shows")
+	T.eq(F.listThumb:GetAlpha(), 1, "the bar bright")
 	WOW.Advance(0.2)
 	T.eq(#ns.errors, 1, "once")
 	ns.Hide()
 	ns.Show()
 	T.eq(runs(ns, "scroll bar"), 1, "watched again once it shows anew")
 end)
--- a scroll bar whose watch fails is gone for good
-T.catches("thumb:SetAlpha(thumb.overflow and 1 or 0)", "local _ = nil")
+-- a scroll bar whose watch fails stays as it was
+T.catches("\t\tv = 1\n\t\tlit()", "\t\tlit()")
 
 T.test("a scroll bar's drag failing: one record, the drag let go", function()
 	local ns = open()

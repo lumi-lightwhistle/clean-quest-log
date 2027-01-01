@@ -113,10 +113,12 @@ end
 local PARTS = {
 	{ "list", view = "list", by = "a" },
 	{ "listArea", by = "cl" }, -- its rows
+	{ "listRail", by = "cl" }, -- their scroll bar
 	{ "listCtl", view = "list", by = "ctl" }, -- the header's row: the list's controls
 	{ "swapBack", view = "page", by = "back" }, -- or Back and its tick box
 	{ "page", view = "page" },
 	{ "pageArea", by = "cp" }, -- its text
+	{ "pageRail", by = "cp" }, -- its scroll bar
 	{ "clip", on = "rwPin", by = "pin" }, -- the pinned rewards (PageRewardsPin.lua)
 	{ "edge", on = "rwPin", by = "ground" }, -- the plate's gold edge and cast shadow (PagePlate.lua)
 	{ "pagePress", by = "ground" }, -- the press's wash (SwapPress.lua)

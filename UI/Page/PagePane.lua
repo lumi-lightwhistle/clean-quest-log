@@ -217,14 +217,13 @@ local function buildArea(f, pane)
 	return area, content
 end
 
--- The slim scroll's bar (L.ps.bar; dragged through ns.ThumbDrag, its hit area wider), no track, and the wheel's glide
+-- The slim scroll's bar (L.ps.bar; dragged through ns.ThumbDrag, its hit area wider) and the wheel's glide
 -- (L.ps.wheel a notch).
 local function buildScroll(pane, area)
 	local B = L.ps.bar
-	local thumb = area:CreateTexture(nil, "OVERLAY", nil, 2)
+	local thumb = ns.ScrollBar(pane, area, 5, true) -- over the text's fade (the pane's + 4)
 	F.pageThumb = thumb
-	thumb:SetColorTexture(C.pageThumb[1], C.pageThumb[2], C.pageThumb[3], 0.65) -- alpha
-	thumb:SetWidth(U(B.w))
+	F.pageRail = thumb.rail
 	F.pageGrip = ns.ThumbDrag(area, thumb, "page", function()
 		return K.PageOff()
 	end, function(v)

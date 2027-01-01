@@ -278,7 +278,7 @@ T.catches("\t\tK.FitLights(row, mine)\n", "")
 T.catches("below = px(10 + 3)", "below = px(22)")
 
 -- The user, 23 Dec 2026: "equal spacing", and the bar "kind of goes up": it started at the card's foot, a pixel from its corner.
-T.test("the scroll bar: midway from your card to the frame, its track one gap clear of the card and of the list's foot", function()
+T.test("the scroll bar: midway from the tick boxes to the frame, its track one gap clear of the card and of the list's foot", function()
 	local ns = open(UNGORO)
 	local F, K, L = ns.F, ns.ListKit, ns.Layout
 	local gap = L.here.card.pad
@@ -289,9 +289,9 @@ T.test("the scroll bar: midway from your card to the frame, its track one gap cl
 		return T.box(ns, F.listThumb, F.list)
 	end
 	local card, b = cardBox(ns, F.listHeld), bar(0)
-	-- 3 px from the frame too, measured in game: its dark line lies 1.4 px past the list's side
-	T.near(b.x - (card.x + card.w), ns.Px(3), 0.02, "3 px from the card")
-	T.near(L.list.w - (b.x + b.w), ns.Px(3 - 1.4), 0.02, "and from the frame")
+	-- the frame's dark line lies 1.4 px past the list's side, measured in game
+	local tick = T.box(ns, F.rows[2].box, F.list)
+	T.near(b.x + b.w / 2, (tick.x + tick.w - L.quest.box.hit + L.list.w + ns.Px(1.4)) / 2, ns.Px(1), "as far from the one as from the other")
 	T.near(b.y - (card.y + card.h), gap, 0.01, "at the top: a gap under the card")
 	T.near(b.y, T.box(ns, F.rows[1], F.list).y - L.headMap.over, 0.01, "level with the first zone's map")
 	b = bar(1e6)

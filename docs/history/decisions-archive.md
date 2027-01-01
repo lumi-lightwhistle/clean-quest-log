@@ -1356,3 +1356,7 @@ medallion, pill, tick); short and concrete.
   nothing of description images. If WebP fails there, tell the user (`python tools/wipe.py --gif` and
   `python tools/hero.py --gif` add 1024-wide GIFs: the wipes about 1 MB each, the hero about 4 MB); don't switch
   quietly. Bug reports go to the CurseForge comments for now.
+
+## The scroll bars, shown only under the pointer (14 to 31 Dec 2026; now `docs/decisions/scroll-bar.md`)
+- The page's (the page review's B2, "Only when needed"), then the list's and the chain pane's like it: a flat bar 3 wide, no track, shown
+  only while the pointer is on the pane or the bar is dragged; it faded in softly over 0.4 s and was gone at once when the pointer left.

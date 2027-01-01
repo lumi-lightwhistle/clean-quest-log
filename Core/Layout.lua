@@ -81,14 +81,13 @@ local L = {
 	list = {}, -- the pane: the panel under its header, down to its foot
 	ls = { foot = 2 }, -- its scroll area, short of that: the foot's fade ends flush
 	row = { h = 18, font = TY.body }, -- wScroll: its width beside the thumb's lane (scrolling or not)
-	thumb = { w = 6.5, minH = 18, r = 0.9 }, -- w: the list bar's lane, a row's light goes under it; r: the bar in from the pane's edge, midway from your zone's card to the frame
+	thumb = { w = 6.5, minH = 18, r = 3.5 }, -- w: the list bar's lane, a row's light goes under it; r: the bar in from the pane's edge, midway from the tick boxes to the frame
 	-- The list's, chain's and tray's slim bars (14 Dec 2026; gutters 17 Dec): `w` wide, `r` in from the pane's
-	-- edge, rows stopping `gap` before it; its grip `gap` wider toward them,
-	-- `hit` on the other side.
-	lbar = { w = 3, hit = 3, r = 2, gap = 1.5 },
-	-- Every scroll bar's fade (ns.HoverThumb): in softly over `inT` s; gone at once when the pointer leaves (the user,
-	-- 14 Dec 2026: appear softly, disappear immediately).
-	barFade = { inT = 0.4 },
+	-- edge, its groove clear of that; its grip `gap` wider toward the rows,
+	-- which stop there, `hit` on the other side; `top`: the chain's clear of the line over it.
+	lbar = { w = 3, hit = 3, r = 3.5, gap = 0, top = px(7) },
+	-- Every scroll bar's strength (ns.HoverThumb): `dim` with the pointer off its pane; bright in `inT` s, dim again in `outT`.
+	barFade = { dim = 0.5, inT = 0.3, outT = 0.25 },
 	-- The game's "Dungeon" / "Raid" swirl is drawn this many times its box, centred (its art fills 75 % of the atlas).
 	swirl = 1.4,
 	-- The rows themselves (L.zone, L.quest): Core/Layout/List.lua.
@@ -108,7 +107,7 @@ local L = {
 		paper = { atlas = "spellbook-page-right-c60", cut = { 698 / 1620, 1577 / 1620, 145.8 / 1364, 1326.2 / 1364 }, grey = 0.14 },
 		old = { atlas = "QuestDetailsBackgrounds", cut = { 0, 1 - 2.5 / 287, 0, 1 }, grey = 0 } },
 	ps = { r = 2, foot = 8, padT = 13, padR = 16, padB = 12, padL = 16,
-		wheel = 49.5, bar = { w = 3, hit = 3, right = 2, top = 20, foot = 4 }, fade = 22 }, -- wheel: three reading lines (16.5)
+		wheel = 49.5, bar = { w = 3, hit = 3, right = 5, top = 20, foot = 4 }, fade = 22 }, -- wheel: three reading lines (16.5)
 	-- The page's blocks: CSS margins (mt, mb; they collapse between siblings); the page review's "Compact" (14 Dec 2026),
 	-- the gaps round the title's line and the goals the approved picture's (round 44 part 3, docs/decisions/page.md):
 	-- 22 over "Objectives" (`goalHead`), 20 over the next heading (the headings' own, round 61, docs/decisions/page-head.md).

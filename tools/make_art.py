@@ -17,6 +17,7 @@ Sources:
 - The XP bar's tube: see "the XP bar" below.
 - MedalRing is Codex's painted bronze medallion ring (../CQL-session-prompts/33-rewards/gen/out/medal.png, trimmed
   and squared into tools/art-src/medal_ring.png; the rewards round, 14 Dec 2026).
+- Scroll* (the scroll bars' groove, bar and thread; round 92, docs/decisions/scroll-bar.md) are computed by tools/scroll_art.py.
 - MedalSeat (the well a medallion stands in, its line) is computed here (round 63, docs/decisions/medallions.md).
 - CountBadge is Codex's painted count disc (../CQL-session-prompts/35-rewards-pin/gen/out/badge_disc.png, trimmed
   and squared into tools/art-src/count_disc.png; the pinned-rewards round, 14 Dec 2026).
@@ -71,6 +72,7 @@ from PIL import Image
 
 import lowprio
 import pictures
+import scroll_art
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
@@ -81,7 +83,7 @@ SRC = os.path.join(TOOLS, "art-src")
 NEAR = {"PageBurn"}
 PACKED = {"HeadStone": (1, 6), "ListBook": (1, 6), "ListLionTop": (1, 6), "ListLionSide": (1.1, 6), "ListLionBanner": (1, 6),
           "ListSignTop": (1, 6), "ListSignSide": (1, 6), "ListSignBanner": (1, 6), "PlaceArt": (4, 21), "MapAskQuestie": (4.5, 28),
-          "MapAskBlizzard": (4, 20)}
+          "MapAskBlizzard": (4, 20), "ScrollThread": (4, 20), "ScrollShade": (4.1, 16)}
 # byte-for-byte copies from Clean Quest Tracker: PartyIcon and the rounded boxes (BadgePill, BadgePillEdge) of its 0.10.1, the party
 # pill's round ends (PillDisc, PillHole: its PoiPill and PoiPillHole) of its 2.3.0
 COPIES = {"PartyIcon": os.path.join(SRC, "PartyIcon.tga"),
@@ -1163,6 +1165,17 @@ TEXTURES = {
     "MapRing": (map_ring, 128, 128),
     "MedalRing": (medal_ring, 64, 64),
     "MedalSeat": (medal_seat, 48, 48),
+    "ScrollGroove": (lambda: scroll_art.groove(False, False), 40, 100),
+    "ScrollGrooveLit": (lambda: scroll_art.groove(False, True), 40, 100),
+    "ScrollWide": (lambda: scroll_art.groove(True, False), 40, 100),
+    "ScrollWideLit": (lambda: scroll_art.groove(True, True), 40, 100),
+    "ScrollHole": (lambda: scroll_art.hole(False), 40, 40),
+    "ScrollHoleLit": (lambda: scroll_art.hole(True), 40, 40),
+    "ScrollBar": (scroll_art.bar, 32, 140),
+    "ScrollBarLit": (scroll_art.bar_lit, 16, 64),
+    "ScrollThread": (lambda: scroll_art.thread(False), 1008, 960),
+    "ScrollShade": (lambda: scroll_art.thread(True), 672, 640),
+    "ScrollStrand": (scroll_art.strand, 16, 16),
     "CountBadge": (count_badge, 64, 64),
     "MapAskQuestie": (lambda: even(shot("ask_questie")), 540, 344),
     "MapAskBlizzard": (lambda: even(shot("ask_blizzard")), 540, 344),
