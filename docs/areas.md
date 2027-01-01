@@ -74,10 +74,10 @@ In game: with the controller interface on: list, page, chain, map and back, a fi
 Suites colours, textures, headplace, simple. Decisions: `colours.md`, `panel-texture.md`.
 
 **Core** (`Core/`, `Core/Layout/`): what every area shares: sizes (`ns.Layout`), colours (`ns.C`), fonts (`ns.Type`),
-widgets (`ns.Gradient`, `ButtonArt`), scrolling (`ns.SlimScroll`, `ns.Glide`), quest colours, helpers (`Logic.Fmt`,
+widgets (`ns.Gradient`, `ButtonArt`), scrolling (`ns.SlimScroll`, `ns.Glide`; the bars: `ScrollBar.lua`, `ScrollThread.lua`, `ScrollStitch.lua`), quest colours, helpers (`Logic.Fmt`,
 `GoalName`, `Lower`), events, the public API, `/cql`, who writes what (`Core/State.lua`), the window's parts and when they
-are drawn (`Core/Draw.lua`). Suites layout, errors, dispatch, draw, items.
-Decisions: `process.md`, `readme.md`.
+are drawn (`Core/Draw.lua`). Suites layout, errors, dispatch, draw, items, scrollbar.
+Decisions: `process.md`, `readme.md`, `scroll-bar.md`.
 
 ## To change X, edit Y
 - What shows a change: `ns.Redraw({ list = true })` names the parts (`Core/Draw.lua` has them); several in one action:

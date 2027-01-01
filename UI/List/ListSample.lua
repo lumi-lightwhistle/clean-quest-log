@@ -15,9 +15,10 @@ local STRATHOLME, CORE, GULCH = { 2017, "Stratholme" }, { 2717, "Molten Core" },
 
 -- By name (`sample` of OptionsShow.lua's views), each place: its area (its name in the client's language) and its English name, whether it
 -- is open, its quests: { a kind (Logic.QUEST_KINDS) or how far over the player's level it is, title, tag, more }. kinds: one of each
--- kind; grounds: a zone and a dungeon open; heads: your own zone at the top, a dungeon, a raid, a battleground. For the settings' own
+-- kind; long: more than goes in the pane, so that it scrolls; grounds: a zone and a dungeon open; heads: your own zone at the top, a dungeon, a raid, a battleground. For the settings' own
 -- pictures (ListPiece.lua): bar, a folded heading; sizes, an open zone.
 local STEP = { 0, "Your step now", nil, { linked = true } }
+local MANY = { { 0, "A quest" }, { 1, "Another one" }, { -2, "One more" }, { 2, "A harder one" }, { -4, "An easier one" }, { -1, "The last one" } }
 local LISTS = {
 	kinds = {
 		{ WINTERSPRING, true, { "deadly", "A very hard quest" }, { "hard", "A hard quest" }, { "normal", "A quest at your level" },
@@ -25,6 +26,14 @@ local LISTS = {
 		{ MOONGLADE, false, { -5, "A quest" }, { -3, "A quest" } },
 		{ PLAGUELANDS, false, STEP },
 		{ STRATHOLME, true, { 0, "A dungeon quest", "Dungeon" } },
+	},
+	long = {
+		{ WINTERSPRING, true, unpack(MANY) },
+		{ MOONGLADE, true, unpack(MANY) },
+		{ TANARIS, true, unpack(MANY) },
+		{ PLAGUELANDS, true, unpack(MANY) },
+		{ STRATHOLME, true, unpack(MANY) },
+		{ CORE, true, unpack(MANY) },
 	},
 	grounds = {
 		{ WINTERSPRING, true, { 0, "A quest in this zone" }, { 1, "Another one" }, { -2, "One more" }, { -1, "The last one" } },

@@ -154,6 +154,35 @@ L.sort = { icon = px(36), raise = 30, w = px(352), out = px(2), down = px(9), in
 		lift = { x = px(14), y = px(7), shade = px(20), a = 0.75 } } }
 
 ----------------------------------------
+-- The scroll bars' groove, bar and thread
+----------------------------------------
+-- How every scroll bar looks (Core/ScrollBar.lua, ScrollThread.lua; round 92, docs/decisions/scroll-bar.md), the approved films' numbers;
+-- what goes with a picture (`w`, `cap`, `over`, cells) is as tools/scroll_art.py makes it. groove: `past` the track's ends, `give`: how
+-- far before and after what lies in it it begins to widen. bar: `share` of what is seen it is long, `inset` from that; `shade`: its
+-- groove's on the page's paper, where it is still; `tint`: its gold's strength; `light`: the width of the glow in it, narrower by `tip` of
+-- it a side in the last `edge` of its round ends, its colour `more` than the warm gold's over the gold, all of it at `quick` units a
+-- second; it comes, and its middle goes to `drift` off the bar's, in `warm` s, from `wide` to `tight`, and goes out there in `cool`. The
+-- groove gives way `ahead` of it, and closes (`heal` s) behind, `trail` of up to `far`.
+-- thread: a stitch each `pitch`, `gap` of that under the page; `long` of them, on a short track `share` of it. Its tail drags behind, by
+-- `far` stitches at the most, on a pull as a taut string's: the harder the further (`pull`), held back (`give`, under 1: it comes home at
+-- speed); it is drawn out by `taut` of that (over 1 its end would go back), the further the harder, up to `most`. In the hand its front
+-- goes by `sew` stitches a second or `chase` times what is left. A notch counts as passed from `slack` on, the track's end from `edge` off
+-- it. Loops: `tight`, how soon after the front one is flat, rising and falling (`up`, `down`, a second), `quiver` (1: none); `tail`: how
+-- high the last goes, of the first. `fresh`: how far the front's light goes.
+L.scroll = {
+	groove = { w = px(20), cap = px(24), past = px(8), give = px(12), dark = { shade = 1, light = { 0.405, 0.3375, 0.2175 } },
+		paper = { shade = 0.63, light = { 0.45, 0.405, 0.3 } } },
+	bar = { w = px(16), cap = px(34), round = px(4), inset = px(3), share = 0.5, shade = 0.42, tint = 1.136, light = px(8), edge = px(1), tip = 0.3125,
+		more = 2.5, drift = 0.42, wide = 0.17, tight = 1, quick = px(330), cool = 0.28, warm = 0.07, heal = 0.13, far = px(60), trail = 0.55, ahead = px(7) },
+	thread = { pitch = px(40), gap = px(7), full = px(34), long = 3, share = 0.26,
+		far = 5, taut = 1, most = 2, pull = 12, give = 0.55, sew = 18, chase = 30, edge = 0.25, slack = 0.1,
+		up = 11, down = 5.5, quiver = 1, tight = 1.05, tail = 0.8, fresh = 1.2,
+		half = 2.3, near = 0.112, high = 21, levels = 6, states = 34, cols = 42, rows = 10, tint = 1.386, warm = 0.45,
+		body = { w = px(12), h = px(48), over = px(7) }, shade = { w = px(16), h = px(64), over = px(7), a = 0.95, paper = 0.48 },
+		twist = { a = 0.17, paper = 0.1, long = px(6.2), inset = px(3), slow = px(156), fast = px(300) }, hole = { on = px(2.5), off = px(1.1), more = px(1.3), paper = 0.28 } },
+}
+
+----------------------------------------
 -- With a controller (UI/Pad/, round 83): clear: this much stays between what the pointer goes to and the end of what scrolls; the strip of
 -- prompts under the window, at the game's own sizes (Blizzard_GamepadSharedUtility); the menu under a row, as the sort panel's.
 ----------------------------------------

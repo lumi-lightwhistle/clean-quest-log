@@ -41,6 +41,9 @@ ns.SETTINGS = {
 		label = "Quest list side", note = "Which side of the map your quests are on. Quest chains move with it" },
 	scale = { min = 80, max = 120, step = 5, default = 100, show = percent, redraw = "ApplyScale",
 		label = "Window size", note = "How big this window is" },
+	-- What lies in every scroll bar's groove (Core/ScrollBar.lua; the user, 1 Jan 2027: both, to pick from).
+	scrollLook = { o = { { "bar", "Plain bar" }, { "thread", "Thread" } }, default = "bar", redraw = "ApplyScrollLook",
+		label = "Scroll bars", note = "A plain bar, or a thread that sews itself along as you scroll" },
 	-- Off, the window closes up under the panes. At the highest level there is no bar (ns.WantsXPBar) and the switch is off and faint; what is
 	-- saved stays, as it is for every character.
 	xpShow = { bool = true, redraw = "ApplyMode", over = "lists", gate = levelling, get = function()

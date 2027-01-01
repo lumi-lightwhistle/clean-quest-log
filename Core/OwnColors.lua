@@ -31,7 +31,7 @@ Logic.OWN_COLORS = {
 		keys = "pathHere pathHereName pathName pathArrow pathArrowHot",
 		swatches = { "dcb465", "c98f4c", "c8564a", "6c9fc4", "74ad82", "a685c2", "a8a49c" } },
 	{ key = "line", name = "Frame and lines", note = "The window's edge", low = 0.4,
-		keys = [[hereEdge thumb edgeTop edgeMid edgeFoot rwPlateRule rwPlateDiv chainLine chainRim chainPick chainEmpty pickLine
+		keys = [[hereEdge scrollGold scrollWarm edgeTop edgeMid edgeFoot rwPlateRule rwPlateDiv chainLine chainRim chainPick chainEmpty pickLine
 			zoneRule boxEdge seam capLine]], swatches = { "dcb465", "c98f4c", "a08456", "c08c74", "a9acb2", "66625c", "86b9d2" } },
 	{ key = "panel", name = "Background tint", note = "Behind list and rewards", high = 0.3,
 		keys = [[surfMid surfTop surfFoot stripTop stripBottom headTop headBottom mapBg chainShade surfGlow]],

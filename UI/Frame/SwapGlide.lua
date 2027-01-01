@@ -127,6 +127,7 @@ local function lift()
 	level = F.listClip:GetFrameLevel()
 	s:SetFrameLevel(over)
 	F.listClip:SetFrameLevel(over + 1)
+	F.listRail:SetFrameLevel(over + F.listRail.raise) -- its scroll bar over it, as ever
 	ns.MoveSurface(F.listSurf, s)
 	depth = ns.SurfaceDepth(F.listSurf)
 end
@@ -150,6 +151,7 @@ function G.Paint(s, snap)
 	local xl, xp = snap(s.xl), snap(s.xp)
 	F.listSlate:SetAlpha(s.slate)
 	F.listClip:SetAlpha(s.rows)
+	F.listRail:SetAlpha(s.rows)
 	ns.ShiftListCtl(xl)
 	ns.ShiftSwapBar(xp)
 	local held = F.listHeld
@@ -164,6 +166,7 @@ function G.End()
 		return
 	end
 	F.listClip:SetFrameLevel(level)
+	F.listRail:SetFrameLevel(F.list:GetFrameLevel() + F.listRail.raise)
 	F.listClip:SetAlpha(1)
 	level = nil
 	ns.MoveSurface(F.listSurf, F.listHolder)

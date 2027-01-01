@@ -298,7 +298,7 @@ T.test("the foot fades while there is more below: the pane's art cut to the stri
 	end
 end)
 
-T.test("the scroll bar: 3 wide at the page's right edge, under the corner, short of the foot, shown only while the pointer is on the page", function()
+T.test("the scroll bar: 3 wide at the page's right edge, under the corner, short of the foot, bright while the pointer is on the page", function()
 	local ns = open(6184, long)
 	local L, F = ns.Layout, ns.F
 	local thumb = F.pageThumb
@@ -308,13 +308,13 @@ T.test("the scroll bar: 3 wide at the page's right edge, under the corner, short
 	near(ab.x + ab.w - (tb.x + tb.w), L.ps.bar.right, "at the right edge")
 	near(tb.y, ab.y + L.ps.bar.top, "under the corner's metal")
 	WOW.Advance(0.1)
-	T.eq(thumb:GetAlpha(), 0, "hidden at rest")
+	T.eq(thumb:GetAlpha(), L.barFade.dim, "there, dim, with the pointer elsewhere")
 	WOW.mouseOver[F.page] = true
 	WOW.Advance(1)
-	T.eq(thumb:GetAlpha(), 1, "shown with the pointer on the page")
+	T.eq(thumb:GetAlpha(), 1, "bright with the pointer on the page")
 	WOW.mouseOver[F.page] = nil
 	WOW.Advance(1)
-	T.eq(thumb:GetAlpha(), 0, "gone when it leaves")
+	T.eq(thumb:GetAlpha(), L.barFade.dim, "dim again when it leaves")
 	ns.ScrollPage(40)
 	near(ab.x + ab.w - (box(ns, thumb).x + box(ns, thumb).w), L.ps.bar.right, "kept there on a scroll")
 	ns.ScrollPage(10000)
@@ -322,7 +322,7 @@ T.test("the scroll bar: 3 wide at the page's right edge, under the corner, short
 	near(tb.y + tb.h, ab.y + ab.h - L.ps.bar.foot, "at the end: its foot's gap over the page's")
 end)
 
-T.test("the scroll bars fade in softly and are gone at once when the pointer leaves", function()
+T.test("the scroll bars brighten and dim softly, and turn round on the way", function()
 	local ns = open(6184, long)
 	local F, FD = ns.F, ns.Layout.barFade
 	local thumb = F.pageThumb
@@ -330,19 +330,22 @@ T.test("the scroll bars fade in softly and are gone at once when the pointer lea
 	WOW.mouseOver[F.page] = true
 	WOW.Advance(FD.inT / 2) -- the next check (a 0.05 s phase), then part of the fade in
 	local a = thumb:GetAlpha()
-	T.ok(a > 0 and a < 1, "part way in: " .. a)
+	T.ok(a > FD.dim and a < 1, "part way in: " .. a)
 	WOW.Advance(FD.inT)
 	T.eq(thumb:GetAlpha(), 1, "in")
 	WOW.mouseOver[F.page] = nil
-	WOW.Advance(0.05) -- the next check
-	T.eq(thumb:GetAlpha(), 0, "gone at the first check after the pointer leaves")
+	WOW.Advance(0.05 + FD.outT / 2)
+	a = thumb:GetAlpha()
+	T.ok(a > FD.dim and a < 1, "part way out: " .. a)
 	WOW.mouseOver[F.page] = true
-	WOW.Advance(FD.inT / 2)
-	WOW.mouseOver[F.page] = nil
-	WOW.Advance(0.05)
-	T.eq(thumb:GetAlpha(), 0, "gone mid fade too")
-	WOW.mouseOver[F.page] = true
+	WOW.Advance(0.06)
+	T.ok(thumb:GetAlpha() > FD.dim, "back from there, not from dim")
 	WOW.Advance(1)
-	T.eq(thumb:GetAlpha(), 1, "and back in")
+	T.eq(thumb:GetAlpha(), 1, "in again")
+	WOW.mouseOver[F.page] = nil
+	WOW.Advance(1)
+	T.eq(thumb:GetAlpha(), FD.dim, "and out")
 end)
+-- a scroll bar that goes dim at a stroke
+T.catches("v = first and 0 or max(0, v - dt / T.outT)", "v = 0")
 

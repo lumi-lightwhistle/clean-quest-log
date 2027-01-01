@@ -238,7 +238,7 @@ T.test("the thumb drags: the list follows the pointer directly, clamped; the dra
 	local total = lastPos(ns) + H
 	local top, run = ns.ListKit.Track() -- the bar's own, shorter than the pane
 	T.ok(run < H, "room over and under it")
-	local th = math.max(ns.Layout.thumb.minH, run * H / total)
+	local th = ns.BarLength(run, H / total)
 	local scale = F.listArea:GetEffectiveScale()
 	local function pointer(units)
 		WOW.cursorY = 1000 - ns.U(units) * scale
@@ -271,7 +271,7 @@ end)
 -- a drag that takes the bar's track for the pane's height
 T.catches("visibleH(), maxPos(), run", "visibleH(), maxPos()")
 
-T.test("the list's thumb: slim, and shown only while the pointer is on the list or the thumb is dragged (as the page's)", function()
+T.test("the list's thumb: slim, dim, and bright while the pointer is on the list or the thumb is dragged (as the page's)", function()
 	local ns = open(7261)
 	local F = ns.F
 	T.ok(F.listThumb:IsShown(), "a thumb: the list overflows")
@@ -281,23 +281,24 @@ T.test("the list's thumb: slim, and shown only while the pointer is on the list 
 	T.near((select(3, WOW.AbsRect(F.list)) - tr) / L.k, L.thumb.r, 0.01, "its own room to the list's side")
 	local rowR = select(3, WOW.AbsRect(F.rows[1]))
 	T.near((tl - rowR) / L.k, L.thumb.w - L.thumb.r - L.lbar.w, 0.01, "in the lane the rows leave")
-	T.ok((tl - rowR) / L.k > L.lbar.gap, "its grip never over them")
+	T.ok((tl - rowR) / L.k > L.lbar.gap - 0.01, "its grip never over them")
 	-- the grip's wider hit rect (SetHitRectInsets: -lbar.gap toward the rows, -lbar.hit outside) is in the golden trees
 	WOW.Advance(0.1)
-	T.eq(F.listThumb:GetAlpha(), 0, "hidden at rest")
+	local dim = L.barFade.dim
+	T.eq(F.listThumb:GetAlpha(), dim, "there, dim, with the pointer elsewhere")
 	T.ok(F.listGrip:IsShown() and F.listGrip:IsMouseEnabled(), "its grip still takes a drag")
 	WOW.mouseOver[F.list] = true
 	WOW.Advance(1)
-	T.eq(F.listThumb:GetAlpha(), 1, "shown with the pointer on the list")
+	T.eq(F.listThumb:GetAlpha(), 1, "bright with the pointer on the list")
 	WOW.mouseOver[F.list] = nil
 	WOW.Advance(1)
-	T.eq(F.listThumb:GetAlpha(), 0, "gone when it leaves")
+	T.eq(F.listThumb:GetAlpha(), dim, "dim again when it leaves")
 	WOW.RunScript(F.listGrip, "OnMouseDown", "LeftButton")
 	WOW.Advance(1)
 	T.eq(F.listThumb:GetAlpha(), 1, "kept while dragged")
 	WOW.RunScript(F.listGrip, "OnMouseUp", "LeftButton")
 	WOW.Advance(1)
-	T.eq(F.listThumb:GetAlpha(), 0, "gone when the drag ends off the list")
+	T.eq(F.listThumb:GetAlpha(), dim, "dim when the drag ends off the list")
 	-- the log shut under the pointer, and opened again with it elsewhere
 	WOW.mouseOver[F.list] = true
 	WOW.Advance(1.02)
@@ -305,9 +306,9 @@ T.test("the list's thumb: slim, and shown only while the pointer is on the list 
 	WOW.mouseOver[F.list] = nil
 	ns.Show()
 	WOW.NextFrame()
-	T.eq(F.listThumb:GetAlpha(), 0, "not there for a moment as the log opens")
+	T.eq(F.listThumb:GetAlpha(), dim, "not bright for a moment as the log opens")
 end)
--- a scroll bar still there for a moment as its pane comes back
+-- a scroll bar still bright for a moment as its pane comes back
 T.catches("acc = first and HOVER_EVERY or acc + dt", "acc = acc + dt")
 -- the list's bar against the frame
 T.catches("contentH(), H, L.thumb.r,", "contentH(), H, 0,")

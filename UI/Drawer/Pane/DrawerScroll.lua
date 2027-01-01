@@ -1,10 +1,9 @@
 -- Clean Quest Log: the chain panel's two views and their scrolling: the steps (F.drawerArea) and what they give
--- (F.tabArea), in one box under the strip and over the final reward. Each has a slim bar shown while the pointer is on the
--- panel, dragged by its grip, the wheel's glide (Core/Scroll.lua), and at both ends the panel's surface again over what
+-- (F.tabArea), in one box under the strip and over the final reward. Each has a slim bar, brighter while the pointer is on
+-- the panel, dragged by its grip, the wheel's glide (Core/Scroll.lua), and at both ends the panel's surface again over what
 -- scrolls, softly, while more lies that way. Offsets: S.panel.off, S.panel.gainsOff.
 local _, ns = ...
 local L = ns.Layout
-local C = ns.C
 local F = ns.F
 local K = ns.DrawerKit
 
@@ -68,14 +67,11 @@ local function makeView(body, key, field, wheel)
 	content:SetPoint("TOPLEFT", area, "TOPLEFT", 0, 0)
 	content:SetSize(U(L.wing.w), U(1))
 	-- slim as the list's (L.lbar: `r` in from the pane's edge), its grip wider than the bar
-	local thumb = area:CreateTexture(nil, "OVERLAY")
+	local thumb = ns.ScrollBar(body, area, 9) -- over the soft ends
 	v.thumb = thumb
-	ns.PaintSolid(thumb, C.thumb)
-	thumb:SetWidth(U(L.lbar.w))
-	thumb:Hide()
 	v.top, v.foot = makeFade(body, true), makeFade(body, false)
 	function v.set(off)
-		off = ns.SlimScroll(content, area, thumb, off, v.total, K.ChainAreaH(), L.lbar.r, 0, 0)
+		off = ns.SlimScroll(content, area, thumb, off, v.total, K.ChainAreaH(), L.lbar.r, L.lbar.top, 0)
 		ns.S.panel[field] = off
 		if v == K.StepsView then
 			K.DrawRest(off, off + K.ChainAreaH())
@@ -89,13 +85,13 @@ local function makeView(body, key, field, wheel)
 		ns.S.panel[field] = off
 		K.DrawRest(off, off + K.ChainAreaH())
 		ns.ScrollTo(content, area, off)
-		thumb:Hide()
+		ns.ShowBar(thumb, false)
 		ns.ShowGrip(thumb, false)
 		v.top:Hide()
 		v.foot:Hide()
 	end
 	v.grip = ns.ThumbDrag(area, thumb, key, v.off, v.set, function()
-		return v.total, K.ChainAreaH()
+		return v.total, K.ChainAreaH(), nil, K.ChainAreaH() - L.lbar.top
 	end)
 	v.grip:SetHitRectInsets(-U(L.lbar.gap), -U(L.lbar.hit), 0, 0) -- not over the rows
 	ns.HoverThumb(body, thumb)
@@ -130,6 +126,7 @@ function K.PlaceViews()
 		ns.Place(v.area, F.drawerBody, 0, topY(), L.wing.w, max(K.ChainAreaH(), 1))
 		v.content:SetWidth(U(L.wing.w))
 		v.area:SetShown(on)
+		v.thumb.rail:SetShown(on)
 		if not on then
 			v.top:Hide()
 			v.foot:Hide()

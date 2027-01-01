@@ -2,7 +2,7 @@
 
 3 KB.
 
-## CurseForge project 1903041, MIT; 1.7.0 out 31 Dec (`RELEASING.md`)
+## CurseForge project 1903041, MIT; 1.8.0 out 1 Jan (`RELEASING.md`)
 
 ## The rework (`docs/rework.md`): 1 to 5 in game, committed 25 Dec
 - Next: the user's fight test; "To see in the game"; 6.
@@ -33,6 +33,9 @@
 
 ## 89, other add-ons on the map (`map.md`): in 1.6.0
 - Not: a fight, OpenMap.
+
+## 92, the scroll bars (`scroll-bar.md`): in 1.8.0, in game, closed
+- Not: the chain, a fight.
 
 ## Next
 - No XP bar at 60 (`xp-bar.md`): in game. Not: a real level-up.

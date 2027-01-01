@@ -77,10 +77,8 @@ so the list and the page agree. CQT's colours are user settings; CQL uses their 
 Superseded parts: `docs/history/decisions-archive.md`, The list's rows, the breadcrumbs and the header's edges (the quest title and the chain icon: see Quest focus from the list).
 
 ## The quest page review (14 Dec 2026; memory `cql-page-review-round`, notes `cql-page-review.md`)
-- The scroll bars (same day, the user's asks, from notes): the list's bar hover-only like the page's
-  (`ns.HoverThumb`, `Core/Scroll.lua`); then slim, 3 wide (`L.lbar`), for the list, the chain pane and the tray's tab
-  lists. Every scroll bar is slim and shows only under the pointer: it fades in softly over 0.4 s (smoothstep) and is
-  gone at once when the pointer leaves (`L.barFade`).
+- The scroll bars: slim, 3 wide (`L.lbar`), for the list and the chain panel's views. How they look, and when: `scroll-bar.md`
+  (shown only under the pointer till 31 Dec 2026: `docs/history/decisions-archive.md`).
 
 ## Quest focus from the list (15 Dec 2026)
 Focus is the game's super-track. Playground "Quest focus from the list" (`CQL-session-prompts/35-quest-focus/`). The
@@ -98,7 +96,8 @@ as Forever's Blizzard log; it and the tick box play the game's checkbox sound. (
 the count's place: "Polish", below.)
 
 ## The scroll bars' gutters (17 Dec 2026; the user, via the top session: "fight me back on this")
-The slim bars (3 wide, hover only) still had the old 8.67 bar's room beside them. Asked: move the chain icon and tick
+Since 31 Dec 2026 the bars lie further in, their glow clear of the frame (`scroll-bar.md`); the rows' widths below still hold.
+The slim bars (3 wide) still had the old 8.67 bar's room beside them. Asked: move the chain icon and tick
 box right so the spacing to the frame is even with the bar shown or hidden, the same for the chain pane's rows and
 hover band, and audit every scroll area. Built (`L.lbar`, `L.thumb.w`, `L.quest.padR`; before/after in game):
 - Each slim bar's right edge 2 in from its pane's edge (the list's on its area's edge, 2 short of the frame); rows and
