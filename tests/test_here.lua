@@ -430,6 +430,68 @@ end)
 -- a zone change with the window open leaves the list as it was
 T.catches('ns.ListElsewhere() and "reveal" or nil', "nil")
 
+-- The zone's name follows the ground inside an instance (docs/agents/quirks/quests.md, 1 Jan 2027).
+T.test("inside a dungeon it is your zone in every part, whatever its ground is called; out again, it is not", function()
+	local ns = open({ real = "Un'Goro Crater" })
+	local function at(place, instance, event)
+		WOW.place, WOW.instance = place, instance
+		WOW.Say(event or "ZONE_CHANGED_INDOORS")
+		return ns.rows[1].here and ns.rows[1].zone or "no card"
+	end
+	local terrace = { name = "The Shaper's Terrace", id = 3001 }
+	T.eq(at({}, terrace, "PLAYER_ENTERING_WORLD"), terrace.name, "ground with no name at all")
+	T.eq(at({ real = "Excavation Site - Bael Modan" }, terrace), terrace.name, "ground of another place")
+	T.eq(at({ sub = "Azshara", real = "Felwood" }, terrace), terrace.name, "before any other heading")
+	T.eq(at({ real = "Un'Goro Crater" }, terrace), terrace.name, "before the zone round it")
+	T.eq(heads(ns.rows):match("^[^,]*,[^,]*"), "The Shaper's Terrace*,Un'Goro Crater*", "which comes next")
+	T.eq(at({ real = "Un'Goro Crater" }, nil, "PLAYER_ENTERING_WORLD"), "Un'Goro Crater", "out again")
+	T.ok(not heads(ns.rows):find("Terrace*", 1, true), "the dungeon like any other zone")
+end)
+-- the ground's own name goes before the dungeon's
+T.catches("{ instance(), GetSubZoneText(), GetRealZoneText(), ", "{ GetSubZoneText(), GetRealZoneText(), instance(), ")
+
+T.test("a dungeon the quest log spells otherwise goes by the log's name, in any language", function()
+	local ns = open({ real = "Azshara" })
+	WOW.areaNames = WOW.areaNames or {}
+	for _, c in ipairs({ { "The Deadmines", "Deadmines" }, { "Die Todesminen", "Todesminen" } }) do
+		WOW.areaNames[1581] = c[1]
+		WOW.place, WOW.instance = { real = "Azshara" }, { name = c[2], id = 36 }
+		WOW.Say("PLAYER_ENTERING_WORLD")
+		local zones = { "Azshara", c[1] }
+		T.eq(ns.Logic.HereOrder(zones, ns.HereNames())[1], c[1], c[2])
+		T.eq(ns.Here().empty, c[1], "its card, with no quests for it")
+	end
+end)
+-- the instance's own name alone
+T.catches("[36] = 1581, ", "")
+
+T.test("no quests for the dungeon: its name on the card, not the ground's; the zone round it when that has some", function()
+	local ns = open({ real = "Excavation Site - Bael Modan" })
+	WOW.instance = { name = "Gnomeregan", id = 90 }
+	WOW.Say("PLAYER_ENTERING_WORLD")
+	local rows = ns.F.listHeld.rows
+	T.eq(rows[1].data.zone, "Gnomeregan")
+	T.eq(rows[2].none:GetText(), "No quests here right now")
+	WOW.place = { real = "Azshara" }
+	WOW.Say("ZONE_CHANGED")
+	T.eq(rows[1].data.zone, "Azshara", "the zone round it")
+	-- what the game keeps secret is never read, and out in the world its name is the continent's
+	local secret = issecretvalue
+	issecretvalue = function(v)
+		return v == "Gnomeregan"
+	end
+	WOW.Say("ZONE_CHANGED")
+	T.eq(ns.Here().empty, "Azshara", "a secret name")
+	issecretvalue = secret
+	WOW.instance = { name = "Kalimdor", kind = "none", id = 1 }
+	WOW.Say("ZONE_CHANGED")
+	T.eq(ns.Here().empty, "Azshara", "no instance")
+end)
+-- the ground's name on the card
+T.catches('local empty = names[1] ~= "" and names[1] or ', "local empty = ")
+-- the continent taken for a dungeon
+T.catches(' or kind == "none" then', " then")
+
 -- (Before 24 Dec 2026 the first zone line crossed after each opening drew the list again and brought the picked quest back in view.)
 T.test("a line crossed that changes nothing in the list leaves it as it is scrolled, the setting on or off", function()
 	for _, on in ipairs({ true, false }) do

@@ -11,6 +11,11 @@ topics are beside this file.
 - `GetQuestDifficultyColor` isn't a quest's colour: at 60, 57 is yellow, a quest of 57 green (QuestColors.lua).
 - Some quests have one "log" objective that repeats the objective sentence; the page leaves such a goal out.
 - The tracking limit: `Constants.QuestWatchConsts.MAX_QUEST_WATCHES`; its red line: `OBJECTIVES_WATCH_TOO_MANY` (24 Dec).
+- **Inside a dungeon the zone's name follows the ground** (1 Jan 2027; from the game's tables, the fix works in game): `GetSubZoneText`, `GetRealZoneText`
+  and `GetZoneText` are the area you stand on. The Shaper's Terrace (map 3001) holds a leftover "Excavation Site - Bael Modan" (area 16619) beside
+  its own (16667): likely why Clean Quest Tracker lost it in parts. `GetInstanceInfo` is the same all through, so `ns.HereNames` asks it
+  first (in the world: kind "none"). Its names are the Map table's; the log's, the AreaTable's, differ for 18 of 54 in some language
+  ("Deadmines", "The Deadmines"): `INSTANCE_AREAS`.
 - No `GetFactionInfoByID`: use `C_Reputation.GetFactionDataByID` (13 Dec; `Data/Faction.lua`).
 
 ## Items and rewards

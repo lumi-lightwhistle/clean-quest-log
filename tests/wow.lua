@@ -39,7 +39,7 @@ function WOW.Reset()
 	WOW.bindings, WOW.bindKeys = {}, { TOGGLEQUESTLOG = { "L" } }
 	WOW.cvars = { ActionButtonUseKeyDown = "1" }
 	WOW.selected, WOW.focused = 0, 0
-	WOW.place = nil
+	WOW.place, WOW.instance = nil, nil
 	WOW.staged = 0
 	WOW.abandoned, WOW.setAbandon, WOW.selectCalls = {}, {}, {}
 	WOW.items, WOW.itemCallbacks = {}, {}
@@ -2058,6 +2058,11 @@ function GetRealZoneText()
 end
 function GetZoneText()
 	return WOW.place and (WOW.place.zone or WOW.place.real) or ""
+end
+-- The dungeon, raid or battleground the player is in: WOW.instance = { name, kind, id }; out in the world, the continent.
+function GetInstanceInfo()
+	local at = WOW.instance or { name = "Kalimdor", kind = "none", id = 1 }
+	return at.name, at.kind or "party", 1, "Normal", 5, 0, false, at.id
 end
 -- The world map: OpenWorldMap(uiMapID) shows it at that map (WOW.worldMap records the last one). App/Redirect.lua
 -- hooks it by name.

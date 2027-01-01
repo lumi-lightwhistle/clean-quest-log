@@ -52,3 +52,4 @@
 - 84 (`chain.md`), side quests, 86 (chains need Questie, `app.md`): in game.
 - 91, medallion size, lit cog, lock (`medallions.md`, `header.md`): in game.
 - 85: icon. 88: `party.md` (steady count: unseen). 90 (`quest-rewards.md`), portals: in game.
+- 92: the dungeon you are in is your zone all through it (`quirks/quests.md`): in game.
