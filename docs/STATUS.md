@@ -2,7 +2,7 @@
 
 3 KB.
 
-## CurseForge project 1903041, MIT; 1.8.0 out 1 Jan (`RELEASING.md`)
+## CurseForge project 1903041, MIT; 1.8.1 out 1 Jan (`RELEASING.md`)
 
 ## The rework (`docs/rework.md`): 1 to 5 in game, committed 25 Dec
 - Next: the user's fight test; "To see in the game"; 6.
@@ -55,3 +55,4 @@
 - 84 (`chain.md`), side quests, 86 (chains need Questie, `app.md`): in game.
 - 91, medallion size, lit cog, lock (`medallions.md`, `header.md`): in game.
 - 85: icon. 88: `party.md` (steady count: unseen). 90 (`quest-rewards.md`), portals: in game.
+- 93: the dungeon you are in is your zone all through it (`quirks/quests.md`): in 1.8.1, in game.

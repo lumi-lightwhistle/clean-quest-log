@@ -23,23 +23,44 @@ local function mapZone()
 	return info and info.name or ""
 end
 
--- Where the player stands, town first: the sub-zone (Booty Bay), the zone (Stranglethorn Vale; a dungeon's own name
--- inside one), the zone-level map's name and the zone text. Logic.HereOrder keeps the ones that are headings. Read
+-- Instances that the quest log spells otherwise than GetInstanceInfo, in at least one language (Clean Quest Tracker's list):
+-- the instance's ID and the log's area.
+local INSTANCE_AREAS = {
+	[34] = 717, [36] = 1581, [43] = 718, [47] = 491, [109] = 1477, [129] = 722, [189] = 796, [249] = 2159, [469] = 2677,
+	[529] = 3358, [531] = 3428, [2789] = 15531, [2804] = 15825, [2806] = 16362, [2807] = 15828, [2817] = 15938,
+	[2856] = 16236, [2999] = 16611,
+}
+
+-- The dungeon, raid or battleground the player is in, as the quest log spells it, or "": the same in every part of it, where
+-- the names below follow the ground (docs/agents/quirks/quests.md).
+local function instance()
+	local name, kind, _, _, _, _, _, id = GetInstanceInfo()
+	kind, id = ns.Public(kind), ns.Public(id)
+	if not kind or kind == "none" then
+		return ""
+	end
+	local area = INSTANCE_AREAS[id or 0]
+	return area and ns.Public(C_Map.GetAreaInfo(area)) or ns.Public(name) or ""
+end
+
+-- Where the player is: the instance, then where they stand, town first: the sub-zone (Booty Bay), the zone (Stranglethorn
+-- Vale), the zone-level map's name and the zone text. Logic.HereOrder keeps the ones that are headings. Read
 -- once, then again only after the game says the place changed (the zone events below; entering the world, after a
 -- loading screen, too).
 local place
 function ns.HereNames()
-	place = place or { GetSubZoneText(), GetRealZoneText(), mapZone(), GetZoneText() }
+	place = place or { instance(), GetSubZoneText(), GetRealZoneText(), mapZone(), GetZoneText() }
 	return place
 end
 
--- Logic.Rows' `here` while the setting is on (nil: the log's own order). With no heading there, the zone is named.
+-- Logic.Rows' `here` while the setting is on (nil: the log's own order). With no heading there, the instance is named, else
+-- the zone.
 function ns.Here()
 	if not ns.Setting("zoneFirst") then
 		return nil
 	end
 	local names = ns.HereNames()
-	local empty = names[2] ~= "" and names[2] or names[3]
+	local empty = names[1] ~= "" and names[1] or names[3] ~= "" and names[3] or names[4]
 	return { names = names, empty = empty }
 end
 
