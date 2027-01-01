@@ -34,7 +34,7 @@ local JOBS = {
 		chainNext placeName.cur rowTitle.current rowLevel.current foldChain foldArrow boxHot boxGlow boxTick
 		pathHereName pathArrowHot mapBack.btnHot]],
 	lit = "chainGlow",
-	line = [[thumb hereEdge edgeTop edgeMid edgeFoot rwPlateRule askRim askRimHot chainLine chainRim chainPick
+	line = [[scrollGold scrollWarm hereEdge edgeTop edgeMid edgeFoot rwPlateRule askRim askRimHot chainLine chainRim chainPick
 		chainEmpty pickLine zoneRule boxEdge pathHere pathArrow mapBack.line]],
 	metal = "seam capLine",
 	btn = "barJoinDark barJoinLight",

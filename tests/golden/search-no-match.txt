@@ -37,7 +37,7 @@ F.rows[18] Button parent=F.listArea hidden level=18 size=323.5x18 points=TOPLEFT
 F.rows[19] Button parent=F.listArea hidden level=18 size=323.5x18 points=TOPLEFT@^.TOPLEFT(0,-448.222) fontstring=F.rows[19]/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") SetHitRectInsets(0,0,0,0) scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
 F.rows[20] Button parent=F.listArea hidden level=18 size=323.5x18 points=TOPLEFT@^.TOPLEFT(0,-466.222) fontstring=F.rows[20]/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") SetHitRectInsets(0,0,0,0) scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
 F.rows[21] Button parent=F.listArea hidden level=18 size=323.5x20 points=TOPLEFT@^.TOPLEFT(0,-493.667) fontstring=F.rows[21]/FontString1 RegisterForClicks("LeftButtonUp","RightButtonUp") SetHitRectInsets(0,0,-1.667,-1.667) scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
-F.listGrip Frame parent=F.listArea hidden level=21 mouse points=BOTTOMRIGHT@F.listThumb.BOTTOMRIGHT(0,0);TOPLEFT@F.listThumb.TOPLEFT(0,0) SetHitRectInsets(-1.5,-3,0,0) scripts=OnHide,OnMouseDown,OnMouseUp
+F.listGrip Frame parent=F.listArea hidden level=21 mouse points=BOTTOMRIGHT@F.listThumb.BOTTOMRIGHT(0,0);TOPLEFT@F.listThumb.TOPLEFT(0,0) SetHitRectInsets(0,-3,0,0) scripts=OnHide,OnMouseDown,OnMouseUp
 F.openBeds[1] Frame parent=F.listArea/Frame1 hidden level=17 size=330x71.778 points=TOPLEFT@^.TOPLEFT(0,-23.333)
 F.openBeds[2] Frame parent=F.listArea/Frame1 hidden level=17 size=330x35.778 points=TOPLEFT@^.TOPLEFT(0,-117.333)
 F.openBeds[3] Frame parent=F.listArea/Frame1 hidden level=17 size=330x89.778 points=TOPLEFT@^.TOPLEFT(0,-175.333)
@@ -47,9 +47,10 @@ F.openBeds[6] Frame parent=F.listArea/Frame1 hidden level=17 size=330x71.778 poi
 F.listFade Frame parent=F.listHolder hidden level=20 size=330x37 points=TOPLEFT@^.TOPLEFT(0,-428)
 F.listFade/Texture5 layer=BACKGROUND:-4 size=330x34 points=TOPLEFT@^.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\ListBook" SetGradient("VERTICAL",{a=1,b=0.286,g=0.396,r=0.486},{a=0,b=0.286,g=0.396,r=0.486}) SetTexCoord(0,1,0.92,0.994)
 F.listFade/Texture12 layer=BACKGROUND:-4 size=330x3 points=TOPLEFT@F.listFade/Texture1.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\ListBook" SetGradient("VERTICAL",{a=1,b=0.286,g=0.396,r=0.486},{a=1,b=0.286,g=0.396,r=0.486}) SetTexCoord(0,1,0.994,1)
-F.listThumb Texture parent=F.listHolder/Frame1 hidden alpha=0 layer=OVERLAY:0 size=3x147.118 points=TOPRIGHT@F.listArea.TOPRIGHT(-0.9,-5.556) colortex=0.42,0.345,0.208,1 texture="color"
 F.listFall[1] Texture parent=F.listHolder layer=BORDER:0 size=330x6.611 points=TOPLEFT@^.TOPLEFT(0,-19.667) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0.294,b=0,g=0,r=0},{a=0.7,b=0,g=0,r=0})
 F.listFall[2] Texture parent=F.listHolder layer=BORDER:0 size=330x12.278 points=TOPLEFT@^.TOPLEFT(0,-26.278) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.294,b=0,g=0,r=0})
+F.listThumb Frame parent=F.listRail hidden alpha=0.5 level=26 size=3x73.559 points=TOPRIGHT@F.listArea.TOPRIGHT(-3.5,-5.556) scripts=OnHide
+F.listRail/Frame1 hidden level=25
 F.page Frame parent=F.window hidden level=13 mouse size=330x446 points=TOPLEFT@^.TOPLEFT(706.5,-56.57) EnableMouseWheel(true) scripts=OnHide,OnMouseUp,OnMouseWheel,OnShow
 F.window/Frame5 hidden level=13 points=BOTTOMRIGHT@F.page.BOTTOMRIGHT(0,0);TOPLEFT@F.page.TOPLEFT(0,0) scripts=OnShow
 F.pageStrip Frame parent=F.window hidden level=13 mouse size=330x19 points=TOPLEFT@^.TOPLEFT(706.5,-502.57)

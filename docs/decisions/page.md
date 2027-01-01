@@ -23,7 +23,7 @@ user's picks; what each means is from the notes.
   - R3 "Ledger caps": headings in Friz 9 capitals, `#57391a`, over 0.7 hairlines (alpha 0.55) across the page; the
     knot and diamond gone. S3 Compact: pads 10 / 12, blocks 6, heading 11 / 4. G1: margins 16 each side, the scroll
     bar inside the right one.
-  - B2: the scroll bar 3 wide, shown only while the pointer is on the page. E1: the page's last 22 units fade (a copy
+  - B2: the scroll bar 3 wide (how it looks, and when: `scroll-bar.md`). E1: the page's last 22 units fade (a copy
     of the pane's art), hidden at the end. W2: rewards in one column, cells up to 260 wide (a 3-slice name plate).
     D2: the drop cap's ink `#2a1606`.
   - Z3: the zone row in Morpheus 14 `#e9c46a`, with a line and `ZoneDiamond.tga` running to the count

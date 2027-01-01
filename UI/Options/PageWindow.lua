@@ -23,12 +23,13 @@ local function map(p)
 	K.Setting(p, "hideFrames", nil, { note = 440 })
 end
 
-local windows = { "mapSide", "scale", "xpShow" } -- what is on the page
+local windows = { "mapSide", "scale", "scrollLook", "xpShow" } -- what is on the page
 local function window(p)
 	local wide = { note = 440 }
 	K.Title(p, "Window", "How big this window is, and what goes where in it.")
 	K.Block(p, ns.Questie.Loaded() and "mapSide" or { "mapSide", note = "Which side of the map your quests are on" })
 	K.Setting(p, "scale")
+	K.Block(p, "scrollLook", "list")
 	K.Setting(p, "xpShow", "none", wide)
 	if ns.Pad.On() then
 		windows[#windows + 1] = "padStock"
@@ -59,6 +60,6 @@ ns.OPTION_PAGES = {
 	{ group = "Quests", name = "Quest page", build = K.QuestPage, shows = "page", fields = { "swapMotion", "repMedal", "medalSize", "chooseStrong" } },
 	{ name = "Quest chain", build = K.ChainPage, shows = "chain", fields = { "mapChain", "chainRows" } },
 	{ group = "General", name = "Map", build = map, shows = "page", fields = { "dimOthers", "hideFrames" } },
-	{ name = "Window", build = window, shows = "list", fields = windows },
+	{ name = "Window", build = window, shows = "long", fields = windows },
 	{ name = "Sound", build = sound, shows = "list", fields = { "soundWindow", "soundFocus" } },
 }

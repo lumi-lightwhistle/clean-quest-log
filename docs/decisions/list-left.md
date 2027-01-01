@@ -41,7 +41,7 @@ Even all round". Built, held or scrolling:
 - **The gap**: `L.here.card.pad` (10; 11 seen) on all four sides, the next zone's map as far below (`L.here.below`, 13; was 22).
 - **The shadow** ends at that map (`shade`, 11 out and 2 down; was 24 and 5): the old one halved its top line's light there.
 - **The bar** (`K.Track`): from level with the first zone under the held card, else that gap under the list's top, to the same gap
-  over the list's foot; midway between card and frame (`L.thumb.r`, 0.9). A drag follows the shorter track. The page's, the chain
+  over the list's foot; midway between card and frame (since 31 Dec 2026 between the tick boxes and the frame, `scroll-bar.md`). A drag follows the shorter track. The page's, the chain
   pane's and the tray's bars are as they were (`L.lbar`).
 - Not picked: 14 (the card's inside tighter); 8, as between zones (closer still).
 - In game 23 Dec, measured: 11 px on all four sides, the bar 3 from the card and 3 from the frame, 10 over the list's foot; dragged,
